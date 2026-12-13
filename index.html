@@ -179,7 +179,7 @@ table.pin td{border:1px solid #ccd;padding:1px 5px}
 </div>
 <div id="status">Chọn công cụ rồi bấm vào lỗ trên breadboard.</div>
 
-<div id="wrap"><svg id="bb" width="1040" height="420" viewBox="0 0 1040 420">
+<div id="wrap"><svg id="bb" width="1040" height="532" viewBox="0 0 1040 532">
  <defs><filter id="glow"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
  <g id="Lboard"></g><g id="Lcomps"></g><g id="Lrub"></g>
 </svg></div>
@@ -230,11 +230,15 @@ const POSTS={
  '+5':{x:168,y:62,label:'+5 V',name:'Nguồn +5 V',col:'#e53935'},
  'GND':{x:168,y:90,label:'GND',name:'Nguồn GND',col:'#222'},
  '-5':{x:168,y:118,label:'−5 V',name:'Nguồn −5 V',col:'#1e88e5'},
- 'SIG':{x:168,y:186,label:'Ngõ ra',name:'Máy phát (ngõ ra)',col:'#f9a825'},
- 'CH1':{x:168,y:262,label:'CH1',name:'Que đo CH1',col:'#fdd835'},
- 'CH2':{x:168,y:292,label:'CH2',name:'Que đo CH2',col:'#00bcd4'},
- 'VR':{x:168,y:356,label:'Que đỏ (+)',name:'VOM que đỏ',col:'#e53935'},
- 'VB':{x:168,y:384,label:'Que đen (COM)',name:'VOM que đen',col:'#222'}};
+ 'ACA':{x:168,y:200,label:'A ~',name:'Nguồn AC – đầu A',col:'#ff7043'},
+ 'AC0':{x:168,y:220,label:'0 (điểm giữa)',name:'Nguồn AC – điểm 0',col:'#9e9e9e'},
+ 'ACB':{x:168,y:240,label:'B ~',name:'Nguồn AC – đầu B',col:'#ff7043'},
+ 'SIG':{x:168,y:296,label:'Ngõ ra',name:'Máy phát (ngõ ra)',col:'#f9a825'},
+ 'CH1':{x:168,y:372,label:'CH1',name:'Que đo CH1',col:'#fdd835'},
+ 'CH2':{x:168,y:402,label:'CH2',name:'Que đo CH2',col:'#00bcd4'},
+ 'VR':{x:168,y:466,label:'Que đỏ (+)',name:'VOM que đỏ',col:'#e53935'},
+ 'VB':{x:168,y:494,label:'Que đen (COM)',name:'VOM que đen',col:'#222'}};
+const ACS={v:9,f:50},VAC=[3,6,9,12,15,18,24];
 const ICDEF={
  '741':{n:8,label:'741',names:['','Offset null','IN− (đảo)','IN+ (không đảo)','−V','Offset null','OUT','+V','NC']},
  '555':{n:8,label:'555',names:['','GND','TRIG','OUT','RESET','CTRL (điều khiển)','THRES (ngưỡng)','DISCH (xả)','VCC']},
@@ -331,9 +335,12 @@ const holeEls={},postEls={};
 function drawBoard(){
  let s='';
  const panel=(y,h,t)=>`<rect x="8" y="${y}" width="185" height="${h}" rx="7" class="panel"/><text x="18" y="${y+16}" class="pt">${t}</text>`;
- s+=panel(30,104,'NGUỒN DC ĐỐI XỨNG')+panel(150,56,'MÁY PHÁT SÓNG')+panel(222,90,'DAO ĐỘNG KÝ (OSC)')+panel(318,96,'ĐỒNG HỒ VOM');
- s+=`<rect x="16" y="326" width="0" height="0"/><text id="vomT" x="18" y="405" class="pl" style="font-family:Consolas,monospace;font-size:10.5px;fill:#7CFC00">DC — | AC —</text>`;
- s+=`<text x="18" y="203" class="pl" style="font-size:9px;fill:#bbb">mass máy phát &amp; OSC chung GND</text>`;
+ s+=panel(30,104,'NGUỒN DC ĐỐI XỨNG')+panel(142,110,'NGUỒN AC (biến áp)')+panel(260,56,'MÁY PHÁT SÓNG')+panel(332,90,'DAO ĐỘNG KÝ (OSC)')+panel(428,96,'ĐỒNG HỒ VOM');
+ const btn=(x,y,w,t,act,tip)=>`<g data-act="${act}" style="cursor:pointer"><title>${tip}</title><rect x="${x}" y="${y}" width="${w}" height="16" rx="4" fill="#4b5563" stroke="#9ca3af"/><text x="${x+w/2}" y="${y+12}" class="pl" text-anchor="middle" style="font-weight:bold">${t}</text></g>`;
+ s+=btn(16,168,18,'−','v-','Giảm điện áp')+`<text id="acV" x="58" y="180" class="pl" text-anchor="middle" style="font-weight:bold;fill:#ffcc80">${ACS.v}V-0-${ACS.v}V</text>`+btn(84,168,18,'+','v+','Tăng điện áp')+btn(110,168,48,ACS.f+' Hz','f','Đổi tần số 50/60 Hz').replace('</text></g>','</text></g>').replace(`>${ACS.f} Hz<`,` id="acF">${ACS.f} Hz<`);
+ s+=`<text x="18" y="196" class="pl" style="font-size:9px;fill:#bbb">hiệu dụng mỗi nửa cuộn</text>`;
+ s+=`<text id="vomT" x="18" y="515" class="pl" style="font-family:Consolas,monospace;font-size:10.5px;fill:#7CFC00">DC — | AC —</text>`;
+ s+=`<text x="18" y="313" class="pl" style="font-size:9px;fill:#bbb">mass máy phát &amp; OSC chung GND</text>`;
  for(const k in POSTS){const p=POSTS[k];s+=`<text x="${p.x-14}" y="${p.y+4}" class="pl" text-anchor="end">${p.label}</text><circle class="post" data-h="P:${k}" cx="${p.x}" cy="${p.y}" r="8" fill="${p.col}"/>`}
  s+=`<rect x="${X0-20}" y="${Y0-17}" width="${COLS*P+24}" height="${17*P+34}" rx="7" fill="#f4f1e8" stroke="#c9c2ad"/>`;
  s+=`<rect x="${X0-12}" y="${Y('e')+P*0.7}" width="${COLS*P+8}" height="${P*1.6}" fill="#e3ddcc"/>`;
@@ -443,7 +450,14 @@ function placeIC(t,c,row){
 }
 const svg=$('#bb');
 function svgPt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+function acAct(a){
+ if(a==='v-'||a==='v+'){const i=Math.max(0,Math.min(VAC.length-1,VAC.indexOf(ACS.v)+(a==='v+'?1:-1)));ACS.v=VAC[i]}
+ if(a==='f')ACS.f=ACS.f===50?60:50;
+ acShow();lsSet('bbsim-ac',JSON.stringify(ACS));evaluate();msg(`Nguồn AC: ${ACS.v}V-0-${ACS.v}V hiệu dụng (đỉnh ±${(ACS.v*Math.SQRT2).toFixed(1)} V), ${ACS.f} Hz.`);
+}
+function acShow(){const v=document.getElementById('acV'),f=document.getElementById('acF');if(v)v.textContent=`${ACS.v}V-0-${ACS.v}V`;if(f)f.textContent=ACS.f+' Hz'}
 svg.addEventListener('click',e=>{
+ const act=e.target.closest('[data-act]');if(act){acAct(act.dataset.act);return}
  if(mode==='sel'||mode==='del'){
   const c=e.target.closest('[data-comp]');if(!c){selected=null;render();return}
   const id=+c.dataset.comp;if(mode==='del')return removeComp(id);
@@ -631,7 +645,7 @@ function REF(ex,oneR){
   W('P:CH1',hu(11),YEL);W('P:CH2',hp(o,6),CYN);
  }else if(ex==='b1'||ex==='b2a'||ex==='b2b'){
   W('P:GND','tn1',BLK);W('P:GND','bn1',BLK);
-  RP('tr','c',3,{v:9});W(hu(4),'tn4',BLK);
+  W('P:ACA',hu(3),'#ff7043');W('P:ACB',hu(5),'#ff7043');W('P:AC0','tn3',BLK);
   D(hu(3),hu(12));D(hu(5),hu(12));
   if(ex==='b1'){R(hu(12),rail('tn',12),1000);Cp(hu(12),rail('tn',14),1e-4);W('P:CH1',hu(3),YEL);W('P:CH2',hu(12),CYN);W('P:VR',hu(12),RED);W('P:VB','tn20',BLK)}
   else if(ex==='b2a'){Cp(hu(12),rail('tn',13),1e-4);R(hu(12),hu(18),100);Z(rail('tn',18),hu(18),5.1);R(hu(18),rail('tn',20),220);W('P:CH1',hu(12),YEL);W('P:CH2',hu(18),CYN);W('P:VR',hu(18),RED);W('P:VB','tn24',BLK)}
@@ -760,9 +774,12 @@ const AN={
 };
 
 function trFront(x){
- const{N,C,warn,G}=x;const t=S.comps.find(o=>o.t==='tr');C(t,'Cắm biến áp có điểm giữa (9V-0-9V)');if(!t)return null;
- const A=N.pin(t,'A'),CT=N.pin(t,'CT'),Bn=N.pin(t,'B');
- C(CT===G,'Điểm giữa CT của biến áp nối GND (mass)');
+ const{N,C,warn,G}=x;const tp=S.comps.find(o=>o.t==='tr'),used=n=>(N.labels[n]||[]).length>1;
+ let t,A,CT,Bn;
+ if(tp){t=tp;A=N.pin(tp,'A');CT=N.pin(tp,'CT');Bn=N.pin(tp,'B')}
+ else{A=N.post('ACA');CT=N.post('AC0');Bn=N.post('ACB');if(used(A)||used(Bn))t={v:ACS.v}}
+ C(t,'Lấy nguồn AC: cọc A~ / B~ của khối “Nguồn AC” bên trái (hoặc cắm biến áp)');if(!t)return null;
+ C(CT===G,'Điểm 0 (điểm giữa) của nguồn AC nối GND (mass)');
  const d1=N.D.find(d=>d.a===A&&d.k!==A),d2=N.D.find(d=>d.a===Bn&&d.k!==Bn);
  C(d1,'D1: Anode nối đầu A của biến áp');
  if(N.D.find(d=>d.k===A)||N.D.find(d=>d.k===Bn))warn.push('Có diode cắm NGƯỢC chiều ở ngõ ra biến áp (vạch phải hướng về ngõ ra V<sub>L</sub>).');
@@ -877,7 +894,7 @@ function period(m){
  if(m.kind==='nand'){const tH=0.7*m.R2*m.C1,tL=0.7*m.R1*m.C2;return{tH,tL,T:tH+tL}}
  if(m.kind==='relax'){const b=m.R1/(m.R1+m.R2),RC=m.R*m.C;const t1=RC*Math.log((VSP-b*VSN)/(VSP-b*VSP)),t2=RC*Math.log((VSN-b*VSP)/(VSN-b*VSN));return{tH:t1,tL:t2,T:t1+t2,b}}
  if(m.kind==='wien'){const f=1/(2*Math.PI*Math.sqrt(m.Ra*m.Rb*m.Ca*m.Cb));return{T:1/f,f}}
- if(['rect2','zener','zreg'].includes(m.kind))return{T:1/50};
+ if(['rect2','zener','zreg'].includes(m.kind))return{T:1/ACS.f};
  return null;
 }
 function evAnalog(){
@@ -924,6 +941,9 @@ function simBuild(){
  if(used(VP))els.push({k:'S',a:nd(VP),f:()=>5,g:100,nm:'+5 V'});
  if(used(VN))els.push({k:'S',a:nd(VN),f:()=>-5,g:100,nm:'−5 V'});
  if(used(SG)&&SG!==GN)els.push({k:'S',a:nd(SG),f:fgVal,g:1/50,nm:'máy phát'});
+ {const a=N.post('ACA'),z=N.post('AC0'),b=N.post('ACB');
+  if(used(a)||used(b)){if(a===z||b===z||a===b)SIM.err=SIM.err||'CHẬP NGUỒN AC: hai cọc của nguồn AC bị nối thẳng với nhau — nguồn đã tự ngắt bảo vệ!';
+   else{const sv=t=>ACS.v*Math.SQRT2*Math.sin(2*Math.PI*ACS.f*t);els.push({k:'S',a:nd(a),r:nd(z),f:sv,g:2,nm:'AC (A)'});els.push({k:'S',a:nd(b),r:nd(z),f:t=>-sv(t),g:2,nm:'AC (B)'})}}}
  SIM.nets={CH1:null,CH2:null,VOM:null};
  {const r=N.post('VR'),b=N.post('VB');if(used(r)&&used(b)){SIM.nets.VOM=[nd(r),nd(b)];els.push({k:'R',a:nd(r),b:nd(b),g:1e-7})}}
  for(const ch of['CH1','CH2']){const net=N.post(ch);if(used(net)){const i=nd(net);SIM.nets[ch]=i;els.push({k:'R',a:i,b:-1,g:1e-6})}}
@@ -1085,7 +1105,7 @@ function simReset(){for(const k in ST)delete ST[k];SIM.t=0;SIM.V=new Float64Arra
 function simWarnings(){
  const w=[];if(SIM.err)w.push(SIM.err);
  for(const e of SIM.els){
-  if(e.k==='S'&&e.nm!=='máy phát'){const I=e.g*(e.f(SIM.t)-vv(e.a));if(Math.abs(I)>1)w.push(`Nguồn ${e.nm} đang quá dòng (${Math.abs(I).toFixed(1)} A) — có chỗ chập mạch!`)}
+  if(e.k==='S'&&e.nm!=='máy phát'){const I=e.g*(e.f(SIM.t)-vv(e.a)+(e.r===undefined?0:vv(e.r)));if(Math.abs(I)>1)w.push(`Nguồn ${e.nm} đang quá dòng (${Math.abs(I).toFixed(1)} A) — có chỗ chập mạch!`)}
   if(e.k==='D'&&e.led&&e.st.burnt)w.push('Có LED đã bị CHÁY do quá dòng (thiếu điện trở hạn dòng?). Sửa mạch rồi bấm “Reset mạch”.');
   if(e.k==='C'&&e.pol&&vv(e.a)-vv(e.b)<-1.5)w.push(`Tụ hóa ${fmtC(e.C)} đang bị phân cực NGƯỢC (cực + phải ở điện áp cao hơn)!`);
   if(e.k==='G'){const lab=ICDEF[e.o.t].label,v=vv(e.vcc)-vv(e.gnd);if(v<-0.5)w.push(`${lab}: cắm ngược nguồn → IC cháy!`);
@@ -1188,8 +1208,8 @@ function answer(m,w){
  case'nand':return`Công thức gần đúng hay gặp: t<sub>1</sub> ≈ 0.7·R2·C1 = ${fmtT(pr.tH)}, t<sub>2</sub> ≈ 0.7·R1·C2 = ${fmtT(pr.tL)} → T ≈ ${fmtT(pr.T)}, f ≈ ${fmtF(1/pr.T)}.<br><i>Mạch TTL thật thường dao động CHẬM hơn công thức (dòng ngõ vào TTL làm thay đổi điện áp phân cực) — hãy đo f thật trên dao động ký và nhận xét sai số. Dùng công thức được dạy trên lớp nếu khác. Đổi duty: cho R1C2 ≠ R2C1.</i>`;
  case'relax':return`β = R1/(R1+R2) = ${pr.b.toFixed(3)}; T = 2RC·ln((1+β)/(1−β)) (V<sub>sat</sub> đối xứng) → với R=${fmtR(m.R)}Ω, C=${fmtC(m.C)}: <b>f ≈ ${fmtF(1/pr.T)}</b><br>Ngõ ra sóng vuông ±V<sub>sat</sub>; tụ nạp xả giữa βV<sub>sat−</sub> và βV<sub>sat+</sub>. Vặn biến trở R để đổi tần số (f tỉ lệ nghịch R).`;
  case'wien':{const g=1+m.RF/m.RE,need=1+m.Ra/m.Rb+m.Cb/m.Ca;return`f = 1/(2π√(R<sub>a</sub>R<sub>b</sub>C<sub>a</sub>C<sub>b</sub>)) = <b>${fmtF(pr.f)}</b> (khi R, C bằng nhau: f = 1/(2πRC))<br>Điều kiện dao động: 1 + R<sub>F</sub>/R<sub>E</sub> ≥ ${need.toFixed(2)} → R<sub>F</sub> ≥ ${fmtR((need-1)*m.RE)}Ω. Hiện tại R<sub>F</sub>/R<sub>E</sub> = ${(g-1).toFixed(2)}.`}
- case'rect2':{const Vp=m.V*Math.SQRT2,Vm=Vp-0.7,fr=m.full?100:50,Vdc0=(m.full?2:1)*Vm/Math.PI,IL=(m.C?Vm:Vdc0)/m.RL,Vrpp=m.C?IL/(fr*m.C):0,Vdc=m.C?Vm-Vrpp/2:Vdc0,vo=netV(m.nOut);
-  return`Biến áp ${m.V} V hiệu dụng mỗi nửa → V<sub>p</sub> = ${m.V}·√2 = ${Vp.toFixed(2)} V; sau diode V<sub>Lmax</sub> ≈ ${Vm.toFixed(2)} V.<br>${m.full?'Chỉnh lưu TOÀN KỲ (2 diode)':'Chỉnh lưu BÁN KỲ (1 diode)'} — tần số gợn ${fr} Hz.<br>`+(m.C?`Có tụ lọc C = ${fmtC(m.C)}: V<sub>rpp</sub> ≈ I<sub>L</sub>/(f·C) = ${Vrpp.toFixed(3)} V; V<sub>LDC</sub> ≈ ${Vdc.toFixed(2)} V; V<sub>rp</sub> = V<sub>rpp</sub>/2 = ${(Vrpp/2).toFixed(3)} V; hệ số gợn r% = V<sub>r(rms)</sub>/V<sub>DC</sub> ≈ ${(Vrpp/(2*Math.sqrt(3))/Vdc*100).toFixed(2)}%`:`Không tụ: V<sub>LDC</sub> = ${m.full?'2':''}V<sub>m</sub>/π ≈ <b>${Vdc0.toFixed(2)} V</b>; I<sub>LDC</sub> = V<sub>LDC</sub>/R<sub>L</sub> ≈ ${(Vdc0/m.RL*1e3).toFixed(2)} mA`)+`<br><i>Dùng VOM (que đỏ vào V<sub>L</sub>, que đen GND) để đọc DC; chỉnh Time/div ≥ 5 ms.</i>`}
+ case'rect2':{const Vp=m.V*Math.SQRT2,Vm=Vp-0.7,fr=(m.full?2:1)*ACS.f,Vdc0=(m.full?2:1)*Vm/Math.PI,IL=(m.C?Vm:Vdc0)/m.RL,Vrpp=m.C?IL/(fr*m.C):0,Vdc=m.C?Vm-Vrpp/2:Vdc0,vo=netV(m.nOut);
+  return`Nguồn AC ${m.V} V hiệu dụng mỗi nửa → V<sub>p</sub> = ${m.V}·√2 = ${Vp.toFixed(2)} V; sau diode V<sub>Lmax</sub> ≈ ${Vm.toFixed(2)} V.<br>${m.full?'Chỉnh lưu TOÀN KỲ (2 diode)':'Chỉnh lưu BÁN KỲ (1 diode)'} — tần số gợn ${fr} Hz.<br>`+(m.C?`Có tụ lọc C = ${fmtC(m.C)}: V<sub>rpp</sub> ≈ I<sub>L</sub>/(f·C) = ${Vrpp.toFixed(3)} V; V<sub>LDC</sub> ≈ ${Vdc.toFixed(2)} V; V<sub>rp</sub> = V<sub>rpp</sub>/2 = ${(Vrpp/2).toFixed(3)} V; hệ số gợn r% = V<sub>r(rms)</sub>/V<sub>DC</sub> ≈ ${(Vrpp/(2*Math.sqrt(3))/Vdc*100).toFixed(2)}%`:`Không tụ: V<sub>LDC</sub> = ${m.full?'2':''}V<sub>m</sub>/π ≈ <b>${Vdc0.toFixed(2)} V</b>; I<sub>LDC</sub> = V<sub>LDC</sub>/R<sub>L</sub> ≈ ${(Vdc0/m.RL*1e3).toFixed(2)} mA`)+`<br><i>Dùng VOM (que đỏ vào V<sub>L</sub>, que đen GND) để đọc DC; chỉnh Time/div ≥ 5 ms.</i>`}
  case'zener':{const vi=netV(m.nIn),vl=netV(m.nL),on=vl>=m.Vz-0.3,I1=(vi-vl)/m.RS,IL=vl/m.RL;return`Zener ${m.Vz} V. Mô phỏng hiện: V<sub>iDC</sub> ≈ ${vi.toFixed(2)} V, V<sub>L</sub> ≈ ${vl.toFixed(2)} V → Zener ${on?'<b>đang ổn áp</b>':'<b>KHÔNG hoạt động</b> (V<sub>L</sub> &lt; V<sub>Z</sub>: R<sub>L</sub> quá nhỏ)'}.<br>I<sub>1</sub> = (V<sub>iDC</sub>−V<sub>L</sub>)/R<sub>S</sub> = ${(I1*1e3).toFixed(1)} mA; I<sub>L</sub> = V<sub>L</sub>/R<sub>L</sub> = ${(IL*1e3).toFixed(1)} mA; I<sub>Z</sub> = I<sub>1</sub> − I<sub>L</sub> = ${((I1-IL)*1e3).toFixed(1)} mA.<br><i>Thử đổi R<sub>L</sub> = 100 / 220 / 560 Ω để xem khi nào Zener ngừng ổn áp.</i>`}
  case'zreg':{const vi=netV(m.nIn),vl=netV(m.nL),vb=netV(m.nB),I1=(vi-vb)/m.RS,IL=vl/m.RL,IB=IL/200;return`V<sub>B</sub> ≈ V<sub>Z</sub> = ${m.Vz} V → V<sub>L</sub> = V<sub>Z</sub> − V<sub>BE</sub> ≈ ${(m.Vz-0.7).toFixed(2)} V. Mô phỏng: V<sub>iDC</sub> ≈ ${vi.toFixed(2)} V, V<sub>B</sub> ≈ ${vb.toFixed(2)} V, V<sub>L</sub> ≈ ${vl.toFixed(2)} V.<br>I<sub>1</sub> = (V<sub>iDC</sub>−V<sub>B</sub>)/R<sub>S</sub> ≈ ${(I1*1e3).toFixed(2)} mA; I<sub>L</sub> ≈ ${(IL*1e3).toFixed(1)} mA; I<sub>B</sub> ≈ I<sub>L</sub>/β ≈ ${(IB*1e3).toFixed(3)} mA; I<sub>Z</sub> = I<sub>1</sub> − I<sub>B</sub> ≈ ${((I1-IB)*1e3).toFixed(2)} mA.<br><i>Transistor gánh dòng tải nên Zener ổn định hơn với R<sub>L</sub> nhỏ.</i>`}
  case'bjt':{const VB=5*m.R2/(m.R1+m.R2),VE=VB-0.7,IE=VE/m.RE,IC=IE*200/201,VC=5-IC*m.RC,re=0.026/IE,Av=m.Ce?m.RC/re:m.RC/(m.RE+re);
@@ -1395,8 +1415,8 @@ const HELP={
  '8a':`<b>Đề 8 – Câu 1:</b> Trigger Schmitt đảo, nguồn ±5 V. Sin 1 kHz vào chân 2. R<sub>FB</sub> từ chân 6 về chân 3, R<sub>I</sub> từ chân 3 xuống GND. Tính/đo V<sub>T</sub><sup>+</sup>, V<sub>T</sub><sup>−</sup>, V<sub>H</sub>; xem vòng trễ ở chế độ X-Y.${PIN741}`,
  '8b':`<b>Đề 8 – Câu 2:</b> Chỉnh lưu chính xác. R1 từ máy phát vào chân 2; chân 3 xuống GND; D2: Anode chân 2 – Cathode chân 6; D1: Anode chân 6 – Cathode v<sub>O</sub>; R2 từ chân 2 đến v<sub>O</sub>.${PIN741}`};
 
-HELP.b1=`<b>ĐTCB Đề 1 – Chỉnh lưu và lọc:</b> Biến áp 9V-0-9V (điểm giữa CT nối GND). D1 từ đầu A, D2 từ đầu B, hai cathode nối chung → V<sub>L</sub>; R<sub>L</sub> từ V<sub>L</sub> xuống GND. (1) Đo V<sub>iAC</sub>, V<sub>LDC</sub>, tính I<sub>LDC</sub>; (2) xem sóng V<sub>i</sub>, V<sub>L</sub>; (3) gắn tụ C ∥ R<sub>L</sub>, đo V<sub>rp</sub>, r%; (4) tháo 1 diode → bán kỳ; (5) gắn tụ lại.<br><b>Đồng hồ VOM</b> (cọc dưới cùng bên trái): que đỏ vào điểm đo, que đen vào GND → đọc DC và AC (hiệu dụng). Time/div nên ≥ 5 ms (50 Hz).`;
-HELP.b2a=`<b>ĐTCB Đề 2 – Ổn áp Zener:</b> Chỉnh lưu toàn kỳ + tụ lọc → V<sub>iDC</sub> → R<sub>S</sub> → nút ổn áp; Zener 5.1 V phân cực NGHỊCH (cathode lên nút ổn áp, anode GND); R<sub>L</sub> song song Zener. Đo V<sub>iDC</sub>, V<sub>Z</sub>, V<sub>L</sub>; tính I<sub>1</sub> = (V<sub>iDC</sub>−V<sub>L</sub>)/R<sub>S</sub>, I<sub>L</sub> = V<sub>L</sub>/R<sub>L</sub>, I<sub>Z</sub> = I<sub>1</sub> − I<sub>L</sub>. Đổi R<sub>L</sub> = 100 / 220 / 560 Ω (ô chọn điện trở) và nhận xét trở nào làm Zener ngừng ổn áp.`;
+HELP.b1=`<b>ĐTCB Đề 1 – Chỉnh lưu và lọc:</b> Lấy nguồn từ khối <b>Nguồn AC</b> ở cột bên trái (chỉnh điện áp bằng nút −/+, mặc định 9V-0-9V, 50 Hz); nối cọc <b>0</b> xuống GND. D1 từ cọc A~, D2 từ cọc B~. D1 từ đầu A, D2 từ đầu B, hai cathode nối chung → V<sub>L</sub>; R<sub>L</sub> từ V<sub>L</sub> xuống GND. (1) Đo V<sub>iAC</sub>, V<sub>LDC</sub>, tính I<sub>LDC</sub>; (2) xem sóng V<sub>i</sub>, V<sub>L</sub>; (3) gắn tụ C ∥ R<sub>L</sub>, đo V<sub>rp</sub>, r%; (4) tháo 1 diode → bán kỳ; (5) gắn tụ lại.<br><b>Đồng hồ VOM</b> (cọc dưới cùng bên trái): que đỏ vào điểm đo, que đen vào GND → đọc DC và AC (hiệu dụng). Time/div nên ≥ 5 ms (50 Hz).`;
+HELP.b2a=`<b>ĐTCB Đề 2 – Ổn áp Zener:</b> Nguồn AC (cột trái) → chỉnh lưu toàn kỳ + tụ lọc → V<sub>iDC</sub> → R<sub>S</sub> → nút ổn áp; Zener 5.1 V phân cực NGHỊCH (cathode lên nút ổn áp, anode GND); R<sub>L</sub> song song Zener. Đo V<sub>iDC</sub>, V<sub>Z</sub>, V<sub>L</sub>; tính I<sub>1</sub> = (V<sub>iDC</sub>−V<sub>L</sub>)/R<sub>S</sub>, I<sub>L</sub> = V<sub>L</sub>/R<sub>L</sub>, I<sub>Z</sub> = I<sub>1</sub> − I<sub>L</sub>. Đổi R<sub>L</sub> = 100 / 220 / 560 Ω (ô chọn điện trở) và nhận xét trở nào làm Zener ngừng ổn áp.`;
 HELP.b2b=`<b>ĐTCB Đề 2 – Ổn áp Zener + transistor:</b> R<sub>S</sub> từ V<sub>iDC</sub> đến chân B của C828, Zener từ B xuống GND (cathode ở B); chân C nối V<sub>iDC</sub>; R<sub>L</sub> từ chân E xuống GND → V<sub>L</sub> ≈ V<sub>Z</sub> − 0.7 V. Tính I<sub>1</sub>, I<sub>B</sub>, I<sub>Z</sub>, I<sub>L</sub>.<br>C828 nhìn mặt có chữ, chân hướng xuống: <b>E – C – B</b> (trái → phải).`;
 HELP.b3=`<b>ĐTCB Đề 3 – Khuếch đại BJT (C828), nguồn 5 V:</b> R1 = 10 kΩ (+5 V→B), R2 = 5.6 kΩ (B→GND), R<sub>C</sub> = 1.5 kΩ (+5 V→C), R<sub>E</sub> = 1 kΩ (E→GND), C<sub>in</sub> = 10 µF (máy phát→B), C<sub>E</sub> = 47 µF ∥ R<sub>E</sub>. Máy phát sin 1 kHz, ~20 mV<sub>pp</sub>.<br>DC: đo V<sub>B</sub>, V<sub>C</sub>, V<sub>E</sub> (VOM) → V<sub>BE</sub>, V<sub>CE</sub>, I<sub>C</sub> = (V<sub>CC</sub>−V<sub>C</sub>)/R<sub>C</sub>, I<sub>E</sub> = V<sub>E</sub>/R<sub>E</sub>, β = I<sub>C</sub>/I<sub>B</sub>. AC: A<sub>V</sub> = −V<sub>out</sub>/V<sub>in</sub>, có và không có C<sub>E</sub> (gỡ C<sub>E</sub> để so sánh).<br>Chân C828 (trái→phải): <b>E – C – B</b>.`;
 HELP.b4=`<b>ĐTCB Đề 4 – Khuếch đại FET (K30A), nguồn 5 V:</b> R<sub>G</sub> = 1 MΩ (G→GND), R<sub>S</sub> = 1 kΩ (S→GND), R<sub>D</sub> = 2.2 kΩ (+5 V→D), C<sub>in</sub> = 10 µF, C<sub>S</sub> = 47 µF ∥ R<sub>S</sub>. Máy phát sin 1 kHz, ~20 mV<sub>pp</sub>.<br>DC: đo V<sub>G</sub>, V<sub>S</sub>, V<sub>D</sub> → V<sub>GS</sub>, V<sub>DS</sub>, I<sub>D</sub> = V<sub>S</sub>/R<sub>S</sub>. AC: A<sub>V</sub> có/không có C<sub>S</sub>.<br>Chân K30A đọc phải→trái G-D-S, tức trái→phải: <b>S – D – G</b>.`;
@@ -1434,7 +1454,7 @@ $('#cat').onchange=()=>{const c=$('#cat').value;fillEx(c);const first=[...$('#ex
 
 /* ---------- save / open file (.txt) ---------- */
 $('#bSave').onclick=()=>{
- const data={app:'mo-phong-breadboard',ver:2,ex:S.ex,comps:S.comps,fg:{w:FG.w,f:FG.f,vpp:FG.vpp,off:FG.off},scope:{v1:$('#v1').value,v2:$('#v2').value,td:$('#td').value}};
+ const data={app:'mo-phong-breadboard',ver:2,ex:S.ex,comps:S.comps,fg:{w:FG.w,f:FG.f,vpp:FG.vpp,off:FG.off},ac:{v:ACS.v,f:ACS.f},scope:{v1:$('#v1').value,v2:$('#v2').value,td:$('#td').value}};
  const txt=JSON.stringify(data,null,1),d=new Date(),pad=x=>String(x).padStart(2,'0');
  const name=`mach_${S.ex}_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.txt`;
  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);msg('Đã lưu mạch ra file <b>'+name+'</b> (thư mục Tải về).')}
@@ -1445,12 +1465,14 @@ $('#fileIn').onchange=e=>{
  const f=e.target.files[0];if(!f)return;const r=new FileReader();
  r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||!Array.isArray(d.comps))throw 0;
   const ex=HELP[d.ex]?d.ex:'free';snapshot();loadEx(ex,d.comps);
+  if(d.ac){ACS.v=d.ac.v;ACS.f=d.ac.f;acShow()}
   if(d.fg){$('#fgW').value=d.fg.w;$('#fgF').value=d.fg.f;$('#fgA').value=d.fg.vpp;$('#fgO').value=d.fg.off||0;fgUI()}
   if(d.scope){$('#v1').value=d.scope.v1;$('#v2').value=d.scope.v2;$('#td').value=d.scope.td;setDt()}
   changed();msg('Đã mở mạch từ file <b>'+f.name+'</b>.')}catch(err){msg('File không đúng định dạng mạch của trang này.',1)}};
  r.readAsText(f);e.target.value='';
 };
 
+try{const a=JSON.parse(lsGet('bbsim-ac')||'null');if(a&&VAC.includes(a.v)){ACS.v=a.v;ACS.f=a.f===60?60:50}}catch(e){}
 drawBoard();
 const last=lsGet('bbsim-last')||'free';
 setMode('w');loadEx(HELP[last]?last:'free');
