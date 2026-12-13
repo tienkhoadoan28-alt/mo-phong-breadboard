@@ -1044,18 +1044,18 @@ function REF(ex,oneR){
   if(ex==='4b')lv(u,4,0);else W('P:SIG',hp(u,4),YEL);
   [15,14,13,12,11,10,9,7].forEach((y,i)=>ledLo(24+i*3,hp(u,y),BLU));
  }else if(ex==='6a'){
-  // Theo sơ đồ đề 2026-27 (Câu 2): VR = 50 kΩ (6→2), C (2→GND), R2 (3→6), R1 (3→GND). Ít dây: 5 dây.
+  // Theo sơ đồ đề 2026-27 (Câu 2): VR = 50 kΩ (6→2), C (2→GND), R2 (3→6), R1 (3→GND). Biến trở ngoài VR1, 6 dây.
   IC('741',20);W('P:+5','a21',RED);W('P:-5','j23',BLU);W('P:GND','bp18',BLK);
   Cp('j21','bp21',1e-8);R('j22','bp22',10000);
   R('h22','h26',10000);W('d22','g26',GRN);
-  RP('p','i',24,{r:true,v:50000,x:1});W('h25','g21',ORG);
+  L.push({id:id++,t:'p',ext:1,v:50000,x:1});W('P:VR1_1','c22',ORG);W('P:VR1_W','g21',ORG);
   W('P:CH1','b22',YEL);W('P:CH2','h21',CYN);
  }else if(ex==='6b'){
-  // Theo sơ đồ đề 2026-27 (Câu 1): RF (6→2), RE (2→GND); nhánh nối tiếp C + biến trở R (6→3); nhánh song song biến trở R ∥ C (3→GND). Ít dây: 7 dây.
+  // Theo sơ đồ đề 2026-27 (Câu 1): RF (6→2), RE (2→GND); nhánh nối tiếp C + biến trở R (6→3); nhánh song song biến trở R ∥ C (3→GND). Biến trở ngoài VR1, VR2, 8 dây.
   IC('741',20);W('P:+5','a21',RED);W('P:-5','j23',BLU);W('P:GND','bp18',BLK);
   R('d22','d17',22000);W('c17','g21',GRN);R('j21','bp21',10000);
-  Cp('c22','c26',1e-8);RP('p','b',26,{v:20000,x:0.5});W('a27','g22',ORG);
-  Cp('j22','bp22',1e-8);RP('p','i',24,{v:20000,x:0.5});W('h22','h24',ORG);W('h25','bp25',BLK);
+  Cp('c22','c26',1e-8);L.push({id:id++,t:'p',ext:1,v:20000,x:0.5});W('P:VR1_1','b26',ORG);W('P:VR1_W','g22',ORG);
+  Cp('j22','bp22',1e-8);L.push({id:id++,t:'p',ext:2,v:20000,x:0.5});W('P:VR2_1','h22',PUR);W('P:VR2_W','bp25',BLK);
   W('P:CH1','a22',YEL);W('P:CH2','i22',CYN);
  }else if(ex==='7a'||ex==='7b'){
   railsA();const o=op(20);W(hp(o,6),hp(o,2),GRN);
@@ -2015,8 +2015,8 @@ const HELP={
  '4c':`<b>Đề 4 – Giải đa hợp 74138:</b> Dữ liệu đưa vào E1̅ (4) (máy phát xung hoặc dây +5 V/GND), E2̅ → GND, E3 → +5 V. A2A1A0 chọn ngõ ra nhận dữ liệu: Y̅n = dữ liệu, các ngõ khác = 1.${pinTab('74138')}`,
  '5a':`<b>Đề 5:</b> Đếm 0→9 dùng 7493 + giải mã 7447 + LED 7 đoạn anode chung (mỗi đoạn qua R 330 Ω). Clock vào chân 14 của 7493; QA→B; QB, QD → R0(1), R0(2). QA..QD → A0..A3.<div style="display:flex;gap:8px">${pinTab('7447')}${pinTab('7493')}</div>LED (nhìn trên): hàng trên g f COM a b — hàng dưới e d COM c dp.`,
  '5b':`<b>Đề 5 – Câu 2:</b> Đặt mã BCD bằng tay vào 7447: A3 (6), A2 (2), A1 (1), A0 (7) lên +5 V (1) hoặc GND (0). Bấm “Số khác” để luyện.<br>BCD: 0=0000 1=0001 2=0010 3=0011 4=0100 5=0101 6=0110 7=0111 8=1000 9=1001${pinTab('7447')}`,
- '6a':`<b>Đề 6 (Câu 2) – Dao động sóng vuông (TL081, ±5 V):</b> Biến trở V<sub>R</sub> = 50 kΩ từ ngõ ra (6) về chân 2, tụ C từ chân 2 xuống GND, R2 từ chân 6 về chân 3, R1 từ chân 3 xuống GND. f = 1/(2RC·ln((1+β)/(1−β))), β = R1/(R1+R2). Mạch mẫu dùng biến trở 3 chân cắm trên breadboard (chân 1 → ngõ ra, W → chân 2, chân 3 bỏ trống) và chỉ 5 dây. Vặn biến trở để đổi tần số.${PIN741}<i>TL081 có sơ đồ chân giống 741.</i>`,
- '6b':`<b>Đề 6 (Câu 1) – Dao động cầu Wien:</b> R<sub>F</sub> (6→2), R<sub>E</sub> (2→GND); nhánh nối tiếp C + <b>biến trở R</b> từ chân 6 về chân 3; nhánh <b>biến trở R</b> ∥ C từ chân 3 xuống GND. f = 1/(2πRC); cần 1 + R<sub>F</sub>/R<sub>E</sub> ≥ 3. Vặn 2 biến trở R cho bằng nhau đến khi sóng sin ổn định, không méo, rồi đọc giá trị R để tính f. Mạch mẫu: 2 biến trở cắm trên breadboard, chỉ 7 dây.${PIN741}`,
+ '6a':`<b>Đề 6 (Câu 2) – Dao động sóng vuông (TL081, ±5 V):</b> Biến trở V<sub>R</sub> = 50 kΩ từ ngõ ra (6) về chân 2, tụ C từ chân 2 xuống GND, R2 từ chân 6 về chân 3, R1 từ chân 3 xuống GND. f = 1/(2RC·ln((1+β)/(1−β))), β = R1/(R1+R2). Mạch mẫu dùng biến trở ngoài VR1 (chân 1 → ngõ ra, W → chân 2, chân 3 bỏ trống), chỉ 6 dây. Vặn biến trở để đổi tần số.${PIN741}<i>TL081 có sơ đồ chân giống 741.</i>`,
+ '6b':`<b>Đề 6 (Câu 1) – Dao động cầu Wien:</b> R<sub>F</sub> (6→2), R<sub>E</sub> (2→GND); nhánh nối tiếp C + <b>biến trở R</b> từ chân 6 về chân 3; nhánh <b>biến trở R</b> ∥ C từ chân 3 xuống GND. f = 1/(2πRC); cần 1 + R<sub>F</sub>/R<sub>E</sub> ≥ 3. Vặn 2 biến trở R cho bằng nhau đến khi sóng sin ổn định, không méo, rồi đọc giá trị R để tính f. Mạch mẫu: 2 biến trở ngoài VR1 (nhánh nối tiếp) và VR2 (nhánh song song), chỉ 8 dây.${PIN741}`,
  '7a':`<b>Đề 7 – Lọc cao qua bậc 2 (Sallen-Key):</b> V<sub>i</sub> → C1 → nút giữa → C2 → chân 3; R1 từ chân 3 xuống GND; R2 từ nút giữa về ngõ ra; chân 6 nối chân 2. f<sub>c</sub> = 1/(2π√(R1R2C1C2)). Đổi tần số máy phát, đo biên độ ra; chọn “Giản đồ băng thông”.${PIN741}`,
  '7b':`<b>Đề 7 – Lọc thấp qua bậc 2 (Sallen-Key):</b> V<sub>i</sub> → R1 → nút giữa → R2 → chân 3; C1 từ chân 3 xuống GND; C2 từ nút giữa về ngõ ra; chân 6 nối chân 2. f<sub>c</sub> = 1/(2π√(R1R2C1C2)).${PIN741}`,
  '8a':`<b>Đề 8 – Câu 1:</b> Trigger Schmitt đảo, nguồn ±5 V. Sin 1 kHz vào chân 2. R<sub>FB</sub> từ chân 6 về chân 3, R<sub>I</sub> từ chân 3 xuống GND. Tính/đo V<sub>T</sub><sup>+</sup>, V<sub>T</sub><sup>−</sup>, V<sub>H</sub>; xem vòng trễ ở chế độ X-Y.${PIN741}`,
