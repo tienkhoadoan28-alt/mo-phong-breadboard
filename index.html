@@ -595,15 +595,27 @@ function REF(ex,oneR){
   if(ex==='2a'){W('i5','bn5',BLK);W('i6','bn6',BLK)}else{W('d9','h5',CYN);W('d10','h6',CYN)}
   W('i9','bn9',BLK);W('i10','bn10',BLK);
   [[7,20],[10,24],[9,28],[6,32]].forEach(([qc,m])=>ledHi(m,hu(qc),BLU));
- }else if(ex==='5a'||ex==='5b'){
+ }else if(ex==='5b'){
   railsD();const u47=IC('7447',16);L.push({id:id++,t:'led',c:38});holesOf(L[L.length-1]).forEach(h=>used.add(h));
   W('a16','tp16',RED);W('j23','bn23',BLK);W('j18','bp18',RED);W('j19','bp19',RED);W('j20','bp20',RED);
   seg47(u47,38);
-  if(ex==='5b'){W('j22','bp22',RED);W('j16','bn16',BLK);W('j17','bp17',RED);W('j21','bn21',BLK);D5.target=5}
+  W('j22','bp22',RED);W('j16','bn16',BLK);W('j17','bp17',RED);W('j21','bn21',BLK);D5.target=5;
+ }else if(ex==='5a'){
+  // 7447 lật 180°: ngõ vào A0–A3, LT, BI, RBI ở hàng trên (cùng phía với 7493), ngõ ra a–g ở hàng dưới
+  railsD();const u47=IC('7447',16);u47.r=true;const ld={id:id++,t:'led',c:30};L.push(ld);holesOf(ld).forEach(h=>used.add(h));
+  W('a16','tn16',BLK);W('j23','bp23',RED);W('a19','tp19',RED);W('a20','tp20',RED);W('a21','tp21',RED);
+  if(oneR){W('g19','a34',ORG);W('g20','b33',ORG);W('g21','c30',ORG);W('g22','a31',ORG);W('j16','j30',PUR);W('i17','i31',PUR);W('h18','h33',PUR);R('a32','tp32',150)}
   else{
+   W('g19','g24',ORG);W('g20','g25',ORG);W('g21','g26',ORG);W('g22','g27',ORG);
+   for(const m of[24,25,26,27])R('e'+m,'f'+m,330);
+   W('a24','a34',PUR);W('b25','b33',PUR);W('c26','c30',PUR);W('a27','a31',PUR);
+   R('j16','j30',330);R('i17','i31',330);R('h18','h33',330);
+   W('a32','tp32',RED);
+  }
+  {
    IC('7493',4);W('j8','bp8',RED);W('a8','tn8',BLK);W('P:SIG','a4',YEL);
    W('d6','h4',GRN);W('d9','h5',CYN);W('d7','h6',CYN);
-   W(hu(6),'j22',BLU);W(hu(9),'j16',BLU);W(hu(10),'j17',BLU);W(hu(7),'j21',BLU);
+   W('c6','c17',BLU);W('c7','c18',BLU);W('c9','c23',BLU);W('c10','b22',BLU);
   }
  }else if(ex==='1a'||ex==='1b'){
   railsD();const u=IC('555',20);
