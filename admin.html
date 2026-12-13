@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Quản trị – Mô phỏng Breadboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#eef1f5;color:#1b1b1b;font-size:14px}
+header{background:#1d4e89;color:#fff;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header h1{font-size:18px;margin:0}
+header .sp{margin-left:auto;display:flex;gap:8px;align-items:center}
+button,input,select{font:inherit}
+button{padding:5px 11px;border-radius:5px;border:1px solid #9aa8b8;background:#fff;cursor:pointer}
+button.pri{background:#1d4e89;color:#fff;border-color:#1d4e89}
+main{max-width:1180px;margin:0 auto;padding:14px}
+.card{background:#fff;border:1px solid #d5dbe3;border-radius:8px;padding:12px 14px;margin-bottom:14px}
+.card h2{font-size:15.5px;margin:0 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.card h2 .r{margin-left:auto;display:flex;gap:8px;align-items:center;font-weight:400;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid #d5dbe3;border-radius:8px;padding:10px 12px}
+.kpi .n{font-size:26px;font-weight:600;color:#1d4e89;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:12.5px;color:#555}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e6eaf0;vertical-align:top}
+th{background:#f4f6f9;cursor:pointer;user-select:none;white-space:nowrap}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.av{width:22px;height:22px;border-radius:50%;vertical-align:middle;margin-right:6px}
+.fb{border:1px solid #e1e6ed;border-radius:7px;padding:9px 11px;margin-bottom:8px;background:#fbfcfe}
+.fb.new{border-left:4px solid #e0892b;background:#fffaf3}
+.fb .meta{font-size:12.5px;color:#555;margin-bottom:5px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fb .meta .r{margin-left:auto;display:flex;gap:6px}
+.fb .txt{white-space:pre-wrap;word-break:break-word}
+.fb button{padding:2px 8px;font-size:12.5px}
+.muted{color:#666;font-size:13px}
+.err{color:#b3261e}
+#chart svg{width:100%;height:170px;display:block}
+.setup ol{line-height:1.7;padding-left:20px}
+.setup code{background:#f1f3f6;padding:1px 5px;border-radius:4px}
+input[type=search]{padding:4px 8px;border:1px solid #b9c3cf;border-radius:5px;min-width:200px}
+</style></head><body>
+<header>
+ <h1>📊 Quản trị – Mô phỏng Breadboard</h1>
+ <a href="./" style="color:#cfe0f5;font-size:13px">← Về tool</a>
+ <div class="sp" id="acct"></div>
+</header>
+<main id="main"><div class="card muted">Đang tải…</div></main>
+
+<script src="fb-config.js"></script>
+<script type="module">
+const V='10.12.2';
+const cfg=window.FB_CONFIG;
+const $=s=>document.querySelector(s);
+const main=$('#main'),acct=$('#acct');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=t=>{if(!t)return'–';const d=t.toDate?t.toDate():new Date(t);return d.toLocaleString('vi-VN',{hour12:false,day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})};
+const ago=t=>{if(!t)return'';const s=(Date.now()-(t.toDate?t.toDate():new Date(t)))/1000;if(s<60)return'vừa xong';if(s<3600)return Math.floor(s/60)+' phút trước';if(s<86400)return Math.floor(s/3600)+' giờ trước';return Math.floor(s/86400)+' ngày trước'};
+
+if(!cfg||!cfg.apiKey){
+ main.innerHTML=`<div class="card setup"><h2>⚙ Chưa cấu hình Firebase</h2>
+ <p>Trang này cần một dự án Firebase (miễn phí) để lưu danh sách Gmail đăng nhập, số lượt truy cập và góp ý. Làm một lần:</p>
+ <ol>
+ <li>Vào <b>console.firebase.google.com</b> → <b>Add project</b> → đặt tên (vd <code>mo-phong-breadboard</code>), tắt Google Analytics cũng được.</li>
+ <li><b>Build → Authentication → Get started → Sign-in method → Google → Enable</b> → chọn email hỗ trợ → Save.</li>
+ <li>Cũng trong Authentication → <b>Settings → Authorized domains → Add domain</b>: <code>tienkhoadoan28-alt.github.io</code></li>
+ <li><b>Build → Firestore Database → Create database</b> → chọn vị trí (vd <code>asia-southeast1</code>) → <b>Start in production mode</b>.</li>
+ <li>Tab <b>Rules</b> của Firestore: dán nội dung file <code>firestore.rules</code>, thay <code>EMAIL_CUA_BAN@gmail.com</code> bằng Gmail của bạn → <b>Publish</b>.</li>
+ <li><b>⚙ Project settings → General → Your apps → biểu tượng &lt;/&gt; (Web)</b> → đặt tên → Register app → sao chép đối tượng <code>firebaseConfig</code>.</li>
+ <li>Dán nó vào file <code>fb-config.js</code> (thay <code>null</code>) rồi đẩy lên GitHub.</li>
+ </ol></div>`;
+ await new Promise(()=>{});
+}
+
+const [appM,authM,fsM]=await Promise.all([
+ import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
+ import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
+ import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`)]);
+const app=appM.initializeApp(cfg),auth=authM.getAuth(app),db=fsM.getFirestore(app);
+const {collection,getDocs,query,orderBy,limit,doc,updateDoc,deleteDoc}=fsM;
+
+let USERS=[],VISITS=[],FEED=[],sortK='lastLogin',sortD=-1,fbFilter='new',q='';
+
+authM.onAuthStateChanged(auth,u=>{
+ if(!u){
+  acct.innerHTML='';
+  main.innerHTML=`<div class="card"><h2>🔑 Đăng nhập</h2><p class="muted">Chỉ Gmail của chủ web (khai báo trong luật Firestore) mới xem được số liệu.</p><button class="pri" id="bIn">Đăng nhập Google</button></div>`;
+  $('#bIn').onclick=()=>authM.signInWithPopup(auth,new authM.GoogleAuthProvider()).catch(e=>alert(e.code||e.message));
+  return;
+ }
+ acct.innerHTML=`<span style="font-size:13px">${esc(u.email)}</span><button id="bOut">Đăng xuất</button>`;
+ $('#bOut').onclick=()=>authM.signOut(auth);
+ load();
+});
+
+async function load(){
+ main.innerHTML='<div class="card muted">Đang tải số liệu…</div>';
+ try{
+  const [us,vs,fs]=await Promise.all([
+   getDocs(collection(db,'users')),
+   getDocs(collection(db,'visits')),
+   getDocs(query(collection(db,'feedback'),orderBy('ts','desc'),limit(500)))]);
+  USERS=us.docs.map(d=>({id:d.id,...d.data()}));
+  VISITS=vs.docs.map(d=>({day:d.id,count:d.data().count||0})).sort((a,b)=>a.day<b.day?-1:1);
+  FEED=fs.docs.map(d=>({id:d.id,...d.data()}));
+  render();
+ }catch(e){
+  main.innerHTML=`<div class="card"><h2 class="err">⛔ Không đọc được số liệu</h2><p>${e.code==='permission-denied'
+   ?'Tài khoản này không có quyền. Kiểm tra lại Gmail trong luật Firestore (tab Rules) đã đúng với Gmail đang đăng nhập chưa.'
+   :esc(e.code||e.message)}</p></div>`;
+ }
+}
+
+function dayKey(d){const p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`}
+
+function render(){
+ const totalLogins=USERS.reduce((s,u)=>s+(u.logins||0),0);
+ const totalVisits=VISITS.reduce((s,v)=>s+v.count,0);
+ const vmap=Object.fromEntries(VISITS.map(v=>[v.day,v.count]));
+ const days=[];for(let i=29;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push({k:dayKey(d),d})}
+ const v30=days.reduce((s,x)=>s+(vmap[x.k]||0),0);
+ const now=Date.now(),act7=USERS.filter(u=>u.lastLogin&&now-u.lastLogin.toDate()<7*864e5).length;
+ const unread=FEED.filter(f=>!f.done).length;
+ main.innerHTML=`
+ <div class="kpis">
+  <div class="kpi"><div class="n">${USERS.length}</div><div class="l">Gmail đã đăng nhập</div></div>
+  <div class="kpi"><div class="n">${act7}</div><div class="l">Gmail hoạt động 7 ngày qua</div></div>
+  <div class="kpi"><div class="n">${totalLogins}</div><div class="l">Tổng lượt đăng nhập</div></div>
+  <div class="kpi"><div class="n">${vmap[dayKey(new Date())]||0}</div><div class="l">Lượt truy cập hôm nay</div></div>
+  <div class="kpi"><div class="n">${v30}</div><div class="l">Lượt truy cập 30 ngày (cả ẩn danh)</div></div>
+  <div class="kpi"><div class="n">${totalVisits}</div><div class="l">Tổng lượt truy cập</div></div>
+  <div class="kpi"><div class="n" style="color:${unread?'#c06a12':'#1d4e89'}">${unread}</div><div class="l">Góp ý chưa đọc</div></div>
+ </div>
+ <div class="card"><h2>📈 Lượt truy cập 30 ngày gần nhất <span class="r"><button id="bReload">⟳ Tải lại</button></span></h2><div id="chart"></div></div>
+ <div class="card"><h2>👥 Người dùng đã đăng nhập <span class="r"><input type="search" id="q" placeholder="Tìm Gmail / tên" value="${esc(q)}"><button id="bCsv">⬇ Xuất CSV</button></span></h2><div id="users"></div></div>
+ <div class="card"><h2>💬 Góp ý <span class="r"><select id="fbF"><option value="new">Chưa đọc</option><option value="all">Tất cả</option><option value="done">Đã đọc</option></select></span></h2><div id="feed"></div></div>`;
+ $('#bReload').onclick=load;
+ $('#q').oninput=e=>{q=e.target.value;renderUsers()};
+ $('#bCsv').onclick=csv;
+ $('#fbF').value=fbFilter;$('#fbF').onchange=e=>{fbFilter=e.target.value;renderFeed()};
+ renderChart(days,vmap);renderUsers();renderFeed();
+}
+
+function renderChart(days,vmap){
+ const W=1000,H=170,pl=34,pb=22,pt=10,max=Math.max(1,...days.map(x=>vmap[x.k]||0));
+ const step=Math.pow(10,Math.floor(Math.log10(max)));const top=Math.ceil(max/step)*step;
+ const bw=(W-pl)/days.length;let g='';
+ for(let i=0;i<=4;i++){const v=top*i/4,y=H-pb-(H-pb-pt)*i/4;g+=`<line x1="${pl}" x2="${W}" y1="${y}" y2="${y}" stroke="#e6eaf0"/><text x="${pl-5}" y="${y+4}" text-anchor="end" font-size="11" fill="#666">${Math.round(v*10)/10}</text>`}
+ days.forEach((x,i)=>{const c=vmap[x.k]||0,h=(H-pb-pt)*c/top,X=pl+i*bw;
+  g+=`<rect x="${X+bw*.15}" y="${H-pb-h}" width="${bw*.7}" height="${h}" rx="2" fill="#2f6db3"><title>${x.d.toLocaleDateString('vi-VN')}: ${c} lượt</title></rect>`;
+  if(i%5===4||i===29)g+=`<text x="${X+bw/2}" y="${H-6}" text-anchor="middle" font-size="11" fill="#666">${x.d.getDate()}/${x.d.getMonth()+1}</text>`});
+ $('#chart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${g}</svg>`;
+}
+
+function val(u,k){const v=u[k];return v&&v.toDate?v.toDate().getTime():(typeof v==='string'?v.toLowerCase():v||0)}
+function renderUsers(){
+ const qq=q.trim().toLowerCase();
+ const list=USERS.filter(u=>!qq||(u.email||'').toLowerCase().includes(qq)||(u.name||'').toLowerCase().includes(qq))
+  .sort((a,b)=>{const x=val(a,sortK),y=val(b,sortK);return(x<y?-1:x>y?1:0)*sortD});
+ const cols=[['email','Gmail'],['name','Tên'],['logins','Số lượt','num'],['firstLogin','Lần đầu'],['lastLogin','Lần gần nhất'],['lastEx','Bài mở lúc đăng nhập']];
+ if(!USERS.length){$('#users').innerHTML='<p class="muted">Chưa có ai đăng nhập.</p>';return}
+ $('#users').innerHTML=`<div style="overflow:auto"><table><thead><tr>${cols.map(([k,t,c])=>`<th class="${c||''}" data-k="${k}">${t}${sortK===k?(sortD<0?' ▼':' ▲'):''}</th>`).join('')}</tr></thead><tbody>${
+  list.map(u=>`<tr><td>${u.photo?`<img class="av" src="${esc(u.photo)}" referrerpolicy="no-referrer" alt="">`:''}${esc(u.email)}</td><td>${esc(u.name)}</td><td class="num">${u.logins||0}</td><td>${fmt(u.firstLogin)}</td><td>${fmt(u.lastLogin)} <span class="muted">(${ago(u.lastLogin)})</span></td><td class="muted">${esc(u.lastEx)}</td></tr>`).join('')
+ }</tbody></table></div><p class="muted">${list.length} / ${USERS.length} người. Mỗi lần mở tool (trong một phiên trình duyệt) khi đã đăng nhập được tính 1 lượt.</p>`;
+ document.querySelectorAll('#users th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(sortK===k)sortD=-sortD;else{sortK=k;sortD=['email','name','lastEx'].includes(k)?1:-1}renderUsers()});
+}
+
+function renderFeed(){
+ const list=FEED.filter(f=>fbFilter==='all'||(fbFilter==='new'?!f.done:f.done));
+ if(!list.length){$('#feed').innerHTML=`<p class="muted">${fbFilter==='new'?'Không có góp ý mới.':'Chưa có góp ý.'}</p>`;return}
+ $('#feed').innerHTML=list.map(f=>`<div class="fb ${f.done?'':'new'}" data-id="${f.id}">
+  <div class="meta"><b>${esc(f.name||'(không tên)')}</b><span>${f.email?esc(f.email):'ẩn danh'}</span><span>🕒 ${fmt(f.ts)}</span>${f.ex?`<span>📍 ${esc(f.ex)}</span>`:''}
+  <span class="r"><button data-a="done">${f.done?'↺ Đánh dấu chưa đọc':'✔ Đã đọc'}</button><button data-a="del">🗑 Xóa</button></span></div>
+  <div class="txt">${esc(f.text)}</div></div>`).join('');
+ document.querySelectorAll('#feed button').forEach(b=>b.onclick=async()=>{
+  const id=b.closest('.fb').dataset.id,f=FEED.find(x=>x.id===id);
+  try{
+   if(b.dataset.a==='done'){await updateDoc(doc(db,'feedback',id),{done:!f.done});f.done=!f.done}
+   else{if(!confirm('Xóa vĩnh viễn góp ý này?'))return;await deleteDoc(doc(db,'feedback',id));FEED=FEED.filter(x=>x.id!==id)}
+   render();
+  }catch(e){alert(e.code||e.message)}
+ });
+}
+
+function csv(){
+ const rows=[['Gmail','Ten','So luot','Lan dau','Lan gan nhat']].concat(USERS.map(u=>[u.email,u.name,u.logins||0,fmt(u.firstLogin),fmt(u.lastLogin)]));
+ const s='﻿'+rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv'}));a.download='nguoi_dung_breadboard.csv';a.click();
+}
+</script>
+</body></html>

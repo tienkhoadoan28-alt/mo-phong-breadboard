@@ -1,0 +1,48 @@
+rules_version = '2';
+// Dán toàn bộ nội dung này vào Firebase console → Firestore Database → Rules → Publish.
+// THAY EMAIL_CUA_BAN@gmail.com bằng Gmail của chủ web (chỉ Gmail này mới đọc được thống kê và góp ý).
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'EMAIL_CUA_BAN@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    // Người dùng đã đăng nhập: mỗi người chỉ ghi được hồ sơ của chính mình, số lượt chỉ tăng 1 mỗi lần.
+    match /users/{uid} {
+      allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.logins == 1;
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.logins == resource.data.logins + 1
+        && request.resource.data.firstLogin == resource.data.firstLogin;
+      allow delete: if isAdmin();
+    }
+
+    // Lượt truy cập theo ngày (kể cả người không đăng nhập): chỉ được tăng 1.
+    match /visits/{day} {
+      allow read, delete: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['count'])
+        && request.resource.data.count == 1;
+      allow update: if request.resource.data.keys().hasOnly(['count'])
+        && request.resource.data.count == resource.data.count + 1;
+    }
+
+    // Góp ý: ai cũng gửi được, chỉ chủ web đọc/xóa/đánh dấu đã đọc.
+    match /feedback/{id} {
+      allow read, update, delete: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['text','name','email','ex','ts','ua','done'])
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 3000
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.done == false
+        && (request.resource.data.email == null
+            || (request.auth != null && request.resource.data.email == request.auth.token.email));
+    }
+  }
+}
