@@ -160,8 +160,6 @@ table.pin td{border:1px solid #ccd;padding:1px 5px}
  <select id="zval" title="Điện áp Zener"><option value="3.3">3.3 V</option><option value="5.1" selected>5.1 V</option><option value="6.2">6.2 V</option><option value="9.1">9.1 V</option></select>
  <button class="tb" data-m="q">⊳ BJT C828</button>
  <button class="tb" data-m="jf">⊳ FET K30A</button>
- <button class="tb" data-m="tr">⌇ Biến áp</button>
- <select id="trval" title="Điện áp mỗi nửa cuộn thứ cấp (hiệu dụng, 50 Hz)"><option value="6">6V-0-6V</option><option value="9" selected>9V-0-9V</option><option value="12">12V-0-12V</option></select>
  <span class="sep"></span>
  <select id="icsel" title="Chọn IC rồi bấm nút Cắm IC">
   <option value="741">Op-amp 741 / TL081</option><option value="555">NE555</option><option value="7400">7400 (4 NAND)</option>
@@ -254,7 +252,7 @@ const ICDEF={
  '7408':{n:14,label:'7408',pw:[14,7],names:['','1A','1B','1Y','2A','2B','2Y','GND','3Y','3A','3B','4Y','4A','4B','VCC']},
  '7432':{n:14,label:'7432',pw:[14,7],names:['','1A','1B','1Y','2A','2B','2Y','GND','3Y','3A','3B','4Y','4A','4B','VCC']},
  '7486':{n:14,label:'7486',pw:[14,7],names:['','1A','1B','1Y','2A','2B','2Y','GND','3Y','3A','3B','4Y','4A','4B','VCC']}};
-const ROWP={tr:{names:['A','CT','B'],label:'BA',full:['Đầu A','Điểm giữa (CT)','Đầu B']},q:{names:['E','C','B'],label:'C828',full:['E (phát)','C (thu)','B (nền)']},jf:{names:['S','D','G'],label:'K30A',full:['S (nguồn)','D (máng)','G (cổng)']}};
+const ROWP={q:{names:['E','C','B'],label:'C828',full:['E (phát)','C (thu)','B (nền)']},jf:{names:['S','D','G'],label:'K30A',full:['S (nguồn)','D (máng)','G (cổng)']}};
 const LEDTOP=['g','f','COM','a','b'],LEDBOT=['e','d','COM2','c','dp'];
 const PAT47=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','cdefg','abc','abcdefg','abcfg','deg','cdg','bfg','adfg','defg',''];
 const OUT47={a:13,b:12,c:11,d:10,e:9,f:15,g:14};
@@ -295,7 +293,7 @@ function pinLabel(o,p){
  if(o.t==='r')return(o.var?'Biến trở ':'R ')+fmtR(o.v)+'Ω';
  if(o.t==='sw')return'Công tắc ('+(o.on?'đóng':'mở')+')';
  if(o.t==='z')return'Zener '+o.v+' V ('+(p.n==='A'?'Anode':'Cathode')+')';
- if(ROWP[o.t]){const R=ROWP[o.t];return(o.t==='tr'?'Biến áp '+o.v+'V-0-'+o.v+'V ':R.label+' ')+R.full[R.names.indexOf(p.n)]}
+ if(ROWP[o.t]){const R=ROWP[o.t];return R.label+' '+R.full[R.names.indexOf(p.n)]}
  if(o.t==='c')return'Tụ '+fmtC(o.v)+(o.pol?' (cực '+p.n+')':'');
  if(o.t==='d')return'Diode ('+(p.n==='A'?'Anode':'Cathode')+')';
  if(o.t==='l1')return'LED ('+(p.n==='A'?'Anode':'Cathode')+')';
@@ -399,8 +397,8 @@ function compSVG(o){
  }
  if(ROWP[o.t]){
   const R=ROWP[o.t],y=Y(o.row),x1=X(o.c)-8,x2=X(o.c+2)+8,top=o.row<='e';
-  const col=o.t==='tr'?'#5d4037':'#263238',lab=o.t==='tr'?o.v+'V-0-'+o.v+'V':R.label;
-  let s=`<rect x="${x1}" y="${top?y-26:y+6}" width="${x2-x1}" height="20" rx="${o.t==='tr'?2:9}" fill="${col}"/><text x="${(x1+x2)/2}" y="${top?y-12:y+20}" class="icl" style="font-size:10px">${lab}</text>`;
+  const col='#263238',lab=R.label;
+  let s=`<rect x="${x1}" y="${top?y-26:y+6}" width="${x2-x1}" height="20" rx="9" fill="${col}"/><text x="${(x1+x2)/2}" y="${top?y-12:y+20}" class="icl" style="font-size:10px">${lab}</text>`;
   for(const pp of pinsOf(o)){const q=pos(pp.h);s+=`<line x1="${q.x}" y1="${q.y}" x2="${q.x}" y2="${top?y-6:y+6}" stroke="#999" stroke-width="2"/><rect x="${q.x-3}" y="${q.y-3}" width="6" height="6" fill="#c0c0c0"><title>${R.full[R.names.indexOf(pp.n)]}</title></rect><text x="${q.x}" y="${top?y+11:y-6}" class="rl" text-anchor="middle" style="font-size:8px">${pp.n}</text>`}
   return G(s);
  }
@@ -440,12 +438,12 @@ function addComp(o){snapshot();o.id=nextId();S.comps.push(o);changed()}
 function removeComp(id){snapshot();S.comps=S.comps.filter(o=>o.id!==id);if(selected===id)selected=null;changed();msg('Đã gỡ linh kiện/dây.')}
 let placeRot=false;
 function placeIC(t,c,row){
- const o={t,c,id:0};if(placeRot)o.r=true;if(ROWP[t]){o.row=row;if(t==='tr')o.v=+$('#trval').value;if(['tp','tn','bp','bn'].includes(row))return msg('Linh kiện 3 chân phải cắm vào hàng a–j.',1)}const m=occ();
+ const o={t,c,id:0};if(placeRot)o.r=true;if(ROWP[t]){o.row=row;if(['tp','tn','bp','bn'].includes(row))return msg('Linh kiện 3 chân phải cắm vào hàng a–j.',1)}const m=occ();
  const w=t==='led'?5:ROWP[t]?3:ICDEF[t].n/2;
  if(c+w-1>COLS)return msg('Không đủ chỗ: IC bị lòi ra ngoài breadboard.',1);
  for(const h of holesOf(o))if(m[h])return msg('Có lỗ đã bị chiếm ('+h+'). Chọn cột khác.',1);
  addComp(o);
- if(ROWP[t])return msg(`Đã cắm ${t==='tr'?'biến áp':ROWP[t].label} ở hàng ${row}, cột ${c}–${c+2}: thứ tự chân trái→phải ${pinsOf(o).slice().sort((a,b)=>ph(a.h).c-ph(b.h).c).map(x=>x.n).join(' – ')}. Phím Space để xoay.`);
+ if(ROWP[t])return msg(`Đã cắm ${ROWP[t].label} ở hàng ${row}, cột ${c}–${c+2}: thứ tự chân trái→phải ${pinsOf(o).slice().sort((a,b)=>ph(a.h).c-ph(b.h).c).map(x=>x.n).join(' – ')}. Phím Space để xoay.`);
  msg(t==='led'?`Đã cắm LED 7 đoạn ở cột ${c}–${c+4} (hàng e: g f COM a b; hàng f: e d COM c dp).`:`Đã cắm ${ICDEF[t].label} vắt rãnh giữa, khấc bên ${o.r?'PHẢI (đã xoay 180°)':'trái'}: chân 1 ở lỗ ${icHole(ICDEF[t].n,c,1,o.r)}. Rê chuột lên chân để xem tên; phím Space để xoay.`);
 }
 const svg=$('#bb');
@@ -523,7 +521,7 @@ function rotateAction(){
 $('#bRot').onclick=rotateAction;
 function doUndo(){if(!undo.length)return msg('Không còn gì để hoàn tác.');S.comps=JSON.parse(undo.pop());selected=null;changed();msg('Đã hoàn tác.')}
 function setMode(m){if(m!==mode)placeRot=false;mode=m;pending=null;$('#Lrub').innerHTML='';document.querySelectorAll('.tb').forEach(b=>b.classList.toggle('on',b.dataset.m===m));render();
- const H={z:'Diode Zener: bấm lỗ ANODE trước, rồi CATHODE (đầu có vạch). Zener làm việc khi phân cực NGHỊCH (cathode nối phía điện áp cao).',q:'Transistor C828 (NPN): bấm một lỗ — chiếm 3 cột liền nhau, thứ tự chân trái→phải E – C – B (nhìn mặt có chữ). Space để xoay.',jf:'FET K30A (kênh N): bấm một lỗ — chiếm 3 cột, thứ tự chân trái→phải S – D – G (đọc phải qua trái G-D-S). Space để xoay.',tr:'Biến áp có điểm giữa: bấm một lỗ — chiếm 3 cột: A – CT (điểm giữa) – B. Nối CT xuống GND. Nguồn AC 50 Hz.',sw:'Công tắc: bấm 2 lỗ. Ở chế độ “Chọn/Sửa”, bấm vào công tắc để đóng/mở.',w:'Dây jumper: bấm lỗ/cọc thứ nhất rồi lỗ/cọc thứ hai.',r:'Điện trở: chọn giá trị ở ô bên cạnh, bấm 2 lỗ cho 2 chân.',p:'Biến trở: bấm 2 lỗ; chỉnh giá trị bằng thanh trượt ở khung “Đề bài”.',c:'Tụ: chọn giá trị. Tụ hóa (≥ 1 µF) có cực tính: bấm chân DƯƠNG trước.',d:'Diode: bấm lỗ ANODE trước, rồi lỗ CATHODE (đầu có vạch).',l1:'LED: bấm lỗ ANODE (chân dài) trước, rồi CATHODE. Nhớ mắc nối tiếp điện trở hạn dòng!',sel:'Bấm vào linh kiện để chọn. Delete để gỡ; đổi giá trị R/C ở ô chọn trên thanh công cụ.',del:'Bấm vào linh kiện/dây để gỡ ra.',led:'Bấm một lỗ: LED 7 đoạn cắm vắt rãnh giữa, chiếm 5 cột từ cột đó.',ic:'Chọn IC ở ô bên trái, rồi bấm một lỗ ở cột muốn đặt chân 1. IC tự cắm vắt rãnh giữa. Bấm Space để đổi chiều cắm (xoay 180°).'};
+ const H={z:'Diode Zener: bấm lỗ ANODE trước, rồi CATHODE (đầu có vạch). Zener làm việc khi phân cực NGHỊCH (cathode nối phía điện áp cao).',q:'Transistor C828 (NPN): bấm một lỗ — chiếm 3 cột liền nhau, thứ tự chân trái→phải E – C – B (nhìn mặt có chữ). Space để xoay.',jf:'FET K30A (kênh N): bấm một lỗ — chiếm 3 cột, thứ tự chân trái→phải S – D – G (đọc phải qua trái G-D-S). Space để xoay.',sw:'Công tắc: bấm 2 lỗ. Ở chế độ “Chọn/Sửa”, bấm vào công tắc để đóng/mở.',w:'Dây jumper: bấm lỗ/cọc thứ nhất rồi lỗ/cọc thứ hai.',r:'Điện trở: chọn giá trị ở ô bên cạnh, bấm 2 lỗ cho 2 chân.',p:'Biến trở: bấm 2 lỗ; chỉnh giá trị bằng thanh trượt ở khung “Đề bài”.',c:'Tụ: chọn giá trị. Tụ hóa (≥ 1 µF) có cực tính: bấm chân DƯƠNG trước.',d:'Diode: bấm lỗ ANODE trước, rồi lỗ CATHODE (đầu có vạch).',l1:'LED: bấm lỗ ANODE (chân dài) trước, rồi CATHODE. Nhớ mắc nối tiếp điện trở hạn dòng!',sel:'Bấm vào linh kiện để chọn. Delete để gỡ; đổi giá trị R/C ở ô chọn trên thanh công cụ.',del:'Bấm vào linh kiện/dây để gỡ ra.',led:'Bấm một lỗ: LED 7 đoạn cắm vắt rãnh giữa, chiếm 5 cột từ cột đó.',ic:'Chọn IC ở ô bên trái, rồi bấm một lỗ ở cột muốn đặt chân 1. IC tự cắm vắt rãnh giữa. Bấm Space để đổi chiều cắm (xoay 180°).'};
  msg(H[m])}
 document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 $('#icsel').onchange=()=>setMode('ic');
@@ -774,11 +772,9 @@ const AN={
 };
 
 function trFront(x){
- const{N,C,warn,G}=x;const tp=S.comps.find(o=>o.t==='tr'),used=n=>(N.labels[n]||[]).length>1;
- let t,A,CT,Bn;
- if(tp){t=tp;A=N.pin(tp,'A');CT=N.pin(tp,'CT');Bn=N.pin(tp,'B')}
- else{A=N.post('ACA');CT=N.post('AC0');Bn=N.post('ACB');if(used(A)||used(Bn))t={v:ACS.v}}
- C(t,'Lấy nguồn AC: cọc A~ / B~ của khối “Nguồn AC” bên trái (hoặc cắm biến áp)');if(!t)return null;
+ const{N,C,warn,G}=x,used=n=>(N.labels[n]||[]).length>1;
+ const A=N.post('ACA'),CT=N.post('AC0'),Bn=N.post('ACB'),t=used(A)||used(Bn)?{v:ACS.v}:null;
+ C(t,'Lấy nguồn AC: cọc A~ / B~ của khối “Nguồn AC” bên trái');if(!t)return null;
  C(CT===G,'Điểm 0 (điểm giữa) của nguồn AC nối GND (mass)');
  const d1=N.D.find(d=>d.a===A&&d.k!==A),d2=N.D.find(d=>d.a===Bn&&d.k!==Bn);
  C(d1,'D1: Anode nối đầu A của biến áp');
@@ -954,7 +950,6 @@ function simBuild(){
   else if(o.t==='c')els.push({k:'C',a:P(o.pol?'+':'1'),b:P(o.pol?'−':'2'),C:o.v,id:o.id,pol:o.pol});
   else if(o.t==='d')els.push(mkD(P('A'),P('K'),1e-14,1,o.id,false));
   else if(o.t==='z'){els.push(mkD(P('A'),P('K'),1e-14,1,o.id,false));const z=mkD(P('K'),P('A'),1e-14,2,o.id+'z',false);z.off=1.345-o.v;z.vcrit=z.vt*Math.log(z.vt/(Math.SQRT2*z.Is));els.push(z)}
-  else if(o.t==='tr'){const Vp=o.v*Math.SQRT2,a=P('A'),ct=P('CT'),b=P('B');els.push({k:'S',a,r:ct,f:t=>Vp*Math.sin(2*Math.PI*50*t),g:2,nm:'biến áp'});els.push({k:'S',a:b,r:ct,f:t=>-Vp*Math.sin(2*Math.PI*50*t),g:2,nm:'biến áp'})}
   else if(o.t==='q')els.push({k:'Q',c:P('C'),b:P('B'),e:P('E'),id:o.id});
   else if(o.t==='jf')els.push({k:'J',d:P('D'),g:P('G'),s:P('S'),id:o.id});
   else if(o.t==='l1')els.push(mkD(P('A'),P('K'),2.3e-18,2,o.id,true));
@@ -1434,6 +1429,7 @@ function applyInst(d){$('#fgW').value=d[0];$('#fgF').value=d[1];$('#fgA').value=
 function loadEx(ex,comps){
  S.ex=ex;undo=[];pending=null;selected=null;$('#ex').value=ex;LASTSIG='';
  if(comps)S.comps=comps;else try{S.comps=JSON.parse(lsGet('bbsim-'+ex)||'[]')}catch(e){S.comps=[]}
+ S.comps=S.comps.filter(o=>o.t!=='tr');
  const rv={'8a':'10000','8b':'1000','1a':'1000','1b':'4700','1c':'470','6a':'10000','6b':'10000','7a':'10000','7b':'10000'}[ex]||'330';$('#rval').value=rv;
  applyInst(DEFS[ex]||['ttl',1,2,200,2,2]);
  $('#smode').value='yt';FG.manual=false;
