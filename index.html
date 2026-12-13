@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mô phỏng lắp mạch Breadboard – Thực hành Điện tử</title>
+<meta name="description" content="Mô phỏng lắp mạch trên breadboard bằng dây jumper: op-amp, 555, IC số TTL, điện trở, tụ, diode, LED, dao động ký và máy phát sóng.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#eef1f5;color:#1b1b1b;font-size:14px}
+header{background:#1d4e89;color:#fff;padding:8px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header h1{font-size:17px;margin:0 12px 0 0}
+select,button,input{font:inherit}
+header select{padding:4px 6px;border-radius:4px;max-width:100%}
+button{padding:5px 10px;border-radius:5px;border:1px solid #9aa8b8;background:#fff;cursor:pointer}
+button:hover{background:#e8f0fb}
+#tools{display:flex;gap:5px;align-items:center;flex-wrap:wrap;padding:6px 14px;background:#fff;border-bottom:1px solid #d5dbe3}
+#tools .tb{padding:4px 8px;font-size:13px}
+#tools .tb.on{background:#1d4e89;color:#fff;border-color:#1d4e89}
+#tools .sep{width:1px;height:22px;background:#ccd}
+#tools select{font-size:13px;padding:2px}
+.sw{width:18px;height:18px;border-radius:50%;border:2px solid #fff;outline:1px solid #999;cursor:pointer;display:inline-block}
+.sw.on{outline:3px solid #1d4e89}
+#status{padding:5px 14px;background:#fffbe6;border-bottom:1px solid #eadf9f;min-height:28px;font-size:13px}
+#status.err{background:#fdecea;border-color:#f5b7b1}
+#wrap{padding:8px 10px;overflow-x:auto}
+svg#bb{background:#fff;border:1px solid #cfd6df;border-radius:6px;display:block;user-select:none}
+.hole{fill:#4a4a4a;stroke:rgba(0,0,0,0);stroke-width:8;cursor:pointer}
+.hole:hover{fill:#1d4e89}
+.hole.hl{fill:#00c853}
+.hole.pend{fill:#ff6d00}
+.post{cursor:pointer;stroke:#000;stroke-width:1}
+.post.hl{stroke:#00c853;stroke-width:4}
+.panel{fill:#2f3640;stroke:#1d232a}
+.pt{fill:#fff;font-size:11px;font-weight:bold}
+.pl{fill:#fff;font-size:11px}
+.lbl{fill:#777;font-size:9px}
+.comp{cursor:pointer}
+.comp.sel{filter:drop-shadow(0 0 3px #ff6d00) drop-shadow(0 0 2px #ff6d00)}
+svg.placing .comp{pointer-events:none}
+.rl{font-size:9px;fill:#333;font-weight:bold;paint-order:stroke;stroke:#fff;stroke-width:3px}
+.icl{fill:#fff;font-size:12px;font-weight:bold;text-anchor:middle}
+.pn{fill:#bbb;font-size:7px;text-anchor:middle}
+#panels{display:grid;grid-template-columns:minmax(300px,1fr) minmax(470px,1.3fr) minmax(260px,1fr);gap:10px;padding:0 10px 14px}
+@media(max-width:1100px){#panels{grid-template-columns:1fr}}
+section{background:#fff;border:1px solid #d5dbe3;border-radius:8px;padding:10px 12px;min-width:0}
+section h3{margin:0 0 8px;font-size:15px;color:#1d4e89}
+#cklist{list-style:none;padding:0;margin:0}
+#cklist li{padding:3px 0 3px 24px;position:relative;line-height:1.35}
+#cklist li:before{position:absolute;left:0;top:2px;font-weight:bold}
+#cklist li.ok:before{content:"✔";color:#2e7d32}
+#cklist li.no:before{content:"✘";color:#c62828}
+#cklist li.no{color:#555}
+#cklist li.opt{font-style:italic}
+.warn{background:#fdecea;border-left:4px solid #c62828;padding:5px 8px;margin:0 0 6px;font-weight:bold;color:#a11}
+.good{background:#e8f5e9;border-left:4px solid #2e7d32;padding:6px 8px;margin:6px 0;font-weight:bold;color:#1b5e20}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0}
+.row label{font-size:13px}
+canvas{background:#08150f;border-radius:6px;display:block;margin-top:6px;max-width:100%}
+.meas{font-family:Consolas,monospace;font-size:12.5px;margin-top:6px;white-space:pre-wrap}
+#ans{display:none;background:#f4f7fb;border:1px dashed #1d4e89;padding:6px 8px;margin-top:6px;font-size:13px}
+.small{font-size:12.5px;color:#444;line-height:1.45}
+table.pin{border-collapse:collapse;font-size:11.5px;margin:4px 0}
+table.pin td{border:1px solid #ccd;padding:1px 5px}
+.big{font-size:22px;font-weight:bold;color:#1d4e89}
+#pots .row{margin:2px 0}
+#pots input[type=range]{width:180px}
+</style></head><body>
+
+<header>
+ <h1>🔌 Mô phỏng lắp mạch Breadboard</h1>
+ <select id="ex">
+  <option value="free">🆓 Tự do – lắp mạch bất kỳ</option>
+  <optgroup label="Đề 1 – IC 555 / IC 7400">
+   <option value="1a">Đề 1 – 555 dao động (đa hài phi ổn)</option>
+   <option value="1b">Đề 1 – 555 chỉnh duty cycle &lt; 50% (thêm diode)</option>
+   <option value="1c">Đề 1 – Dao động sóng vuông dùng 7400</option>
+  </optgroup>
+  <optgroup label="Đề 2 – IC 74LS90">
+   <option value="2a">Đề 2 – 7490 đếm Modulo 10</option>
+   <option value="2b">Đề 2 – 7490 đếm Modulo 6</option>
+  </optgroup>
+  <optgroup label="Đề 3 – IC 74164">
+   <option value="3a">Đề 3 – Ghi dịch và lặp lại (vòng)</option>
+   <option value="3b">Đề 3 – Ghi dịch và đảo lại (Johnson, dùng 7400)</option>
+  </optgroup>
+  <optgroup label="Đề 4 – IC 74151 / 74138">
+   <option value="4a">Đề 4 – Đa hợp 74151</option>
+   <option value="4b">Đề 4 – Giải mã 74138</option>
+   <option value="4c">Đề 4 – Giải đa hợp 74138</option>
+  </optgroup>
+  <optgroup label="Đề 5 – IC 7447 / 7493">
+   <option value="5a">Đề 5 – Đếm 0–9: 7493 + 7447 + LED 7 đoạn</option>
+   <option value="5b">Đề 5 – Giải mã bằng tay (7447 + LED)</option>
+  </optgroup>
+  <optgroup label="Đề 6 – Mạch dao động (TL081)">
+   <option value="6a">Đề 6 – Dao động sóng vuông (tích thoát)</option>
+   <option value="6b">Đề 6 – Dao động cầu Wien</option>
+  </optgroup>
+  <optgroup label="Đề 7 – Mạch lọc (741)">
+   <option value="7a">Đề 7 – Lọc cao qua bậc 2</option>
+   <option value="7b">Đề 7 – Lọc thấp qua bậc 2</option>
+  </optgroup>
+  <optgroup label="Đề 8 – Op-amp 741">
+   <option value="8a">Đề 8 – Trigger Schmitt đảo</option>
+   <option value="8b">Đề 8 – Chỉnh lưu chính xác</option>
+  </optgroup>
+ </select>
+ <button id="bRef">📋 Lắp mẫu (đáp án)</button>
+ <button id="bRef1" style="display:none" title="LED 7 đoạn chỉ dùng 1 điện trở chung ở chân VCC">📋 Mẫu 1 điện trở (VCC)</button>
+ <button id="bSave" title="Lưu mạch đang lắp ra file .txt">💾 Lưu file</button>
+ <button id="bOpen" title="Mở file mạch .txt đã lưu">📂 Mở file</button>
+ <input type="file" id="fileIn" accept=".txt,.json,text/plain" style="display:none">
+ <button id="bClear">🗑 Xóa hết</button>
+ <button id="bUndo">↶ Hoàn tác</button>
+ <label style="font-size:13px"><input type="checkbox" id="hideHint"> Ẩn gợi ý (luyện như thi thật)</label>
+</header>
+
+<div id="tools">
+ <button class="tb" data-m="w">〰 Dây</button>
+ <button class="tb" data-m="r">▭ Điện trở</button>
+ <select id="rval" title="Giá trị điện trở">
+  <option value="100">100 Ω</option><option value="220">220 Ω</option><option value="330">330 Ω</option><option value="470">470 Ω</option>
+  <option value="1000">1 kΩ</option><option value="2200">2.2 kΩ</option><option value="4700">4.7 kΩ</option><option value="10000">10 kΩ</option>
+  <option value="20000">20 kΩ</option><option value="22000">22 kΩ</option><option value="47000">47 kΩ</option><option value="100000">100 kΩ</option>
+ </select>
+ <button class="tb" data-m="p">⊿ Biến trở</button>
+ <button class="tb" data-m="c">⊣⊢ Tụ</button>
+ <select id="cval" title="Giá trị tụ (≥ 1µF là tụ hóa có cực tính)">
+  <option value="1e-9">1 nF (102)</option><option value="1e-8">10 nF (103)</option><option value="2.2e-8">22 nF (223)</option><option value="4.7e-8">47 nF (473)</option>
+  <option value="1e-7">100 nF (104)</option><option value="1e-6">1 µF (hóa)</option><option value="4.7e-6">4.7 µF (hóa)</option><option value="1e-5">10 µF (hóa)</option>
+  <option value="4.7e-5">47 µF (hóa)</option><option value="1e-4">100 µF (hóa)</option>
+ </select>
+ <button class="tb" data-m="d">▶| Diode</button>
+ <button class="tb" data-m="l1">● LED</button>
+ <button class="tb" data-m="sw">⏻ Công tắc</button>
+ <span class="sep"></span>
+ <select id="icsel" title="Chọn IC rồi bấm nút Cắm IC">
+  <option value="741">Op-amp 741 / TL081</option><option value="555">NE555</option><option value="7400">7400 (4 NAND)</option>
+  <option value="7447">7447 (giải mã 7 đoạn)</option><option value="7490">74LS90 (đếm 10)</option><option value="7493">7493 (đếm 16)</option>
+  <option value="74164">74164 (ghi dịch)</option><option value="74151">74151 (đa hợp)</option><option value="74138">74138 (giải mã 3→8)</option>
+ </select>
+ <button class="tb" data-m="ic">▤ Cắm IC</button>
+ <button class="tb" data-m="led">8 LED 7 đoạn</button>
+ <span class="sep"></span>
+ <button class="tb" data-m="sel">👆 Chọn/Sửa</button>
+ <button class="tb" data-m="del">✂ Gỡ</button>
+ <span class="sep"></span>
+ <span id="swatches"></span>
+</div>
+<div id="status">Chọn công cụ rồi bấm vào lỗ trên breadboard.</div>
+
+<div id="wrap"><svg id="bb" width="1040" height="350" viewBox="0 0 1040 350">
+ <defs><filter id="glow"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+ <g id="Lboard"></g><g id="Lcomps"></g><g id="Lrub"></g>
+</svg></div>
+
+<div id="panels">
+ <div>
+ <section><h3>✅ Kiểm tra mạch</h3><div id="dwarns"></div><div id="warns"></div><div id="score" class="small"></div><ul id="cklist"></ul></section>
+ <section id="instD" style="display:none;margin-top:10px"><h3>💡 Hiển thị &amp; trạng thái IC</h3>
+  <div class="row" style="align-items:flex-start;gap:16px">
+   <svg width="90" height="140" viewBox="0 0 90 140" id="bigled"></svg>
+   <div class="meas" id="dig"></div>
+  </div>
+  <div id="target"></div>
+ </section>
+ </div>
+
+ <section id="instA"><h3>📟 Máy phát sóng &amp; Dao động ký</h3>
+  <div class="row"><label>Dạng sóng <select id="fgW"><option value="sin">Sin</option><option value="sq">Vuông</option><option value="tri">Tam giác</option><option value="ttl">Xung TTL 0–5 V</option></select></label>
+   <label>Tần số <input id="fgF" type="number" value="1000" min="0.01" step="any" style="width:80px"> Hz</label></div>
+  <div class="row" id="fgAmpRow"><label>Biên độ <input id="fgA" type="range" min="0" max="10" step="0.1" value="4"> <b id="fgAv">4</b> V<sub>pp</sub></label>
+   <label>Offset <input id="fgO" type="range" min="-5" max="5" step="0.1" value="0"> <b id="fgOv">0</b> V</label></div>
+  <div class="row" id="fgTtlRow" style="display:none"><button id="bPulse">⎍ Bấm 1 xung</button><button id="bAutoClk" disabled>↻ Xung tự động</button></div>
+  <div class="row"><button id="bRun">⏸ Tạm dừng</button><button id="bRst">⟲ Reset mạch</button></div>
+  <div class="row">
+   <label>CH1 <select id="v1"></select> V/div</label>
+   <label>CH2 <select id="v2"></select> V/div</label>
+   <label>Time <select id="td"></select> ms/div</label>
+   <label>Chế độ <select id="smode"><option value="yt">Y-T</option><option value="xy">X-Y</option><option value="bode">Giản đồ băng thông</option></select></label>
+   <button id="bAuto">Auto</button>
+  </div>
+  <canvas id="scope" width="460" height="300"></canvas>
+  <div class="meas" id="meas"></div>
+  <button id="bAns" style="margin-top:6px">🔍 Hiện đáp số lý thuyết (theo linh kiện bạn cắm)</button>
+  <div id="ans"></div>
+ </section>
+
+ <section><h3>📖 Đề bài &amp; hướng dẫn</h3><div id="pots"></div><div id="help" class="small"></div></section>
+</div>
+
+<script>
+'use strict';
+{
+const $=s=>document.querySelector(s);
+const COLS=50,P=16,X0=215,Y0=34;
+const ROWS={tp:0,tn:1,a:3,b:4,c:5,d:6,e:7,f:10,g:11,h:12,i:13,j:14,bp:16,bn:17};
+const X=c=>X0+(c-1)*P, Y=r=>Y0+ROWS[r]*P;
+const POSTS={
+ '+5':{x:168,y:62,label:'+5 V',name:'Nguồn +5 V',col:'#e53935'},
+ 'GND':{x:168,y:90,label:'GND',name:'Nguồn GND',col:'#222'},
+ '-5':{x:168,y:118,label:'−5 V',name:'Nguồn −5 V',col:'#1e88e5'},
+ 'SIG':{x:168,y:186,label:'Ngõ ra',name:'Máy phát (ngõ ra)',col:'#f9a825'},
+ 'CH1':{x:168,y:262,label:'CH1',name:'Que đo CH1',col:'#fdd835'},
+ 'CH2':{x:168,y:292,label:'CH2',name:'Que đo CH2',col:'#00bcd4'}};
+const ICDEF={
+ '741':{n:8,label:'741',names:['','Offset null','IN− (đảo)','IN+ (không đảo)','−V','Offset null','OUT','+V','NC']},
+ '555':{n:8,label:'555',names:['','GND','TRIG','OUT','RESET','CTRL (điều khiển)','THRES (ngưỡng)','DISCH (xả)','VCC']},
+ '7400':{n:14,label:'7400',pw:[14,7],names:['','1A','1B','1Y','2A','2B','2Y','GND','3Y','3A','3B','4Y','4A','4B','VCC']},
+ '7447':{n:16,label:'7447',pw:[16,8],names:['','A1 (B)','A2 (C)','LT̅','BI̅/RBO̅','RBI̅','A3 (D)','A0 (A)','GND','e̅','d̅','c̅','b̅','a̅','g̅','f̅','VCC']},
+ '7490':{n:14,label:'74LS90',pw:[5,10],names:['','B (CLK B)','R0(1)','R0(2)','NC','VCC','R9(1)','R9(2)','QC','QB','GND','QD','QA','NC','A (CLK A)']},
+ '7493':{n:14,label:'7493',pw:[5,10],names:['','B (CLK B)','R0(1)','R0(2)','NC','VCC','NC','NC','QC','QB','GND','QD','QA','NC','A (CLK A)']},
+ '74164':{n:14,label:'74164',pw:[14,7],names:['','A (vào nối tiếp)','B (vào nối tiếp)','QA','QB','QC','QD','GND','CLOCK','CLEAR̅','QE','QF','QG','QH','VCC']},
+ '74151':{n:16,label:'74151',pw:[16,8],names:['','D3','D2','D1','D0','Y','Y̅','E̅ (cho phép)','GND','S2','S1','S0','D7','D6','D5','D4','VCC']},
+ '74138':{n:16,label:'74138',pw:[16,8],names:['','A0','A1','A2','E1̅','E2̅','E3','Y7̅','GND','Y6̅','Y5̅','Y4̅','Y3̅','Y2̅','Y1̅','Y0̅','VCC']}};
+const LEDTOP=['g','f','COM','a','b'],LEDBOT=['e','d','COM2','c','dp'];
+const PAT47=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','cdefg','abc','abcdefg','abcfg','deg','cdg','bfg','adfg','defg',''];
+const OUT47={a:13,b:12,c:11,d:10,e:9,f:15,g:14};
+const COLORS=['auto','#d32f2f','#212121','#1565c0','#f9a825','#2e7d32','#ef6c00','#6a1b9a','#00838f','#ffffff'];
+const VSP=3.9,VSN=-3.6,VOH=3.5;
+const KIND={'1a':'osc','1b':'osc','1c':'osc','6a':'osc','6b':'osc','7a':'fg','7b':'fg','8a':'fg','8b':'fg'};
+const isDig=ex=>!KIND[ex];
+
+let S={ex:'8a',comps:[]},NET=null,mode='w',pending=null,selected=null,undo=[],wireColor='auto',showAns=false;
+
+/* ---------- helpers ---------- */
+function ph(h){const m=/^(tp|tn|bp|bn|[a-j])(\d+)$/.exec(h);return m?{r:m[1],c:+m[2]}:null}
+function pos(h){if(h.startsWith('P:')){const p=POSTS[h.slice(2)];return{x:p.x,y:p.y}}const q=ph(h);return{x:X(q.c),y:Y(q.r)}}
+function nodeOf(h){if(h.startsWith('P:'))return h;const q=ph(h);if(q.r.length===1)return('abcde'.includes(q.r)?'U':'L')+q.c;return q.r.toUpperCase()}
+function icHole(n,c,i){return i<=n/2?'f'+(c+i-1):'e'+(c+n-i)}
+const TWO=['r','c','d','l1','sw'];
+function pinsOf(o){
+ if(o.t==='r'||o.t==='sw')return[{n:'1',h:o.a},{n:'2',h:o.b}];
+ if(o.t==='c')return[{n:o.pol?'+':'1',h:o.a},{n:o.pol?'−':'2',h:o.b}];
+ if(o.t==='d'||o.t==='l1')return[{n:'A',h:o.a},{n:'K',h:o.b}];
+ if(ICDEF[o.t]){const n=ICDEF[o.t].n,a=[];for(let i=1;i<=n;i++)a.push({n:String(i),h:icHole(n,o.c,i)});return a}
+ if(o.t==='led'){const a=[];for(let k=0;k<5;k++){a.push({n:LEDTOP[k],h:'e'+(o.c+k)});a.push({n:LEDBOT[k],h:'f'+(o.c+k)})}return a}
+ return[];
+}
+function holesOf(o){
+ if(o.t==='w'||TWO.includes(o.t))return[o.a,o.b].filter(h=>!h.startsWith('P:'));
+ const hs=pinsOf(o).map(p=>p.h);
+ if(o.t==='led')for(let k=0;k<5;k++)hs.push('d'+(o.c+k),'g'+(o.c+k));
+ return hs;
+}
+function occ(){const m={};for(const o of S.comps)for(const h of holesOf(o))m[h]=o.id;return m}
+function fmtR(v){return v>=1e6?+(v/1e6).toFixed(2)+'M':v>=1e3?+(v/1e3).toFixed(2)+'k':Math.round(v)+''}
+function fmtC(v){return v>=1e-6?+(v*1e6).toPrecision(3)+'µF':+(v*1e9).toPrecision(3)+'nF'}
+function fmtF(f){return f>=1e3?(f/1e3).toFixed(2)+' kHz':f.toFixed(f<10?2:1)+' Hz'}
+function fmtT(t){return t>=1?t.toFixed(2)+' s':t>=1e-3?(t*1e3).toFixed(2)+' ms':(t*1e6).toFixed(1)+' µs'}
+function pinLabel(o,p){
+ if(o.t==='r')return(o.var?'Biến trở ':'R ')+fmtR(o.v)+'Ω';
+ if(o.t==='sw')return'Công tắc ('+(o.on?'đóng':'mở')+')';
+ if(o.t==='c')return'Tụ '+fmtC(o.v)+(o.pol?' (cực '+p.n+')':'');
+ if(o.t==='d')return'Diode ('+(p.n==='A'?'Anode':'Cathode')+')';
+ if(o.t==='l1')return'LED ('+(p.n==='A'?'Anode':'Cathode')+')';
+ if(ICDEF[o.t])return ICDEF[o.t].label+' chân '+p.n+' ['+ICDEF[o.t].names[+p.n]+']';
+ if(o.t==='led')return'LED 7 đoạn '+(p.n.startsWith('COM')?'COM (anode chung)':'đoạn '+p.n);
+ return'';
+}
+function msg(t,err){const s=$('#status');s.innerHTML=t;s.className=err?'err':''}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+
+/* ---------- netlist ---------- */
+function build(){
+ const par={};
+ const f=x=>{if(par[x]===undefined)par[x]=x;while(par[x]!==x){par[x]=par[par[x]];x=par[x]}return x};
+ const u=(a,b)=>{a=f(a);b=f(b);if(a!==b)par[a]=b};
+ for(const o of S.comps)if(o.t==='w')u(nodeOf(o.a),nodeOf(o.b));
+ const N={f};
+ N.node=h=>f(nodeOf(h));
+ N.pin=(o,n)=>{const p=pinsOf(o).find(p=>p.n===String(n));return f(nodeOf(p.h))};
+ N.post=n=>f('P:'+n);
+ const two=t=>S.comps.filter(o=>o.t===t).map(o=>({o,n1:f(nodeOf(o.a)),n2:f(nodeOf(o.b))}));
+ N.R=two('r');N.C=two('c');N.D=two('d').map(x=>({o:x.o,a:x.n1,k:x.n2}));N.L=two('l1').map(x=>({o:x.o,a:x.n1,k:x.n2}));
+ const btw=list=>(x,y,not)=>list.find(r=>r!==not&&((r.n1===x&&r.n2===y)||(r.n1===y&&r.n2===x)));
+ N.res=btw(N.R);N.cap=btw(N.C);
+ N.dio=(a,k)=>N.D.find(d=>d.a===a&&d.k===k);
+ N.labels={};
+ const add=(net,l)=>(N.labels[net]=N.labels[net]||[]).push(l);
+ for(const k in POSTS)add(f('P:'+k),POSTS[k].name);
+ for(const o of S.comps)for(const p of pinsOf(o))add(f(nodeOf(p.h)),pinLabel(o,p));
+ return N;
+}
+
+/* ---------- static board ---------- */
+const holeEls={},postEls={};
+function drawBoard(){
+ let s='';
+ const panel=(y,h,t)=>`<rect x="8" y="${y}" width="185" height="${h}" rx="7" class="panel"/><text x="18" y="${y+16}" class="pt">${t}</text>`;
+ s+=panel(30,104,'NGUỒN DC ĐỐI XỨNG')+panel(150,56,'MÁY PHÁT SÓNG')+panel(222,90,'DAO ĐỘNG KÝ (OSC)');
+ s+=`<text x="18" y="203" class="pl" style="font-size:9px;fill:#bbb">mass máy phát &amp; OSC chung GND</text>`;
+ for(const k in POSTS){const p=POSTS[k];s+=`<text x="${p.x-14}" y="${p.y+4}" class="pl" text-anchor="end">${p.label}</text><circle class="post" data-h="P:${k}" cx="${p.x}" cy="${p.y}" r="8" fill="${p.col}"/>`}
+ s+=`<rect x="${X0-20}" y="${Y0-17}" width="${COLS*P+24}" height="${17*P+34}" rx="7" fill="#f4f1e8" stroke="#c9c2ad"/>`;
+ s+=`<rect x="${X0-12}" y="${Y('e')+P*0.7}" width="${COLS*P+8}" height="${P*1.6}" fill="#e3ddcc"/>`;
+ for(const [r,c,dy] of [['tp','#e53935',-8],['tn','#1e88e5',8],['bp','#e53935',-8],['bn','#1e88e5',8]])
+  s+=`<line x1="${X0-8}" x2="${X(COLS)+8}" y1="${Y(r)+dy}" y2="${Y(r)+dy}" stroke="${c}" stroke-width="1.5"/>`;
+ for(const [r,t] of [['tp','+'],['tn','−'],['bp','+'],['bn','−']])s+=`<text x="${X0-15}" y="${Y(r)+4}" class="lbl" style="font-size:12px;font-weight:bold" text-anchor="middle">${t}</text>`;
+ for(const r of 'abcdefghij')s+=`<text x="${X0-14}" y="${Y(r)+3}" class="lbl" text-anchor="middle">${r}</text><text x="${X(COLS)+13}" y="${Y(r)+3}" class="lbl" text-anchor="middle">${r}</text>`;
+ for(let c=1;c<=COLS;c++)if(c===1||c%5===0)s+=`<text x="${X(c)}" y="${Y('a')-8}" class="lbl" text-anchor="middle">${c}</text><text x="${X(c)}" y="${Y('j')+14}" class="lbl" text-anchor="middle">${c}</text>`;
+ for(const r in ROWS)for(let c=1;c<=COLS;c++)s+=`<rect class="hole" data-h="${r}${c}" x="${X(c)-3}" y="${Y(r)-3}" width="6" height="6" rx="1"/>`;
+ $('#Lboard').innerHTML=s;
+ document.querySelectorAll('#Lboard [data-h]').forEach(e=>{if(e.classList.contains('post'))postEls[e.dataset.h]=e;else holeEls[e.dataset.h]=e});
+}
+
+/* ---------- component drawing ---------- */
+const BAND=['#000','#795548','#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#8e24aa','#9e9e9e','#fff'];
+function twoPt(o){const p1=pos(o.a),p2=pos(o.b),dx=p2.x-p1.x,dy=p2.y-p1.y;return{p1,p2,dx,dy,len:Math.hypot(dx,dy)||1,ang:Math.atan2(dy,dx)*180/Math.PI,mx:(p1.x+p2.x)/2,my:(p1.y+p2.y)/2}}
+function compSVG(o){
+ const sel=o.id===selected?' sel':'';
+ const G=inner=>`<g class="comp${sel}" data-comp="${o.id}">${inner}</g>`;
+ if(o.t==='w'){
+  const{p1,p2,dx,dy,len}=twoPt(o);let nx=-dy/len,ny=dx/len;if(ny>0||(ny===0&&nx>0)){nx=-nx;ny=-ny}
+  const k=Math.min(34,len*.22)+4,cx=(p1.x+p2.x)/2+nx*k,cy=(p1.y+p2.y)/2+ny*k,d=`M${p1.x} ${p1.y}Q${cx} ${cy} ${p2.x} ${p2.y}`;
+  return G(`<path d="${d}" stroke="rgba(0,0,0,0)" stroke-width="10" fill="none"/><path d="${d}" stroke="${o.color}" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".93"/>`+
+   `<circle cx="${p1.x}" cy="${p1.y}" r="3.2" fill="${o.color}" stroke="#000" stroke-width=".7"/><circle cx="${p2.x}" cy="${p2.y}" r="3.2" fill="${o.color}" stroke="#000" stroke-width=".7"/>`);
+ }
+ if(TWO.includes(o.t)){
+  const{p1,p2,dx,dy,len,ang,mx,my}=twoPt(o);const vert=Math.abs(dy)>Math.abs(dx);
+  const full={r:26,d:18,c:o.pol?20:12,l1:12,sw:22}[o.t];const bl=Math.max(8,Math.min(full,len-6));
+  let body='',label='';
+  if(o.t==='r'){
+   const e=Math.floor(Math.log10(o.v))-1,dd=Math.round(o.v/10**e),b=[Math.floor(dd/10)%10,dd%10,Math.max(0,e)];
+   body=`<rect x="${-bl/2}" y="-4.5" width="${bl}" height="9" rx="4" fill="${o.var?'#3f6fb5':'#dcc48e'}" stroke="${o.var?'#24497f':'#a88f55'}"/>`+
+    (o.var?`<path d="M${-bl/2-2} 7 L${bl/2+2} -7" stroke="#e65100" stroke-width="1.8"/><path d="M${bl/2+2} -7 l-5 1 l3 3z" fill="#e65100"/>`:
+     (bl>=20?b.map((v,i)=>`<rect x="${-bl/2+4+i*4.5}" y="-4.5" width="2.6" height="9" fill="${BAND[v]}"/>`).join('')+`<rect x="${bl/2-6}" y="-4.5" width="2.6" height="9" fill="#c9a227"/>`:''));
+   label=fmtR(o.v);
+  }else if(o.t==='d'){body=`<rect x="${-bl/2}" y="-3.5" width="${bl}" height="7" rx="1.5" fill="#222"/><rect x="${bl/2-5}" y="-3.5" width="3" height="7" fill="#ddd"/>`;label='D'}
+  else if(o.t==='c'){
+   body=o.pol?`<rect x="${-bl/2}" y="-6" width="${bl}" height="12" rx="3" fill="#1a3d8f" stroke="#0d2257"/><rect x="${bl/2-5}" y="-6" width="4" height="12" fill="#cfd8dc"/><text x="${-bl/2+3}" y="3" style="font-size:8px;fill:#fff">+</text>`
+    :`<ellipse cx="0" cy="0" rx="${bl/2}" ry="6" fill="#e3a43a" stroke="#a66f13"/>`;
+   label=fmtC(o.v);
+  }else if(o.t==='sw'){
+   body=`<rect x="${-bl/2}" y="-6" width="${bl}" height="12" rx="3" fill="#37474f"/><rect x="${o.on?bl/2-9:-bl/2+1}" y="-4.5" width="8" height="9" rx="2" fill="${o.on?'#00e676':'#eceff1'}"/>`;label=o.on?'ĐÓNG':'MỞ';
+  }else if(o.t==='l1'){
+   body=`<circle id="L${o.id}" cx="0" cy="0" r="6.5" fill="#5a1010" stroke="#300" stroke-width="1"/><rect x="${bl/2-1}" y="-6" width="2" height="12" fill="#888"/>`;label='LED';
+  }
+  const txt=`<text x="${vert?mx+10:mx}" y="${vert?my+3:my-9}" class="rl" text-anchor="${vert?'start':'middle'}">${label}</text>`;
+  return G(`<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="rgba(0,0,0,0)" stroke-width="10"/><line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#8d8d8d" stroke-width="1.8"/>`+
+   `<g transform="translate(${mx},${my}) rotate(${ang})">${body}</g>${txt}<circle cx="${p1.x}" cy="${p1.y}" r="2.3" fill="#777"/><circle cx="${p2.x}" cy="${p2.y}" r="2.3" fill="#777"/>`);
+ }
+ if(ICDEF[o.t]){
+  const d=ICDEF[o.t],n=d.n,h=n/2,x1=X(o.c)-7,x2=X(o.c+h-1)+7,y1=Y('e')-7,y2=Y('f')+7,cy=(y1+y2)/2;
+  let s=`<rect x="${x1}" y="${y1}" width="${x2-x1}" height="${y2-y1}" rx="3" fill="#262626"/><path d="M${x1} ${cy-6} A6 6 0 0 1 ${x1} ${cy+6}" fill="#555"/><circle cx="${x1+7}" cy="${y2-15}" r="2" fill="#777"/><text x="${(x1+x2)/2}" y="${cy+5}" class="icl">${d.label}</text>`;
+  for(const p of pinsOf(o)){const q=pos(p.h),top=p.h[0]==='e';s+=`<rect x="${q.x-3}" y="${q.y-3}" width="6" height="6" fill="#c0c0c0"><title>Chân ${p.n}: ${d.names[+p.n]}</title></rect><text x="${q.x}" y="${top?q.y+12:q.y-6}" class="pn">${p.n}</text>`}
+  return G(s);
+ }
+ if(o.t==='led'){
+  const x1=X(o.c)-7,x2=X(o.c+4)+7,y1=Y('d')-7,y2=Y('g')+7,cx=X(o.c+2),cy=(Y('e')+Y('f'))/2;
+  let s=`<rect x="${x1}" y="${y1}" width="${x2-x1}" height="${y2-y1}" rx="3" fill="#161616"/>`+segSVG(cx,cy,'s'+o.id,1);
+  for(const p of pinsOf(o)){const q=pos(p.h),top=p.h[0]==='e';s+=`<rect x="${q.x-3}" y="${q.y-3}" width="6" height="6" fill="#c0c0c0"/><text x="${q.x}" y="${top?Y('d')+3:Y('g')+5}" class="pn" style="font-size:8px;fill:#ddd">${p.n.startsWith('COM')?'C':p.n}</text>`}
+  return G(s);
+ }
+ return'';
+}
+function segSVG(cx,cy,idp,k){
+ const L=cx-11*k,R=cx+11*k,T=cy-20*k,t=4*k,l=14*k;
+ const g={a:[L+t,T,l,t],b:[R-t,T+t,t,l],c:[R-t,cy+t/2,t,l],d:[L+t,cy+20*k-t,l,t],e:[L,cy+t/2,t,l],f:[L,T+t,t,l],g:[L+t,cy-t/2,l,t]};
+ return Object.entries(g).map(([s,[x,y,w,h]])=>`<rect id="${idp}${s}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${1.5*k}" fill="#3a1414"/>`).join('');
+}
+function render(){
+ const order={w:3,r:2,c:2,d:2,l1:2};
+ const cs=[...S.comps].sort((a,b)=>(order[a.t]||1)-(order[b.t]||1));
+ $('#Lcomps').innerHTML=cs.map(compSVG).join('');
+ $('#bb').classList.toggle('placing',!['sel','del'].includes(mode));
+ document.querySelectorAll('.hole.pend').forEach(e=>e.classList.remove('pend'));
+ if(pending&&holeEls[pending])holeEls[pending].classList.add('pend');
+ renderPots();
+}
+
+/* ---------- editing ---------- */
+function snapshot(){undo.push(JSON.stringify(S.comps));if(undo.length>100)undo.shift()}
+function changed(){lsSet('bbsim-'+S.ex,JSON.stringify(S.comps));NET=build();simBuild();render();evaluate()}
+function nextId(){return S.comps.reduce((m,o)=>Math.max(m,o.id),0)+1}
+function autoColor(a,b){
+ for(const h of[a,b]){if(h.startsWith('P:'))return POSTS[h.slice(2)].col==='#222'?'#212121':POSTS[h.slice(2)].col}
+ for(const h of[a,b]){const q=ph(h);if(q&&(q.r==='tp'||q.r==='bp'))return'#d32f2f';if(q&&(q.r==='tn'||q.r==='bn'))return'#212121'}
+ return['#2e7d32','#ef6c00','#6a1b9a','#00838f','#1565c0'][Math.floor(Math.random()*5)];
+}
+function addComp(o){snapshot();o.id=nextId();S.comps.push(o);changed()}
+function removeComp(id){snapshot();S.comps=S.comps.filter(o=>o.id!==id);if(selected===id)selected=null;changed();msg('Đã gỡ linh kiện/dây.')}
+function placeIC(t,c){
+ const o={t,c,id:0};const m=occ();
+ const w=t==='led'?5:ICDEF[t].n/2;
+ if(c+w-1>COLS)return msg('Không đủ chỗ: IC bị lòi ra ngoài breadboard.',1);
+ for(const h of holesOf(o))if(m[h])return msg('Có lỗ đã bị chiếm ('+h+'). Chọn cột khác.',1);
+ addComp(o);
+ msg(t==='led'?`Đã cắm LED 7 đoạn ở cột ${c}–${c+4} (hàng e: g f COM a b; hàng f: e d COM c dp).`:`Đã cắm ${ICDEF[t].label} vắt rãnh giữa: chân 1 ở lỗ f${c}, chân ${ICDEF[t].n} ở lỗ e${c} (khấc bên trái). Rê chuột lên chân để xem tên.`);
+}
+const svg=$('#bb');
+function svgPt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+svg.addEventListener('click',e=>{
+ if(mode==='sel'||mode==='del'){
+  const c=e.target.closest('[data-comp]');if(!c){selected=null;render();return}
+  const id=+c.dataset.comp;if(mode==='del')return removeComp(id);
+  const o0=S.comps.find(o=>o.id===id);
+  if(o0&&o0.t==='sw'){o0.on=!o0.on;selected=id;lsSet('bbsim-'+S.ex,JSON.stringify(S.comps));NET=build();simBuild();render();evaluate();msg('Công tắc đã '+(o0.on?'ĐÓNG (thông mạch)':'MỞ (hở mạch)')+'. Bấm lần nữa để đổi.');return}
+  selected=id;render();const o=S.comps.find(o=>o.id===id);
+  if(o.t==='r'&&!o.var){$('#rval').value=String(o.v);msg(`Đã chọn điện trở ${fmtR(o.v)}Ω — đổi giá trị ở ô chọn điện trở trên thanh công cụ, Delete để gỡ.`)}
+  else if(o.t==='r'){msg('Đã chọn biến trở — chỉnh giá trị bằng thanh trượt ở khung “Đề bài”.')}
+  else if(o.t==='c'){$('#cval').value=String(o.v);msg(`Đã chọn tụ ${fmtC(o.v)} — đổi giá trị ở ô chọn tụ trên thanh công cụ, Delete để gỡ.`)}
+  else msg('Đã chọn — phím Delete để gỡ.');return;
+ }
+ const he=e.target.closest('[data-h]');if(!he)return;const h=he.dataset.h;
+ if(mode==='ic'||mode==='led'){if(h.startsWith('P:'))return;return placeIC(mode==='ic'?$('#icsel').value:'led',ph(h).c)}
+ const m=occ();
+ if(!h.startsWith('P:')&&m[h])return msg('Lỗ '+h+' đã có chân linh kiện/dây khác. Mỗi lỗ chỉ cắm 1 chân!',1);
+ if(mode!=='w'&&h.startsWith('P:'))return msg('Linh kiện phải cắm trên breadboard. Dùng dây jumper để nối ra cọc dụng cụ.',1);
+ const cv=+$('#cval').value,pol=cv>=1e-6;
+ if(!pending){pending=h;render();msg(mode==='d'||mode==='l1'?'Đã chọn chân ANODE ('+h+'). Bấm lỗ cho chân CATHODE.':(mode==='c'&&pol?'Đã chọn chân DƯƠNG (+, chân dài) của tụ hóa ('+h+'). Bấm lỗ cho chân ÂM.':'Đã chọn đầu thứ nhất ('+h+'). Bấm lỗ/cọc thứ hai. (Esc để hủy)'));return}
+ if(h===pending){pending=null;render();$('#Lrub').innerHTML='';return}
+ const a=pending;pending=null;$('#Lrub').innerHTML='';
+ if(mode==='w')addComp({t:'w',a,b:h,color:wireColor==='auto'?autoColor(a,h):wireColor});
+ if(mode==='r')addComp({t:'r',a,b:h,v:+$('#rval').value});
+ if(mode==='p')addComp({t:'r',a,b:h,v:10000,var:true});
+ if(mode==='c')addComp({t:'c',a,b:h,v:cv,pol});
+ if(mode==='d')addComp({t:'d',a,b:h});
+ if(mode==='l1')addComp({t:'l1',a,b:h});
+ if(mode==='sw'){addComp({t:'sw',a,b:h,on:false});return msg('Đã cắm công tắc (đang MỞ). Chọn chế độ “Chọn/Sửa” rồi bấm vào công tắc để đóng/mở.')}
+ msg(mode==='p'?'Đã cắm biến trở 10 kΩ — chỉnh giá trị bằng thanh trượt ở khung “Đề bài”.':'Đã cắm. Rê chuột lên lỗ để xem các điểm thông nhau.');
+});
+$('#rval').onchange=()=>{const o=S.comps.find(o=>o.id===selected);if(o&&o.t==='r'&&!o.var){snapshot();o.v=+$('#rval').value;changed();msg('Đã đổi giá trị điện trở thành '+fmtR(o.v)+'Ω.')}};
+$('#cval').onchange=()=>{const o=S.comps.find(o=>o.id===selected);if(o&&o.t==='c'){snapshot();o.v=+$('#cval').value;o.pol=o.v>=1e-6;changed();msg('Đã đổi giá trị tụ thành '+fmtC(o.v)+'.')}};
+svg.addEventListener('mousemove',e=>{
+ if(!pending)return;const p=pos(pending),q=svgPt(e);
+ $('#Lrub').innerHTML=`<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="#ff6d00" stroke-width="2" stroke-dasharray="5 4" pointer-events="none"/>`;
+});
+svg.addEventListener('mouseover',e=>{
+ const he=e.target.closest('[data-h]');if(!he||!NET)return;const h=he.dataset.h,net=NET.node(h);
+ for(const id in holeEls)holeEls[id].classList.toggle('hl',NET.node(id)===net);
+ for(const id in postEls)postEls[id].classList.toggle('hl',NET.f(id)===net);
+ const L=NET.labels[net]||[];
+ if(!pending)msg(`<b>${h.startsWith('P:')?POSTS[h.slice(2)].name:'Lỗ '+h}</b> — các lỗ xanh là cùng một nút. Nút này nối: ${L.length?L.join(' · '):'<i>(chưa nối gì)</i>'}`);
+});
+svg.addEventListener('mouseleave',()=>{for(const id in holeEls)holeEls[id].classList.remove('hl');for(const id in postEls)postEls[id].classList.remove('hl')});
+document.addEventListener('keydown',e=>{
+ if(['INPUT','SELECT'].includes(e.target.tagName))return;
+ if(e.key==='Escape'){pending=null;selected=null;$('#Lrub').innerHTML='';render()}
+ if((e.key==='Delete'||e.key==='Backspace')&&selected)removeComp(selected);
+ if(e.key==='z'&&(e.ctrlKey||e.metaKey)){e.preventDefault();doUndo()}
+});
+function doUndo(){if(!undo.length)return msg('Không còn gì để hoàn tác.');S.comps=JSON.parse(undo.pop());selected=null;changed();msg('Đã hoàn tác.')}
+function setMode(m){mode=m;pending=null;$('#Lrub').innerHTML='';document.querySelectorAll('.tb').forEach(b=>b.classList.toggle('on',b.dataset.m===m));render();
+ const H={sw:'Công tắc: bấm 2 lỗ. Ở chế độ “Chọn/Sửa”, bấm vào công tắc để đóng/mở.',w:'Dây jumper: bấm lỗ/cọc thứ nhất rồi lỗ/cọc thứ hai.',r:'Điện trở: chọn giá trị ở ô bên cạnh, bấm 2 lỗ cho 2 chân.',p:'Biến trở: bấm 2 lỗ; chỉnh giá trị bằng thanh trượt ở khung “Đề bài”.',c:'Tụ: chọn giá trị. Tụ hóa (≥ 1 µF) có cực tính: bấm chân DƯƠNG trước.',d:'Diode: bấm lỗ ANODE trước, rồi lỗ CATHODE (đầu có vạch).',l1:'LED: bấm lỗ ANODE (chân dài) trước, rồi CATHODE. Nhớ mắc nối tiếp điện trở hạn dòng!',sel:'Bấm vào linh kiện để chọn. Delete để gỡ; đổi giá trị R/C ở ô chọn trên thanh công cụ.',del:'Bấm vào linh kiện/dây để gỡ ra.',led:'Bấm một lỗ: LED 7 đoạn cắm vắt rãnh giữa, chiếm 5 cột từ cột đó.',ic:'Chọn IC ở ô bên trái, rồi bấm một lỗ ở cột muốn đặt chân 1. IC tự cắm vắt rãnh giữa.'};
+ msg(H[m])}
+document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+$('#icsel').onchange=()=>setMode('ic');
+$('#swatches').innerHTML='<span style="font-size:12px">Màu dây:</span> '+COLORS.map(c=>c==='auto'?`<span class="sw on" data-c="auto" title="Tự động" style="background:linear-gradient(135deg,#d32f2f 50%,#212121 50%)"></span>`:`<span class="sw" data-c="${c}" style="background:${c}"></span>`).join(' ');
+document.querySelectorAll('.sw').forEach(s=>s.onclick=()=>{wireColor=s.dataset.c;document.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===s))});
+$('#bUndo').onclick=doUndo;
+$('#bClear').onclick=()=>{if(!S.comps.length)return;snapshot();S.comps=[];changed();msg('Đã gỡ hết. Bấm Hoàn tác nếu lỡ tay.')};
+$('#bRef').onclick=()=>{snapshot();S.comps=REF(S.ex);LASTSIG='';changed();msg('Đã lắp mạch mẫu. Rê chuột lên các lỗ để xem đường nối, thử gỡ ra và tự lắp lại! (Hoàn tác để quay lại mạch cũ)')};
+$('#bRef1').onclick=()=>{snapshot();S.comps=REF(S.ex,true);LASTSIG='';changed();msg('Đã lắp mạch mẫu tiết kiệm linh kiện: a–g của 7447 nối thẳng LED, chỉ 1 điện trở 150 Ω từ chân VCC (COM) của LED lên +5 V. Để ý: số 8 mờ hơn số 1.')};
+$('#hideHint').onchange=evaluate;
+
+/* ---------- potentiometers ---------- */
+function renderPots(){
+ const pots=S.comps.filter(o=>o.t==='r'&&o.var);
+ $('#pots').innerHTML=pots.length?'<b>Biến trở trên mạch</b>'+pots.map((o,i)=>`<div class="row"><span>VR${i+1}</span><input type="range" min="2" max="5" step="0.005" value="${Math.log10(o.v)}" data-pot="${o.id}"><b id="pv${o.id}">${fmtR(o.v)}Ω</b></div>`).join('')+'<hr>':'';
+ document.querySelectorAll('[data-pot]').forEach(el=>{
+  el.oninput=()=>{const o=S.comps.find(o=>o.id===+el.dataset.pot);o.v=Math.round(10**+el.value);$('#pv'+o.id).textContent=fmtR(o.v)+'Ω';NET=build();simBuild();evaluate();
+   const g=document.querySelector(`[data-comp="${o.id}"] .rl`);if(g)g.textContent=fmtR(o.v)};
+  el.onchange=()=>{lsSet('bbsim-'+S.ex,JSON.stringify(S.comps))};
+ });
+}
+
+/* ---------- reference layouts ---------- */
+function REF(ex,oneR){
+ const L=[];let id=1;const used=new Set();
+ const mark=(...hs)=>hs.forEach(h=>{if(!h.startsWith('P:'))used.add(h)});
+ const W=(a,b,color)=>{mark(a,b);L.push({id:id++,t:'w',a,b,color})},
+  R=(a,b,v,vr)=>{mark(a,b);L.push({id:id++,t:'r',a,b,v,var:!!vr})},
+  Cp=(a,b,v)=>{mark(a,b);L.push({id:id++,t:'c',a,b,v,pol:v>=1e-6})},
+  D=(a,b)=>{mark(a,b);L.push({id:id++,t:'d',a,b})},
+  LD=(a,b)=>{mark(a,b);L.push({id:id++,t:'l1',a,b})},
+  IC=(t,c)=>{const o={id:id++,t,c};L.push(o);holesOf(o).forEach(h=>used.add(h));return o};
+ const hu=m=>{for(const r of'abcd')if(!used.has(r+m))return r+m;return'a'+m},hl=m=>{for(const r of'jihg')if(!used.has(r+m))return r+m;return'j'+m};
+ const hp=(o,p)=>{const n=ICDEF[o.t].n;return p<=n/2?hl(o.c+p-1):hu(o.c+n-p)};
+ const rail=(r,c)=>{while(used.has(r+c))c++;return r+c};
+ const RED='#d32f2f',BLK='#212121',BLU='#1565c0',YEL='#f9a825',GRN='#2e7d32',ORG='#ef6c00',PUR='#6a1b9a',CYN='#00838f';
+ const railsA=()=>{W('P:+5','tp1',RED);W('P:GND','tn1',BLK);W('P:GND','bp1',BLK);W('P:-5','bn1',BLU)};
+ const railsD=()=>{W('P:+5','tp1',RED);W('P:GND','tn1',BLK);W('P:+5','bp1',RED);W('P:GND','bn1',BLK)};
+ const pwr=o=>{const[v,g]=ICDEF[o.t].pw;const hv=hp(o,v),hg=hp(o,g);W(hv,rail(hv[0]>='f'?'bp':'tp',ph(hv).c),RED);W(hg,rail(hg[0]>='f'?'bn':'tn',ph(hg).c),BLK)};
+ const ledHi=(m,from,col)=>{W(from,hu(m),col||GRN);LD('e'+m,'f'+m);R(hl(m),rail('bn',m),330)};
+ const ledLo=(m,from,col)=>{R(hu(m),rail('tp',m),330);LD('e'+m,'f'+m);W(from,hl(m),col||GRN)};
+ const op=(c)=>{const o=IC('741',c);W(hp(o,7),rail('tp',c+1),RED);W(hp(o,4),rail('bn',c+3),BLU);return o};
+ const lv=(o,p,v)=>{const h=hp(o,p),low=h[0]>='f';W(h,rail(v?(low?'bp':'tp'):(low?'bn':'tn'),ph(h).c),v?RED:BLK)};
+ const seg47=(u47,ledc)=>{
+  const segs={a:[19,26,'b41'],b:[20,27,'b42'],c:[21,28,'h41'],d:[22,29,'h39'],e:[23,30,'h38'],f:[17,31,'b39'],g:[18,32,'b38']};
+  if(oneR){for(const s in segs){const[o,,lh]=segs[s];W(hu(o),lh,ORG)}R('a40','tp40',150);return}
+  for(const s in segs){const[o,m,lh]=segs[s];W(hu(o),hu(m),ORG);R('e'+m,'f'+m,330);W(hl(m),lh,PUR)}
+  W('a40','tp40',RED);
+ };
+ if(ex==='8a'||ex==='8b'){
+  IC('741',20);railsA();W('b21','tp21',RED);W('j23','bn23',BLU);
+  if(ex==='8a'){W('P:SIG','j21',YEL);W('c22','c26',GRN);R('d26','g26',47000);W('h26','h22',GRN);R('i22','bp22',10000);W('P:CH1','i21',YEL);W('P:CH2','b22',CYN)}
+  else{W('j22','bp22',BLK);W('i21','b17',GRN);W('P:SIG','a14',YEL);R('c14','c17',1000);R('d17','d28',1000);D('a17','a22');D('c22','c28');W('P:CH1','e14',YEL);W('P:CH2','e28',CYN)}
+ }else if(ex==='2a'||ex==='2b'){
+  railsD();IC('7490',4);W('j8','bp8',RED);W('a8','tn8',BLK);W('P:SIG','a4',YEL);
+  W('d6','h4',GRN);
+  if(ex==='2a'){W('i5','bn5',BLK);W('i6','bn6',BLK)}else{W('d9','h5',CYN);W('d10','h6',CYN)}
+  W('i9','bn9',BLK);W('i10','bn10',BLK);
+  [[7,20],[10,24],[9,28],[6,32]].forEach(([qc,m])=>ledHi(m,hu(qc),BLU));
+ }else if(ex==='5a'||ex==='5b'){
+  railsD();const u47=IC('7447',16);L.push({id:id++,t:'led',c:38});holesOf(L[L.length-1]).forEach(h=>used.add(h));
+  W('a16','tp16',RED);W('j23','bn23',BLK);W('j18','bp18',RED);W('j19','bp19',RED);W('j20','bp20',RED);
+  seg47(u47,38);
+  if(ex==='5b'){W('j22','bp22',RED);W('j16','bn16',BLK);W('j17','bp17',RED);W('j21','bn21',BLK);D5.target=5}
+  else{
+   IC('7493',4);W('j8','bp8',RED);W('a8','tn8',BLK);W('P:SIG','a4',YEL);
+   W('d6','h4',GRN);W('d9','h5',CYN);W('d7','h6',CYN);
+   W(hu(6),'j22',BLU);W(hu(9),'j16',BLU);W(hu(10),'j17',BLU);W(hu(7),'j21',BLU);
+  }
+ }else if(ex==='1a'||ex==='1b'){
+  railsD();const u=IC('555',20);
+  W(hp(u,8),'tp20',RED);W(hp(u,1),'bn20',BLK);W(hp(u,4),'bp23',RED);
+  R('tp21',hp(u,7),ex==='1b'?4700:1000);
+  const h7=hp(u,7);R(h7,hu(27),10000);W(hu(27),hp(u,6),GRN);
+  if(ex==='1b')D(hp(u,7),hu(27));
+  W(hp(u,6),hp(u,2),GRN);
+  Cp(hp(u,2),'bn21',1e-6);Cp(hp(u,5),'tn23',1e-8);
+  W('P:CH1',hp(u,3),YEL);W('P:CH2',hp(u,6),CYN);
+ }else if(ex==='1c'){
+  railsD();const u=IC('7400',20);pwr(u);
+  W(hp(u,1),hp(u,2),GRN);W(hp(u,4),hp(u,5),GRN);
+  R(hp(u,1),rail('bn',20),470);R(hp(u,4),rail('bn',23),470);
+  Cp(hp(u,3),hp(u,5),1e-4);Cp(hp(u,6),hp(u,2),1e-4);
+  W('P:CH1',hp(u,3),YEL);W('P:CH2',hp(u,6),CYN);
+ }else if(ex==='3a'||ex==='3b'){
+  railsD();const u=IC('74164',4);pwr(u);
+  W(hp(u,9),rail('tp',9),RED);W('P:SIG',hp(u,8),YEL);W(hp(u,1),hp(u,2),GRN);
+  if(ex==='3a')W(hp(u,13),hp(u,1),PUR);
+  else{const n=IC('7400',12);pwr(n);W(hp(u,13),hp(n,1),PUR);W(hp(n,1),hp(n,2),PUR);W(hp(n,3),hp(u,1),ORG)}
+  [3,4,5,6,10,11,12,13].forEach((q,i)=>ledHi(24+i*3,hp(u,q),BLU));
+ }else if(ex==='4a'){
+  railsD();const u=IC('74151',6);pwr(u);lv(u,7,0);
+  [[4,1],[3,0],[2,1],[1,1],[15,0],[14,0],[13,1],[12,0]].forEach(([p,v])=>lv(u,p,v));
+  lv(u,11,1);lv(u,10,1);lv(u,9,0);
+  ledHi(30,hp(u,5),GRN);ledHi(34,hp(u,6),ORG);
+ }else if(ex==='4b'||ex==='4c'){
+  railsD();const u=IC('74138',6);pwr(u);
+  lv(u,1,1);lv(u,2,0);lv(u,3,1);lv(u,5,0);lv(u,6,1);
+  if(ex==='4b')lv(u,4,0);else W('P:SIG',hp(u,4),YEL);
+  [15,14,13,12,11,10,9,7].forEach((y,i)=>ledLo(24+i*3,hp(u,y),BLU));
+ }else if(ex==='6a'){
+  railsA();const o=op(20);
+  W(hp(o,6),hu(26),GRN);R('e26','f26',10000,1);W(hl(26),hp(o,2),GRN);
+  Cp(hp(o,2),rail('bp',21),1e-7);
+  W(hp(o,6),hu(30),ORG);R('e30','f30',10000);W(hl(30),hp(o,3),ORG);R(hp(o,3),rail('bp',22),10000);
+  W('P:CH1',hp(o,6),YEL);W('P:CH2',hp(o,2),CYN);
+ }else if(ex==='6b'){
+  railsA();const o=op(20);
+  W(hp(o,6),hu(26),GRN);R('e26','f26',22000,1);W(hl(26),hp(o,2),GRN);R(hp(o,2),rail('bp',21),10000);
+  W(hp(o,6),hu(31),ORG);R('e31','f31',10000);Cp(hl(31),hl(34),1e-8);W(hl(34),hp(o,3),ORG);
+  R(hp(o,3),rail('bp',22),10000);Cp(hp(o,3),rail('bp',24),1e-8);
+  W('P:CH1',hp(o,6),YEL);W('P:CH2',hp(o,3),CYN);
+ }else if(ex==='7a'||ex==='7b'){
+  railsA();const o=op(20);W(hp(o,6),hp(o,2),GRN);
+  W('P:SIG',hu(11),YEL);
+  if(ex==='7a'){Cp(hu(11),hu(15),1e-8);Cp('e15','f15',1e-8);W(hl(15),hp(o,3),ORG);R(hp(o,3),rail('bp',22),10000);R(hu(15),hp(o,6),10000)}
+  else{R(hu(11),hu(15),10000);R('e15','f15',10000);W(hl(15),hp(o,3),ORG);Cp(hp(o,3),rail('bp',22),1e-8);Cp(hu(15),hp(o,6),1e-8)}
+  W('P:CH1',hu(11),YEL);W('P:CH2',hp(o,6),CYN);
+ }
+ return L;
+}
+
+/* ---------- evaluation common ---------- */
+let MODEL=null,LASTSIG='';
+function showChecks(ck,warn,extra){
+ const hide=$('#hideHint').checked;
+ $('#warns').innerHTML=warn.map(w=>`<div class="warn">⚠ ${w}</div>`).join('')+(extra||'');
+ const req=ck.filter(c=>!c.opt),okn=req.filter(c=>c.ok).length;
+ $('#score').innerHTML=`Đúng <b>${okn}/${req.length}</b> mục bắt buộc`+(hide?' — gợi ý đang ẩn':'');
+ $('#cklist').innerHTML=hide?'':ck.map(c=>`<li class="${c.ok?'ok':'no'}${c.opt?' opt':''}">${c.txt}${c.opt?' <span style="color:#888">(đo)</span>':''}</li>`).join('');
+}
+function evaluate(){
+ if(S.ex==='free'){MODEL=null;showChecks([],[],'<div class="small">🆓 <b>Chế độ tự do</b> — không chấm điểm. Mạch được mô phỏng theo đúng cách bạn nối; cảnh báo chập mạch, cháy LED… sẽ hiện ở đây.</div>');$('#score').innerHTML='';return}
+ if(isDig(S.ex))evDigital();else evAnalog();
+}
+function ctx0(){
+ const N=NET,ck=[],warn=[];const C=(ok,txt,opt)=>{ck.push({ok:!!ok,txt,opt});return!!ok};
+ const VP=N.post('+5'),G=N.post('GND'),VN=N.post('-5'),SG=N.post('SIG');
+ if(VP===G)warn.push('CHẬP NGUỒN: +5 V nối thẳng vào GND!');
+ if(VN===G)warn.push('CHẬP NGUỒN: −5 V nối thẳng vào GND!');
+ if(VP===VN)warn.push('CHẬP NGUỒN: +5 V nối với −5 V!');
+ if(SG===G||SG===VP||SG===VN)warn.push('Ngõ ra máy phát bị nối thẳng vào nguồn/GND.');
+ for(const c of N.C)if(c.o.pol&&((c.n1===G&&c.n2===VP)||(c.n1===VN&&c.n2===G)||(c.n1===VN&&c.n2===VP)))warn.push(`Tụ hóa ${fmtC(c.o.v)} cắm NGƯỢC cực trên nguồn → có thể phù/nổ tụ!`);
+ return{N,ck,warn,C,VP,G,VN,SG};
+}
+function opamp(x){
+ const{N,C,warn,VP,VN,G}=x;const ic=S.comps.find(o=>o.t==='741');
+ C(ic,'Cắm op-amp 741/TL081 vắt ngang rãnh giữa');if(!ic)return null;
+ const p=i=>N.pin(ic,i);
+ if(p(7)===VN&&p(4)===VP)warn.push('Cắm NGƯỢC nguồn op-amp (chân 7 vào −5 V, chân 4 vào +5 V) → IC nóng/cháy!');
+ if([VP,G,VN].includes(p(6)))warn.push('Ngõ ra (chân 6) bị nối thẳng vào nguồn/GND!');
+ C(p(7)===VP,'Chân 7 (+V) nối +5 V');C(p(4)===VN,'Chân 4 (−V) nối −5 V');
+ return{p,pw:p(7)===VP&&p(4)===VN};
+}
+
+/* ---------- analog exercises ---------- */
+const AN={
+ '8a':x=>{const{N,C,warn,G,SG}=x;const o=opamp(x);if(!o)return null;const p=o.p;
+  if(p(2)===p(3))warn.push('Chân 2 và chân 3 bị nối chung với nhau.');
+  C(p(2)===SG,'Tín hiệu máy phát vào chân 2 (IN−)');
+  const rfb=p(6)!==p(3)?N.res(p(6),p(3)):null,ri=p(3)!==G?N.res(p(3),G):null;
+  C(rfb,'R<sub>FB</sub> nối chân 6 (OUT) ↔ chân 3 (IN+) — hồi tiếp dương');C(ri,'R<sub>I</sub> nối chân 3 (IN+) ↔ GND');
+  C(N.post('CH1')===SG,'Que CH1 đo ngõ vào V<sub>i</sub>',1);C(N.post('CH2')===p(6),'Que CH2 đo ngõ ra V<sub>o</sub> (chân 6)',1);
+  if(o.pw&&p(2)===SG&&rfb&&ri)return{kind:'schmitt',RI:ri.o.v,RFB:rfb.o.v,map:{[p(6)]:'vo',[p(3)]:'v3'}};
+ },
+ '8b':x=>{const{N,C,warn,G,SG}=x;const o=opamp(x);if(!o)return null;const p=o.p;
+  C(p(3)===G,'Chân 3 (IN+) nối GND');
+  const r1=p(2)!==SG?N.res(SG,p(2)):null;C(r1,'R1 nối máy phát ↔ chân 2 (IN−)');
+  const d2n=N.dio(p(2),p(6)),d2r=N.dio(p(6),p(2));
+  const d1n=N.D.find(d=>d.a===p(6)&&d.k!==p(2)&&d.k!==p(6)),d1r=N.D.find(d=>d.k===p(6)&&d.a!==p(2)&&d.a!==p(6));
+  let rev=false,d1=d1n,d2=d2n;if(!d2n&&d2r&&d1r){rev=true;d1=d1r;d2=d2r}
+  const vo=d1?(rev?d1.a:d1.k):null,r2=vo?N.res(p(2),vo):null;
+  C(d2,'D2: Anode ở chân 2, Cathode ở chân 6'+(rev?' <i>(cả 2 diode lắp ngược → vẫn chạy, giữ bán kỳ còn lại)</i>':''));
+  C(d1,'D1: Anode ở chân 6, Cathode ở ngõ ra v<sub>O</sub>');C(r2,'R2 nối chân 2 ↔ ngõ ra v<sub>O</sub> (sau D1)');
+  C(N.post('CH1')===SG,'Que CH1 đo ngõ vào v<sub>I</sub>',1);C(vo&&N.post('CH2')===vo,'Que CH2 đo ngõ ra v<sub>O</sub>',1);
+  if(!d2&&d1)warn.push('Thiếu D2 (hoặc lắp sai chiều): op-amp sẽ bị bão hòa ở nửa chu kỳ còn lại.');
+  if(o.pw&&p(3)===G&&r1&&d1&&d2&&r2)return{kind:'rect',rev,R1:r1.o.v,R2:r2.o.v,map:{[p(6)]:'v6',[p(2)]:'v2',[vo]:'vo'}};
+ },
+ '1a':x=>an555(x,false),'1b':x=>an555(x,true),
+ '1c':x=>{const{N,C,warn,VP,G}=x;const u=S.comps.find(o=>o.t==='7400');C(u,'Cắm IC 7400');if(!u)return null;
+  const p=i=>N.pin(u,i);C(p(14)===VP&&p(7)===G,'7400: chân 14 → +5 V, chân 7 → GND');
+  if(p(14)===G&&p(7)===VP)warn.push('Cắm ngược nguồn 7400 → IC cháy!');
+  const gates=[[1,2,3],[4,5,6],[9,10,8],[12,13,11]];
+  const inN=g=>{const a=p(g[0]),b=p(g[1]);return a===b?a:a===VP?b:b===VP?a:null};
+  let best=null;
+  for(const g1 of gates)for(const g2 of gates){if(g1===g2)continue;const X=inN(g1),Yn=inN(g2),Q=p(g1[2]),Qb=p(g2[2]);
+   const s={g1,g2,X,Y:Yn,Q,Qb,rX:X&&X!==G?N.res(X,G):null,rY:Yn&&Yn!==G?N.res(Yn,G):null,c1:Yn?N.cap(Q,Yn):null,c2:X?N.cap(Qb,X):null};
+   s.score=!!X+!!Yn+!!s.rX+!!s.rY+!!s.c1+!!s.c2;if(!best||s.score>best.score)best=s}
+  const b=best;
+  C(b.X,'Cổng thứ nhất: 2 ngõ vào nối chung (thành cổng NOT)');C(b.Y,'Cổng thứ hai: 2 ngõ vào nối chung');
+  C(b.rX,'R1 từ ngõ vào cổng 1 xuống GND');C(b.rY,'R2 từ ngõ vào cổng 2 xuống GND');
+  C(b.c1,'C1 từ ngõ ra cổng 1 (Q) sang ngõ vào cổng 2');C(b.c2,'C2 từ ngõ ra cổng 2 (Q̅) về ngõ vào cổng 1');
+  C(N.post('CH1')===b.Q||N.post('CH1')===b.Qb,'Que đo ở ngõ ra Q hoặc Q̅',1);
+  if(b.score===6&&p(14)===VP&&p(7)===G){
+   if(b.rX.o.v>2200||b.rY.o.v>2200){warn.push('Điện trở quá lớn cho IC TTL (> 2.2 kΩ): ngõ vào không xuống được mức thấp → mạch không dao động. Dùng R khoảng 330 Ω – 1 kΩ.');return null}
+   return{kind:'nand',R1:b.rX.o.v,R2:b.rY.o.v,C1:b.c1.o.v,C2:b.c2.o.v,map:{[b.Q]:'q',[b.Qb]:'qb'}};
+  }
+ },
+ '6a':x=>{const{N,C,warn,G}=x;const o=opamp(x);if(!o)return null;const p=o.p;
+  const r=N.res(p(6),p(2)),c=p(2)!==G?N.cap(p(2),G):null,r2=N.res(p(6),p(3)),r1=p(3)!==G?N.res(p(3),G):null;
+  C(r,'R (biến trở) nối chân 6 (OUT) ↔ chân 2 — mạch nạp xả tụ');C(c,'Tụ C nối chân 2 ↔ GND');
+  C(r2,'R2 nối chân 6 ↔ chân 3 (hồi tiếp dương)');C(r1,'R1 nối chân 3 ↔ GND');
+  C(N.post('CH1')===p(6)||N.post('CH2')===p(6),'Que đo ở ngõ ra V<sub>o</sub> (chân 6)',1);
+  if(o.pw&&r&&c&&r2&&r1)return{kind:'relax',R:r.o.v,C:c.o.v,R1:r1.o.v,R2:r2.o.v,map:{[p(6)]:'vo',[p(2)]:'vc',[p(3)]:'v3'}};
+ },
+ '6b':x=>{const{N,C,warn,G}=x;const o=opamp(x);if(!o)return null;const p=o.p;
+  const rf=N.res(p(6),p(2)),re=p(2)!==G?N.res(p(2),G):null;
+  let ser=null;
+  for(const r of N.R){for(const[a,m]of[[r.n1,r.n2],[r.n2,r.n1]]){if(a!==p(6)||[p(3),p(2),G,p(6)].includes(m))continue;const c=N.cap(m,p(3));if(c)ser={Ra:r.o.v,Ca:c.o.v}}}
+  for(const c of N.C){for(const[a,m]of[[c.n1,c.n2],[c.n2,c.n1]]){if(a!==p(6)||[p(3),p(2),G,p(6)].includes(m))continue;const r=N.res(m,p(3));if(r)ser={Ra:r.o.v,Ca:c.o.v}}}
+  const rb=p(3)!==G?N.res(p(3),G):null,cb=p(3)!==G?N.cap(p(3),G):null;
+  C(rf,'R<sub>F</sub> nối chân 6 ↔ chân 2');C(re,'R<sub>E</sub> nối chân 2 ↔ GND');
+  C(ser,'Nhánh nối tiếp R – C từ chân 6 về chân 3');C(rb&&cb,'Nhánh song song R ∥ C từ chân 3 xuống GND');
+  C(N.post('CH1')===p(6)||N.post('CH2')===p(6),'Que đo ở ngõ ra V<sub>o</sub> (chân 6)',1);
+  if(o.pw&&rf&&re&&ser&&rb&&cb)return{kind:'wien',RF:rf.o.v,RE:re.o.v,Ra:ser.Ra,Ca:ser.Ca,Rb:rb.o.v,Cb:cb.o.v,map:{[p(6)]:'vo',[p(3)]:'v3',[p(2)]:'v2'}};
+ },
+ '7a':x=>anSK(x,'hp'),'7b':x=>anSK(x,'lp')
+};
+function an555(x,duty){
+ const{N,C,warn,VP,G}=x;const u=S.comps.find(o=>o.t==='555');C(u,'Cắm IC 555');if(!u)return null;
+ const p=i=>N.pin(u,i);
+ if(p(8)===G&&p(1)===VP)warn.push('Cắm ngược nguồn 555 → IC cháy!');
+ C(p(8)===VP&&p(1)===G,'555: chân 8 (VCC) → +5 V, chân 1 → GND');
+ C(p(4)===VP,'Chân 4 (RESET) nối +5 V (để hở/GND thì 555 không chạy)');
+ const r1=p(7)!==VP?N.res(VP,p(7)):null,r2=p(7)!==p(6)?N.res(p(7),p(6)):null;
+ C(r1,'R1 nối +5 V ↔ chân 7 (DISCH)');C(r2,'R2 nối chân 7 ↔ chân 6');C(p(6)===p(2),'Chân 6 (THRES) nối chân 2 (TRIG)');
+ const c=p(6)!==G?N.cap(p(6),G):null;C(c,'Tụ C1 nối chân 6/2 ↔ GND');
+ if(c&&c.o.pol&&c.n1===G)warn.push('Tụ hóa C1 cắm ngược: chân (+) phải ở chân 2/6, chân (−) xuống GND.');
+ C(p(5)!==G&&(N.cap(p(5),G)||true),'Chân 5 (CTRL) qua tụ 103 xuống GND (hoặc để hở)',1);
+ if(p(5)===G)warn.push('Chân 5 (CTRL) nối thẳng GND → 555 không dao động.');
+ const d=N.dio(p(7),p(6));
+ if(duty)C(d,'Diode song song R2: Anode ở chân 7, Cathode ở chân 6 (để duty &lt; 50%)');
+ else if(d)C(true,'Có diode song song R2 → duty cycle có thể &lt; 50%',1);
+ if(N.dio(p(6),p(7)))warn.push('Diode song song R2 đang lắp NGƯỢC chiều (phải: Anode chân 7, Cathode chân 6).');
+ C(N.post('CH1')===p(3)||N.post('CH2')===p(3),'Que đo ở ngõ ra (chân 3)',1);
+ if(p(8)===VP&&p(1)===G&&p(4)===VP&&r1&&r2&&p(6)===p(2)&&c&&p(5)!==G&&(!duty||d))
+  return{kind:'555',R1:r1.o.v,R2:r2.o.v,C:c.o.v,diode:!!d,map:{[p(3)]:'out',[p(6)]:'vc',[p(7)]:'v7'}};
+}
+function anSK(x,type){
+ const{N,C,warn,G,SG}=x;const o=opamp(x);if(!o)return null;const p=o.p;
+ C(p(6)===p(2),'Chân 6 nối thẳng chân 2 (mạch đệm, độ lợi = 1)');
+ const A=type==='lp'?'R':'C',B=type==='lp'?'C':'R';
+ const L1=type==='lp'?N.R:N.C,find2=type==='lp'?N.res:N.cap,findG=type==='lp'?N.cap:N.res,findF=type==='lp'?N.cap:N.res;
+ let best=null;
+ for(const e of L1)for(const[a,m]of[[e.n1,e.n2],[e.n2,e.n1]]){if(a!==SG||[p(3),p(6),G,SG].includes(m))continue;
+  const e2=find2(m,p(3),e),eg=p(3)!==G?findG(p(3),G):null,ef=findF(m,p(6));
+  const s={e,e2,eg,ef,score:1+!!e2+!!eg+!!ef};if(!best||s.score>best.score)best=s}
+ const nm=type==='lp'?['R1','R2','C1','C2']:['C1','C2','R1','R2'];
+ C(best,`${nm[0]} từ máy phát (V<sub>i</sub>) vào nút giữa`);C(best&&best.e2,`${nm[1]} từ nút giữa vào chân 3 (IN+)`);
+ C(best&&best.eg,`${nm[2]} từ chân 3 xuống GND`);C(best&&best.ef,`${nm[3]} từ nút giữa về ngõ ra (chân 6)`);
+ C(N.post('CH1')===SG,'Que CH1 đo ngõ vào V<sub>i</sub>',1);C(N.post('CH2')===p(6),'Que CH2 đo ngõ ra (chân 6)',1);
+ if(o.pw&&p(6)===p(2)&&best&&best.score===4){
+  const v=[best.e.o.v,best.e2.o.v,best.eg.o.v,best.ef.o.v];
+  return type==='lp'?{kind:'lp',R1:v[0],R2:v[1],Cg:v[2],Cf:v[3],map:{[p(6)]:'vo'}}:{kind:'hp',Ca:v[0],Cb:v[1],Rg:v[2],Rf:v[3],map:{[p(6)]:'vo'}};
+ }
+}
+function Hs(m,f){
+ const w=2*Math.PI*f;const re=(a,b)=>({re:a,im:b});
+ let num,den;
+ if(m.kind==='lp'){const a=m.R1*m.R2*m.Cg*m.Cf,b=m.Cg*(m.R1+m.R2);num=re(1,0);den=re(1-a*w*w,b*w)}
+ else{const a=m.Ca*m.Cb*m.Rg*m.Rf,b=m.Rf*(m.Ca+m.Cb);num=re(-a*w*w,0);den=re(1-a*w*w,b*w)}
+ const d2=den.re**2+den.im**2,hr=(num.re*den.re+num.im*den.im)/d2,hi=(num.im*den.re-num.re*den.im)/d2;
+ return{mag:Math.hypot(hr,hi),ph:Math.atan2(hi,hr)};
+}
+function period(m){
+ if(m.kind==='555'){const tH=0.693*(m.diode?m.R1:m.R1+m.R2)*m.C,tL=0.693*m.R2*m.C;return{tH,tL,T:tH+tL}}
+ if(m.kind==='nand'){const tH=0.7*m.R2*m.C1,tL=0.7*m.R1*m.C2;return{tH,tL,T:tH+tL}}
+ if(m.kind==='relax'){const b=m.R1/(m.R1+m.R2),RC=m.R*m.C;const t1=RC*Math.log((VSP-b*VSN)/(VSP-b*VSP)),t2=RC*Math.log((VSN-b*VSP)/(VSN-b*VSN));return{tH:t1,tL:t2,T:t1+t2,b}}
+ if(m.kind==='wien'){const f=1/(2*Math.PI*Math.sqrt(m.Ra*m.Rb*m.Ca*m.Cb));return{T:1/f,f}}
+ return null;
+}
+function evAnalog(){
+ const x=ctx0();MODEL=null;
+ const m=AN[S.ex](x);
+ if(m&&!x.warn.length)MODEL=m;
+ let ok='';
+ if(MODEL){
+  if(MODEL.kind==='wien'){const g=1+MODEL.RF/MODEL.RE,need=1+MODEL.Ra/MODEL.Rb+MODEL.Cb/MODEL.Ca;
+   if(g<need-0.02)ok=`<div class="warn">Mạch đã lắp đúng nhưng CHƯA dao động: độ lợi 1 + R<sub>F</sub>/R<sub>E</sub> = ${g.toFixed(2)} &lt; ${need.toFixed(2)}. Tăng R<sub>F</sub> (vặn biến trở)!</div>`;
+   else ok=`<div class="good">✔ Mạch dao động! (độ lợi ${g.toFixed(2)} ≥ ${need.toFixed(2)})${g>need*1.15?' — độ lợi hơi lớn nên sóng sin bị méo/xén đỉnh; giảm R<sub>F</sub> để sóng đẹp hơn.':''}</div>`}
+  else ok=`<div class="good">✔ Mạch đã hoạt động! Quan sát dạng sóng → (thi thật: gọi giám thị ký).</div>`;
+ }
+ showChecks(x.ck,x.warn,ok);
+ const sig=MODEL?JSON.stringify(MODEL):'';
+ if(sig!==LASTSIG){LASTSIG=sig;if(MODEL)autoScale()}
+ drawScope();
+}
+
+/* ================= CIRCUIT SIMULATION ENGINE (MNA, transient) ================= */
+const VT=0.02585;
+const INS={'7400':[1,2,4,5,9,10,12,13],'7447':[1,2,3,4,5,6,7],'7490':[1,2,3,6,7,14],'7493':[1,2,3,14],'74164':[1,2,8,9],'74151':[1,2,3,4,7,9,10,11,12,13,14,15],'74138':[1,2,3,4,5,6]};
+const SIM={run:true,t:0,dt:5e-6,n:0,els:[],idx:new Map(),V:new Float64Array(0),err:'',nets:{},speed:1};
+const ST={};let EDGE=true,NLX=false;
+const FG={w:'sin',f:1000,vpp:4,off:0,manual:false,lvl:1};
+function fgVal(t){
+ if(FG.w==='ttl'){if(FG.manual)return FG.lvl?5:0;return(t*FG.f)%1<0.5?5:0}
+ const A=FG.vpp/2,ph=(t*FG.f)%1;let s;
+ if(FG.w==='sin')s=Math.sin(2*Math.PI*ph);else if(FG.w==='sq')s=ph<0.5?1:-1;else s=ph<0.5?4*ph-1:3-4*ph;
+ return FG.off+A*s;
+}
+const vv=i=>i<0?0:SIM.V[i];
+function mkD(a,k,Is,n,id,led){const vt=n*VT;return{k:'D',a,b:k,Is,vt,vcrit:vt*Math.log(vt/(Math.SQRT2*Is)),id,led}}
+function simBuild(){
+ const N=NET;if(!N)return;
+ const GN=N.post('GND'),VP=N.post('+5'),VN=N.post('-5'),SG=N.post('SIG');
+ const old=new Map();for(const[net,i]of SIM.idx)old.set(net,SIM.V[i]);
+ const idx=new Map(),nd=net=>{if(net===GN)return-1;if(!idx.has(net))idx.set(net,idx.size);return idx.get(net)};
+ const els=[];SIM.err='';
+ if(VP===GN)SIM.err='CHẬP NGUỒN: +5 V nối thẳng vào GND — nguồn đã tự ngắt bảo vệ!';
+ else if(VN===GN)SIM.err='CHẬP NGUỒN: −5 V nối thẳng vào GND — nguồn đã tự ngắt bảo vệ!';
+ else if(VP===VN)SIM.err='CHẬP NGUỒN: +5 V nối thẳng với −5 V — nguồn đã tự ngắt bảo vệ!';
+ const used=net=>(N.labels[net]||[]).length>1;
+ if(used(VP))els.push({k:'S',a:nd(VP),f:()=>5,g:100,nm:'+5 V'});
+ if(used(VN))els.push({k:'S',a:nd(VN),f:()=>-5,g:100,nm:'−5 V'});
+ if(used(SG)&&SG!==GN)els.push({k:'S',a:nd(SG),f:fgVal,g:1/50,nm:'máy phát'});
+ SIM.nets={CH1:null,CH2:null};
+ for(const ch of['CH1','CH2']){const net=N.post(ch);if(used(net)){const i=nd(net);SIM.nets[ch]=i;els.push({k:'R',a:i,b:-1,g:1e-6})}}
+ for(const o of S.comps){
+  const P=n=>nd(N.pin(o,n));
+  if(o.t==='r')els.push({k:'R',a:P(1),b:P(2),g:1/Math.max(o.v,0.01)});
+  else if(o.t==='sw')els.push({k:'R',a:P(1),b:P(2),g:o.on?1e3:1e-10});
+  else if(o.t==='c')els.push({k:'C',a:P(o.pol?'+':'1'),b:P(o.pol?'−':'2'),C:o.v,id:o.id,pol:o.pol});
+  else if(o.t==='d')els.push(mkD(P('A'),P('K'),1e-14,1,o.id,false));
+  else if(o.t==='l1')els.push(mkD(P('A'),P('K'),2.3e-18,2,o.id,true));
+  else if(o.t==='led'){const c1=P('COM'),c2=P('COM2');els.push({k:'R',a:c1,b:c2,g:1e3});for(const s of['a','b','c','d','e','f','g','dp'])els.push(mkD(c1,P(s),2.3e-18,2,o.id+s,true))}
+  else if(o.t==='741')els.push({k:'OP',p:P(3),m:P(2),o:P(6),vp:P(7),vn:P(4),id:o.id});
+  else if(o.t==='555'){const Pm={};for(let i=1;i<=8;i++)Pm[i]=P(i);els.push({k:'T',P:Pm,id:o.id})}
+  else if(o.t==='7400'){const Pm={};for(let i=1;i<=14;i++)Pm[i]=P(i);els.push({k:'N',o,P:Pm,vcc:Pm[14],gnd:Pm[7],id:o.id,rg:{}})}
+  else if(ICDEF[o.t]&&ICDEF[o.t].pw){const[v,g]=ICDEF[o.t].pw,Pm={};for(let i=1;i<=ICDEF[o.t].n;i++)Pm[i]=P(i);els.push({k:'G',o,P:Pm,vcc:Pm[v],gnd:Pm[g],ins:INS[o.t],id:o.id})}
+ }
+ for(const e of els){
+  if(e.k==='G'){e.st=ST[e.id]||(ST[e.id]=initState(e.o));if(!e.st.out)e.st.out=new Map()}
+  else if(e.k==='T')e.st=ST[e.id]||(ST[e.id]={Q:0,pw:false});
+  else if(e.k==='N')e.st=ST[e.id]||(ST[e.id]={pw:false});
+  else if(e.k==='OP')e.st=ST[e.id]||(ST[e.id]={lv:0});
+  else if(e.k==='C')e.st=ST[e.id]||(ST[e.id]={v:0,i:0});
+  else if(e.k==='D')e.st=ST[e.id]||(ST[e.id]={v:0,i:0,burnt:false});
+ }
+ SIM.idx=idx;SIM.n=idx.size;SIM.els=els;SIM.V=new Float64Array(SIM.n);for(const[net,i]of idx)SIM.V[i]=old.get(net)||0;
+ if(!SIM.err&&SIM.n){EDGE=false;for(let k=0;k<25;k++){newton();if(!digEval())break}EDGE=true}
+}
+function solve(A,B,n){
+ for(let c=0;c<n;c++){
+  let p=c,mx=Math.abs(A[c*n+c]);for(let r=c+1;r<n;r++){const v=Math.abs(A[r*n+c]);if(v>mx){mx=v;p=r}}
+  if(mx<1e-18)return null;
+  if(p!==c){for(let k=c;k<n;k++){const t=A[c*n+k];A[c*n+k]=A[p*n+k];A[p*n+k]=t}const t=B[c];B[c]=B[p];B[p]=t}
+  const d=A[c*n+c];
+  for(let r=c+1;r<n;r++){const f=A[r*n+c]/d;if(f===0)continue;for(let k=c;k<n;k++)A[r*n+k]-=f*A[c*n+k];B[r]-=f*B[c]}
+ }
+ const X=new Float64Array(n);for(let r=n-1;r>=0;r--){let s=B[r];for(let k=r+1;k<n;k++)s-=A[r*n+k]*X[k];X[r]=s/A[r*n+r]}
+ return X;
+}
+function stamp(e,A,B,n){
+ const G=(a,b,g)=>{if(a>=0)A[a*n+a]+=g;if(b>=0)A[b*n+b]+=g;if(a>=0&&b>=0){A[a*n+b]-=g;A[b*n+a]-=g}};
+ const I=(a,i)=>{if(a>=0)B[a]+=i};
+ const nor=(a,r,vs,g)=>{G(a,r,g);I(a,g*vs);I(r,-g*vs)};
+ switch(e.k){
+ case'R':G(e.a,e.b,e.g);break;
+ case'S':nor(e.a,-1,e.f(SIM.t),e.g);break;
+ case'C':{const g=2*e.C/SIM.dt,ieq=g*e.st.v+e.st.i;e.G=g;e.ieq=ieq;G(e.a,e.b,g);I(e.a,ieq);I(e.b,-ieq);break}
+ case'D':{if(e.st.burnt){G(e.a,e.b,1e-12);break}
+  let v=vv(e.a)-vv(e.b);const vo=e.vl===undefined?e.st.v:e.vl;
+  if(v>e.vcrit&&Math.abs(v-vo)>2*e.vt){NLX=true;if(vo>0){const arg=1+(v-vo)/e.vt;v=arg>0?vo+e.vt*Math.log(arg):e.vcrit}else v=e.vt*Math.log(Math.max(v/e.vt,1e-30))}
+  e.vl=v;const ex=Math.exp(Math.min(v/e.vt,80)),id=e.Is*(ex-1),gd=e.Is*ex/e.vt+1e-12,ieq=id-gd*v;
+  G(e.a,e.b,gd);I(e.a,-ieq);I(e.b,ieq);break}
+ case'OP':{const vp=vv(e.vp),vn=vv(e.vn),Vos=5e-4,gain=1e5;let mx=vp-1.1,mn=vn+1.4;if(mx<mn){mx=mn=(vp+vn)/2}
+  const vd=vv(e.p)-vv(e.m)+Vos,lv=e.st.lv===undefined?0:e.st.lv,vo=e.o>=0?vv(e.o):0;
+  if(Math.abs(lv-vd)>0.1||vo>mx+0.1||vo<mn-0.1)NLX=true;
+  let dx,x;
+  if(vd>=mx/gain&&(lv>=0||Math.random()<0.25)){dx=1e-4;x=mx-dx*mx/gain}
+  else if(vd<=mn/gain&&(lv<=0||Math.random()<0.25)){dx=1e-4;x=mn-dx*mn/gain}
+  else{dx=gain;x=0}
+  e.st.lv=vd;const Go=1/75;
+  if(e.o>=0){A[e.o*n+e.o]+=Go;if(e.p>=0)A[e.o*n+e.p]-=Go*dx;if(e.m>=0)A[e.o*n+e.m]+=Go*dx;B[e.o]+=Go*(x+dx*Vos)}
+  break}
+ case'G':{if(!e.st.pw)break;
+  for(const pin of e.ins){const a=e.P[pin];if(a!==e.vcc)G(a,e.vcc,1/4000);
+   let v=vv(e.gnd)-vv(a);const vt=VT,vo=e.cl[pin]===undefined?0:e.cl[pin];if(v>0.6&&Math.abs(v-vo)>2*vt){NLX=true;v=vo>0?vo+vt*Math.log(Math.max(1+(v-vo)/vt,1e-9)):0.6}
+   e.cl[pin]=v;const ex=Math.exp(Math.min(v/vt,80)),id=1e-14*(ex-1),gd=1e-14*ex/vt+1e-12,ieq=id-gd*v;G(e.gnd,a,gd);I(e.gnd,-ieq);I(a,ieq)}
+  for(const[pin,v]of e.st.out){const a=e.P[pin];if(v)nor(a,e.gnd,3.6,1/60);else nor(a,e.gnd,0.1,1/10)}
+  break}
+ case'N':{const g=e.gnd,pw=vv(e.vcc)-vv(g)>4;if(pw!==e.st.pw){e.st.pw=pw;NLX=true}if(!pw)break;
+  const Go=1/30;
+  for(const[a,b,y]of[[1,2,3],[4,5,6],[9,10,8],[12,13,11]]){
+   for(const pin of(e.P[a]===e.P[b]?[a]:[a,b])){const ip=e.P[pin];if(ip!==e.vcc)G(ip,e.vcc,1/1500);
+    let v=vv(g)-vv(ip);const vo=e.cl[pin]===undefined?0:e.cl[pin];if(v>0.6&&Math.abs(v-vo)>2*VT){NLX=true;v=vo>0?vo+VT*Math.log(Math.max(1+(v-vo)/VT,1e-9)):0.6}
+    e.cl[pin]=v;const ex=Math.exp(Math.min(v/VT,80)),id=1e-14*(ex-1),gd=1e-14*ex/VT+1e-12,ieq=id-gd*v;G(g,ip,gd);I(g,-ieq);I(ip,ieq)}
+   const nz=(e.nz&&e.nz[y])||0,vt=e.vt&&e.vt[y]!==undefined?e.vt[y]:3.6;nor(e.P[y],g,vt+nz,Go);
+  }
+  break}
+ case'T':{if(!e.st.pw)break;const P=e.P,vcc=vv(P[8])-vv(P[1]);
+  G(P[8],P[5],1/5000);G(P[5],P[1],1/10000);
+  nor(P[3],P[1],e.st.Q?Math.max(0,vcc-1.7):0.1,1/10);if(!e.st.Q)G(P[7],P[1],1/10);break}
+ }
+}
+function newton(){
+ const n=SIM.n;if(!n)return;
+ const V0=SIM.V;for(const e of SIM.els){if(e.k==='D')e.vl=undefined;if(e.k==='G'||e.k==='N')e.cl={}}
+ for(let it=0;it<120;it++){
+  const A=new Float64Array(n*n),B=new Float64Array(n);NLX=false;
+  for(let i=0;i<n;i++)A[i*n+i]=1e-9;
+  for(const e of SIM.els)stamp(e,A,B,n);
+  const X=solve(A,B,n);if(!X){SIM.err='Mạch không giải được — kiểm tra lại các nhánh chỉ gồm nguồn và dây.';return}
+  let conv=true;for(let i=0;i<n;i++)if(!(Math.abs(X[i]-SIM.V[i])<=1e-6+1e-5*Math.abs(X[i]))){conv=false;break}
+  SIM.V=X;if(conv&&!NLX&&it>0)return;
+ }
+ for(let i=0;i<n;i++)if(!(Math.abs(SIM.V[i])<200)){SIM.V=V0;return}
+}
+function digEval(){
+ let ch=false;
+ for(const e of SIM.els){
+  if(e.k==='G'){const pw=vv(e.vcc)-vv(e.gnd)>4;if(pw!==!!e.st.pw){e.st.pw=pw;ch=true}
+   if(!pw){if(e.st.out.size){e.st.out=new Map();ch=true}continue}
+   const th=e.st.th||(e.st.th={}),g=vv(e.gnd);
+   const L=pin=>{const t=th[pin]||(th[pin]=1.4+(Math.random()-.5)*0.1);return vv(e.P[pin])-g>t?1:0};
+   const out=[];stepIC(e.o,i=>i,L,e.st,out);const nm=new Map(out);
+   let same=nm.size===e.st.out.size;if(same)for(const[k,v]of nm)if(e.st.out.get(k)!==v){same=false;break}
+   if(!same){e.st.out=nm;ch=true}
+  }else if(e.k==='T'){const P=e.P,g=vv(P[1]),pw=vv(P[8])-g>3;let Q=e.st.Q;
+   if(!pw)Q=0;else{const vc=vv(P[5])-g;if(vv(P[4])-g<0.7)Q=0;else if(vv(P[2])-g<vc/2)Q=1;else if(vv(P[6])-g>vc)Q=0}
+   if(Q!==e.st.Q||pw!==e.st.pw){e.st.Q=Q;e.st.pw=pw;ch=true}}
+ }
+ return ch;
+}
+function accept(){
+ for(const e of SIM.els){
+  if(e.k==='C'){const v=vv(e.a)-vv(e.b);e.st.i=e.G*v-e.ieq;e.st.v=v}
+  else if(e.k==='N'){const g=vv(e.gnd);e.vt=e.vt||{};for(const[a,b,y]of[[1,2,3],[4,5,6],[9,10,8],[12,13,11]]){const u=Math.min(vv(e.P[a]),vv(e.P[b]))-g,f=u<=1.0?3.6:u>=1.6?0.1:3.6-(u-1.0)*3.5/0.6,o=e.vt[y]===undefined?3.6:e.vt[y];e.vt[y]=o+0.3*(f-o)}
+   e.nz={3:(Math.random()-.5)*2e-3,6:(Math.random()-.5)*2e-3,8:(Math.random()-.5)*2e-3,11:(Math.random()-.5)*2e-3}}
+  else if(e.k==='D'){const v=vv(e.a)-vv(e.b),id=e.Is*(Math.exp(Math.min(v/e.vt,80))-1);e.st.v=v;e.st.i=e.st.burnt?0:id;if(e.led&&id>0.06)e.st.burnt=true}
+ }
+}
+function simStep(){
+ SIM.t+=SIM.dt;
+ for(let l=0;l<12;l++){newton();if(SIM.err)return;if(!digEval())break}
+ accept();scopeSample();
+}
+function simReset(){for(const k in ST)delete ST[k];SIM.t=0;SIM.V=new Float64Array(SIM.n);SIM.idx=new Map();SC.fr=null;SC.state='arm';simBuild()}
+function simWarnings(){
+ const w=[];if(SIM.err)w.push(SIM.err);
+ for(const e of SIM.els){
+  if(e.k==='S'&&e.nm!=='máy phát'){const I=e.g*(e.f(SIM.t)-vv(e.a));if(Math.abs(I)>1)w.push(`Nguồn ${e.nm} đang quá dòng (${Math.abs(I).toFixed(1)} A) — có chỗ chập mạch!`)}
+  if(e.k==='D'&&e.led&&e.st.burnt)w.push('Có LED đã bị CHÁY do quá dòng (thiếu điện trở hạn dòng?). Sửa mạch rồi bấm “Reset mạch”.');
+  if(e.k==='C'&&e.pol&&vv(e.a)-vv(e.b)<-1.5)w.push(`Tụ hóa ${fmtC(e.C)} đang bị phân cực NGƯỢC (cực + phải ở điện áp cao hơn)!`);
+  if(e.k==='G'){const lab=ICDEF[e.o.t].label,v=vv(e.vcc)-vv(e.gnd);if(v<-0.5)w.push(`${lab}: cắm ngược nguồn → IC cháy!`);
+   if(Object.values(e.P).some(i=>vv(i)-vv(e.gnd)<-1))w.push(`${lab}: có chân bị điện áp âm (nối vào −5 V?) → IC số hỏng!`);
+   if(e.st.pw)for(const[pin,b]of e.st.out){const u=vv(e.P[pin])-vv(e.gnd),I=b?(3.6-u)/60:(u-0.1)/10;if(Math.abs(I)>0.06){w.push(`${lab} chân ${pin}: ngõ ra quá tải (nối thẳng vào nguồn/GND hoặc vào ngõ ra khác).`);break}}}
+  if(e.k==='OP'&&vv(e.vp)<vv(e.vn)-0.5)w.push('Op-amp cắm ngược nguồn (chân 7 phải dương hơn chân 4) → IC nóng/cháy!');
+  if(e.k==='T'&&vv(e.P[8])-vv(e.P[1])<-0.5)w.push('555 cắm ngược nguồn → IC cháy!');
+  if(e.k==='N'){if(vv(e.vcc)-vv(e.gnd)<-0.5)w.push('7400: cắm ngược nguồn → IC cháy!');if(Object.values(e.P).some(i=>vv(i)-vv(e.gnd)<-1))w.push('7400: có chân bị điện áp âm (nối vào −5 V?) → IC số hỏng!')}
+ }
+ return[...new Set(w)];
+}
+
+/* ---------- oscilloscope ---------- */
+const VD=[0.05,0.1,0.2,0.5,1,2,5],TD=[0.005,0.01,0.02,0.05,0.1,0.2,0.5,1,2,5,10,20,50,100,200,500];
+const SC={N:400,acq:[[],[]],fr:null,state:'arm',arm:0,p:null,lvl:0};
+function fillSel(id,arr,def){$(id).innerHTML=arr.map(v=>`<option${v===def?' selected':''}>${v}</option>`).join('')}
+fillSel('#v1',VD,1);fillSel('#v2',VD,2);fillSel('#td',TD,0.2);
+function setDt(){SIM.dt=+$('#td').value*1e-3*10/SC.N;SC.fr=null;SC.state='arm';SC.acq=[[],[]]}
+$('#td').onchange=setDt;
+function scopeSample(){
+ const a=SIM.nets.CH1,b=SIM.nets.CH2,v1=a==null?null:vv(a),v2=b==null?null:vv(b),trg=v1!=null?v1:v2;
+ if(SC.state==='arm'){SC.arm++;const fire=trg==null||SC.arm>SC.N*1.5||(SC.p!=null&&SC.p<SC.lvl&&trg>=SC.lvl);SC.p=trg;if(!fire)return;SC.state='acq';SC.acq=[[],[]]}
+ SC.acq[0].push(v1);SC.acq[1].push(v2);
+ if(SC.acq[0].length>=SC.N){SC.fr={a:SC.acq[0],b:SC.acq[1]};SC.state='arm';SC.arm=0;SC.p=null;
+  const arr=(v1!=null?SC.acq[0]:SC.acq[1]).filter(x=>x!=null);if(arr.length){const mx=Math.max(...arr),mn=Math.min(...arr);SC.lvl=mx-mn>0.05?(mx+mn)/2:mx+1}}
+}
+function stats(arr,dt){
+ if(!arr||arr[0]==null)return null;const mx=Math.max(...arr),mn=Math.min(...arr),mid=(mx+mn)/2;
+ let f=null;if(mx-mn>0.05){const cr=[];for(let i=1;i<arr.length;i++)if(arr[i-1]<mid&&arr[i]>=mid)cr.push(i);if(cr.length>=2)f=(cr.length-1)/((cr[cr.length-1]-cr[0])*dt)}
+ return{mx,mn,f};
+}
+function autoScale(){
+ let T=null;if(FG.w!=='ttl'&&SIM.nets&&SC.fr){const s=stats(SC.fr.a,SIM.dt)||stats(SC.fr.b,SIM.dt);if(s&&s.f)T=1/s.f}
+ const pr=MODEL&&period(MODEL);if(pr)T=pr.T;if(!T)T=1/Math.max(0.1,FG.f);
+ const want=T*2.5/10*1e3;$('#td').value=String(TD.find(v=>v>=want)||TD[TD.length-1]);setDt();
+ setTimeout(()=>{if(!SC.fr)return;for(const[k,id]of[['a','#v1'],['b','#v2']]){const arr=SC.fr[k];if(!arr||arr[0]==null)continue;const mx=Math.max(...arr.map(Math.abs))||1;$(id).value=String(VD.find(v=>v*3.6>=mx)||5)}},700);
+}
+$('#bAuto').onclick=autoScale;
+$('#bAns').onclick=()=>{showAns=!showAns;$('#ans').style.display=showAns?'block':'none';$('#bAns').textContent=showAns?'🙈 Ẩn đáp số':'🔍 Hiện đáp số lý thuyết (theo linh kiện bạn cắm)'};
+function drawScope(){
+ const cv=$('#scope'),g=cv.getContext('2d'),W=cv.width,H=cv.height,dx=W/10,dy=H/8;
+ g.fillStyle='#08150f';g.fillRect(0,0,W,H);
+ const mode=$('#smode').value;
+ if(mode==='bode'){drawBode(g,W,H);return}
+ g.strokeStyle='#1d3b2b';g.lineWidth=1;
+ for(let i=0;i<=10;i++){g.beginPath();g.moveTo(i*dx,0);g.lineTo(i*dx,H);g.stroke()}
+ for(let j=0;j<=8;j++){g.beginPath();g.moveTo(0,j*dy);g.lineTo(W,j*dy);g.stroke()}
+ g.strokeStyle='#3c6b52';g.beginPath();g.moveTo(W/2,0);g.lineTo(W/2,H);g.moveTo(0,H/2);g.lineTo(W,H/2);g.stroke();
+ const v1=+$('#v1').value,v2=+$('#v2').value,xy=mode==='xy',slow=+$('#td').value>=50;
+ const fr=slow&&SC.state==='acq'?{a:SC.acq[0],b:SC.acq[1]}:SC.fr;
+ const Yv=(v,vd)=>H/2-v/vd*dy;g.lineWidth=2;
+ if(fr){
+  if(xy){if(fr.a[0]!=null&&fr.b[0]!=null){g.strokeStyle='#7CFC00';g.beginPath();fr.a.forEach((a,i)=>{const x=W/2+a/v1*dx,y=Yv(fr.b[i],v2);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()}}
+  else for(const[arr,col,vd]of[[fr.a,'#ffeb3b',v1],[fr.b,'#00e5ff',v2]]){if(!arr.length||arr[0]==null)continue;g.strokeStyle=col;g.beginPath();arr.forEach((v,i)=>{const x=i/(SC.N-1)*W,y=Yv(v,vd);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()}
+ }
+ g.font='12px Consolas';g.fillStyle='#ffeb3b';g.fillText(`CH1 ${v1}V/div`,6,14);g.fillStyle='#00e5ff';g.fillText(`CH2 ${v2}V/div`,110,14);
+ g.fillStyle='#9fd';g.fillText(xy?'X-Y: X=CH1, Y=CH2':`${$('#td').value} ms/div`,W-150,14);
+ if(SIM.err){g.fillStyle='#ff5252';g.fillText('Mô phỏng dừng: '+SIM.err.slice(0,48),8,H-10)}
+ const f=SC.fr,s1=f&&stats(f.a,SIM.dt),s2=f&&stats(f.b,SIM.dt),con=SIM.nets||{};
+ const st=s=>`Vmax=${s.mx.toFixed(2)} V  Vmin=${s.mn.toFixed(2)} V  Vpp=${(s.mx-s.mn).toFixed(2)} V`+(s.f?`  f≈${fmtF(s.f)}`:'');
+ let t='CH1: '+(con.CH1==null?'chưa nối que đo':s1?st(s1):'đang đo…')+'\nCH2: '+(con.CH2==null?'chưa nối que đo':s2?st(s2):'đang đo…');
+ t+=`\nThời gian mô phỏng: ${fmtT(SIM.t)} — tốc độ ≈ ${SIM.speed>=0.95?'thời gian thực':(SIM.speed*100).toFixed(SIM.speed<0.01?2:0)+'% thời gian thực'}`;
+ $('#meas').textContent=t;
+ $('#ans').innerHTML=answer(MODEL,{A:FG.vpp/2,f:FG.f});
+}
+
+/* ---------- function generator UI ---------- */
+function fgUI(){FG.w=$('#fgW').value;FG.f=Math.max(0.01,+$('#fgF').value||1);FG.vpp=+$('#fgA').value;FG.off=+$('#fgO').value;$('#fgAv').textContent=FG.vpp;$('#fgOv').textContent=FG.off;
+ const ttl=FG.w==='ttl';$('#fgAmpRow').style.display=ttl?'none':'';$('#fgTtlRow').style.display=ttl?'':'none';if(!ttl)FG.manual=false;$('#bAutoClk').disabled=!FG.manual}
+['#fgW','#fgF','#fgA','#fgO'].forEach(i=>{$(i).oninput=fgUI;$(i).onchange=fgUI});
+$('#bPulse').onclick=()=>{if(FG.w!=='ttl'){$('#fgW').value='ttl';fgUI()}FG.manual=true;FG.lvl=0;$('#bAutoClk').disabled=false;setTimeout(()=>{FG.lvl=1},300)};
+$('#bAutoClk').onclick=()=>{FG.manual=false;FG.lvl=1;$('#bAutoClk').disabled=true};
+$('#bRun').onclick=()=>{SIM.run=!SIM.run;$('#bRun').textContent=SIM.run?'⏸ Tạm dừng':'▶ Chạy'};
+$('#bRst').onclick=()=>{simReset();msg('Đã reset mạch: tụ xả hết, IC về trạng thái mới cấp nguồn, LED cháy được thay mới.')};
+function drawBode(g,W,H){
+ const m=MODEL;g.font='12px Consolas';
+ if(!m||!(m.kind==='lp'||m.kind==='hp')){g.fillStyle='#9fd';g.fillText('Giản đồ băng thông chỉ dùng cho mạch lọc (Đề 7) đã lắp đúng.',12,30);return}
+ const f0=10,f1=1e5,x=f=>(Math.log10(f)-1)/4*W,y=db=>20+(-db)/50*(H-40);
+ g.strokeStyle='#1d3b2b';g.lineWidth=1;g.fillStyle='#6a9';
+ for(let e=1;e<=5;e++)for(let k=1;k<10;k++){const f=k*10**e;if(f>f1)break;g.beginPath();g.moveTo(x(f),0);g.lineTo(x(f),H);g.strokeStyle=k===1?'#2f5a44':'#173126';g.stroke();if(k===1)g.fillText(f>=1e3?f/1e3+'k':f+'',x(f)+2,H-4)}
+ for(let db=0;db>=-50;db-=10){g.beginPath();g.moveTo(0,y(db));g.lineTo(W,y(db));g.strokeStyle='#2f5a44';g.stroke();g.fillText(db+' dB',2,y(db)-2)}
+ g.strokeStyle='#ffeb3b';g.lineWidth=2;g.beginPath();
+ for(let i=0;i<=400;i++){const f=10**(1+4*i/400),d=20*Math.log10(Hs(m,f).mag);const px=x(f),py=y(Math.max(-50,d));i?g.lineTo(px,py):g.moveTo(px,py)}g.stroke();
+ const c=m.kind==='lp'?1/(2*Math.PI*Math.sqrt(m.R1*m.R2*m.Cg*m.Cf)):1/(2*Math.PI*Math.sqrt(m.Ca*m.Cb*m.Rg*m.Rf));
+ g.strokeStyle='#ff5252';g.setLineDash([4,4]);g.beginPath();g.moveTo(x(c),0);g.lineTo(x(c),H);g.stroke();g.beginPath();g.moveTo(0,y(-3));g.lineTo(W,y(-3));g.stroke();g.setLineDash([]);
+ const fcur=+$('#fgF').value||1000,hc=Hs(m,fcur);g.fillStyle='#00e5ff';g.beginPath();g.arc(x(fcur),y(Math.max(-50,20*Math.log10(hc.mag))),5,0,7);g.fill();
+ g.fillStyle='#ff8a80';g.fillText(`fc ≈ ${fmtF(c)}`,Math.min(x(c)+4,W-110),14);g.fillStyle='#9fd';g.fillText('−3 dB',W-44,y(-3)-3);
+ const pts=[c/10,c/2,c,2*c,10*c].map(f=>`f=${fmtF(f).padEnd(10)} |A|=${Hs(m,f).mag.toFixed(3)} (${(20*Math.log10(Hs(m,f).mag)).toFixed(1)} dB)`).join('\n');
+ $('#meas').textContent='Chấm xanh = tần số máy phát hiện tại. Các điểm đo gợi ý:\n'+pts;
+ $('#ans').innerHTML=answer(m,{A:+$('#fgA').value/2,f:fcur});
+}
+function answer(m,w){
+ if(!m)return'Lắp đúng mạch thì đáp số sẽ hiện ở đây.';
+ const pr=period(m);
+ switch(m.kind){
+ case'schmitt':{const b=m.RI/(m.RI+m.RFB),tp=b*VSP,tn=b*VSN;return`R<sub>I</sub>=${fmtR(m.RI)}Ω, R<sub>FB</sub>=${fmtR(m.RFB)}Ω → β = R<sub>I</sub>/(R<sub>I</sub>+R<sub>FB</sub>) = <b>${b.toFixed(3)}</b><br>Mô phỏng: +V<sub>sat</sub> = ${VSP} V, −V<sub>sat</sub> = ${VSN} V<br>V<sub>T</sub><sup>+</sup> = <b>${tp.toFixed(2)} V</b>; V<sub>T</sub><sup>−</sup> = <b>${tn.toFixed(2)} V</b>; V<sub>H</sub> = <b>${(tp-tn).toFixed(2)} V</b>`+(w.A<=tp?`<br><span style="color:#c62828">Biên độ vào nhỏ hơn V<sub>T</sub><sup>+</sup> → ngõ ra KHÔNG lật. Tăng biên độ!</span>`:'')+`<br><i>Chọn chế độ X-Y để thấy vòng trễ.</i>`}
+ case'rect':{const k=m.R2/m.R1;return`|A| = R2/R1 = <b>${k.toFixed(2)}</b>. `+(m.rev?'Diode lắp ngược: giữ bán kỳ dương và đảo thành âm.':'v<sub>O</sub> = −(R2/R1)·v<sub>I</sub> khi v<sub>I</sub> &lt; 0; v<sub>O</sub> = 0 khi v<sub>I</sub> &gt; 0.')+`<br>Đỉnh ngõ ra ≈ ${(k*w.A).toFixed(2)} V — không mất 0.7 V của diode.`}
+ case'555':return`f = 1.44 / ((R1 + 2R2)·C) với R1=${fmtR(m.R1)}Ω, R2=${fmtR(m.R2)}Ω, C=${fmtC(m.C)}`+(m.diode?`<br>Có diode: t<sub>cao</sub> = 0.693·R1·C = ${fmtT(pr.tH)}; t<sub>thấp</sub> = 0.693·R2·C = ${fmtT(pr.tL)} → duty = R1/(R1+R2) = <b>${(pr.tH/pr.T*100).toFixed(1)}%</b>`:`<br>t<sub>cao</sub> = 0.693(R1+R2)C = ${fmtT(pr.tH)}; t<sub>thấp</sub> = 0.693·R2·C = ${fmtT(pr.tL)}; duty = <b>${(pr.tH/pr.T*100).toFixed(1)}%</b> (luôn &gt; 50%)`)+`<br>→ T = ${fmtT(pr.T)}, <b>f ≈ ${fmtF(1/pr.T)}</b>. Biên độ ra ≈ ${VOH} V (nhỏ hơn V<sub>CC</sub> 1–1.5 V). Tụ dao động giữa V<sub>CC</sub>/3 và 2V<sub>CC</sub>/3.`;
+ case'nand':return`Công thức gần đúng hay gặp: t<sub>1</sub> ≈ 0.7·R2·C1 = ${fmtT(pr.tH)}, t<sub>2</sub> ≈ 0.7·R1·C2 = ${fmtT(pr.tL)} → T ≈ ${fmtT(pr.T)}, f ≈ ${fmtF(1/pr.T)}.<br><i>Mạch TTL thật thường dao động CHẬM hơn công thức (dòng ngõ vào TTL làm thay đổi điện áp phân cực) — hãy đo f thật trên dao động ký và nhận xét sai số. Dùng công thức được dạy trên lớp nếu khác. Đổi duty: cho R1C2 ≠ R2C1.</i>`;
+ case'relax':return`β = R1/(R1+R2) = ${pr.b.toFixed(3)}; T = 2RC·ln((1+β)/(1−β)) (V<sub>sat</sub> đối xứng) → với R=${fmtR(m.R)}Ω, C=${fmtC(m.C)}: <b>f ≈ ${fmtF(1/pr.T)}</b><br>Ngõ ra sóng vuông ±V<sub>sat</sub>; tụ nạp xả giữa βV<sub>sat−</sub> và βV<sub>sat+</sub>. Vặn biến trở R để đổi tần số (f tỉ lệ nghịch R).`;
+ case'wien':{const g=1+m.RF/m.RE,need=1+m.Ra/m.Rb+m.Cb/m.Ca;return`f = 1/(2π√(R<sub>a</sub>R<sub>b</sub>C<sub>a</sub>C<sub>b</sub>)) = <b>${fmtF(pr.f)}</b> (khi R, C bằng nhau: f = 1/(2πRC))<br>Điều kiện dao động: 1 + R<sub>F</sub>/R<sub>E</sub> ≥ ${need.toFixed(2)} → R<sub>F</sub> ≥ ${fmtR((need-1)*m.RE)}Ω. Hiện tại R<sub>F</sub>/R<sub>E</sub> = ${(g-1).toFixed(2)}.`}
+ case'lp':case'hp':{const c=m.kind==='lp'?1/(2*Math.PI*Math.sqrt(m.R1*m.R2*m.Cg*m.Cf)):1/(2*Math.PI*Math.sqrt(m.Ca*m.Cb*m.Rg*m.Rf)),h=Hs(m,w.f);return`f<sub>c</sub> = 1/(2π√(R1R2C1C2)) = <b>${fmtF(c)}</b><br>Tại f = ${fmtF(w.f)}: biên độ ra = |A|·V<sub>in</sub> = ${h.mag.toFixed(3)} × ${w.A.toFixed(2)} = <b>${(h.mag*w.A).toFixed(2)} V</b> đỉnh. Tại f<sub>c</sub>, |A| = ${Hs(m,c).mag.toFixed(3)}.<br><i>Chọn chế độ “Giản đồ băng thông” để vẽ |A| theo f.</i>`}
+ }
+ return'';
+}
+
+function initState(o){if(o.t==='74164')return{q:[...Array(8)].map(()=>Math.random()<.5?1:0),pc:1};return{q:[0,0,0,0],pa:1,pb:1}}
+function stepIC(o,p,val,st,out){
+ switch(o.t){
+ case'7400':[[1,2,3],[4,5,6],[9,10,8],[12,13,11]].forEach(([a,b,y])=>out.push([p(y),val(p(a))&&val(p(b))?0:1]));break;
+ case'7493':case'7490':{
+  const is90=o.t==='7490',r0=val(p(2))&&val(p(3)),r9=is90&&val(p(6))&&val(p(7));
+  if(r9)st.q=[1,0,0,1];else if(r0)st.q=[0,0,0,0];
+  const a=val(p(14));if(EDGE&&st.pa===1&&a===0&&!r0&&!r9)st.q[0]^=1;st.pa=a;
+  const b=val(p(1));if(EDGE&&st.pb===1&&b===0&&!r0&&!r9){let n=st.q[1]|st.q[2]<<1|st.q[3]<<2;n=is90?(n+1)%5:(n+1)&7;st.q[1]=n&1;st.q[2]=n>>1&1;st.q[3]=n>>2&1}st.pb=b;
+  [12,9,8,11].forEach((pin,i)=>out.push([p(pin),st.q[i]]));break}
+ case'74164':{
+  const clr=val(p(9));if(!clr)st.q=[0,0,0,0,0,0,0,0];
+  const c=val(p(8));if(EDGE&&st.pc===0&&c===1&&clr){st.q=[val(p(1))&&val(p(2))?1:0,...st.q.slice(0,7)]}st.pc=c;
+  [3,4,5,6,10,11,12,13].forEach((pin,i)=>out.push([p(pin),st.q[i]]));break}
+ case'74151':{const n=val(p(11))|val(p(10))<<1|val(p(9))<<2,D=[4,3,2,1,15,14,13,12];const y=val(p(7))?0:val(p(D[n]));st.n=n;st.y=y;st.e=!val(p(7));out.push([p(5),y]);out.push([p(6),1-y]);break}
+ case'74138':{const en=!val(p(4))&&!val(p(5))&&val(p(6)),n=val(p(1))|val(p(2))<<1|val(p(3))<<2;st.n=n;st.en=en;[15,14,13,12,11,10,9,7].forEach((pin,i)=>out.push([p(pin),en&&i===n?0:1]));break}
+ case'7447':{const n=val(p(7))|val(p(1))<<1|val(p(2))<<2|val(p(6))<<3;let segs=PAT47[n];
+  if(!val(p(4)))segs='';else if(!val(p(3)))segs='abcdefg';else if(!val(p(5))&&n===0)segs='';st.n=n;
+  for(const s of segs)out.push([p(OUT47[s]),0]);break}
+ }
+}
+function evDigital(){
+ const x=ctx0();const{N,C,warn,VP,G,VN,SG}=x;
+ for(const u of S.comps.filter(o=>ICDEF[o.t]&&ICDEF[o.t].pw)){
+  const[v,g]=ICDEF[u.t].pw,lab=ICDEF[u.t].label;
+  if(pinsOf(u).some(p=>N.pin(u,p.n)===VN))warn.push(`Có chân IC ${lab} nối vào −5 V → IC số (TTL) sẽ hỏng! IC số chỉ dùng +5 V và GND.`);
+  if(N.pin(u,v)===G&&N.pin(u,g)===VP)warn.push(`Cắm ngược nguồn ${lab} → IC cháy!`);
+  if((u.t==='7490'||u.t==='7493')&&N.pin(u,14)===VP&&N.pin(u,5)!==VP)warn.push(`${lab} KHÔNG cấp nguồn ở chân 14/7! Nguồn ${lab} là chân 5 (VCC) và chân 10 (GND).`);
+ }
+ const pw=u=>{const[v,g]=ICDEF[u.t].pw;return C(N.pin(u,v)===VP&&N.pin(u,g)===G,`${ICDEF[u.t].label}: chân ${v} → +5 V, chân ${g} → GND`)};
+ const find=t=>S.comps.find(o=>o.t===t);
+ const lednets=new Set();for(const l of N.L){lednets.add(l.a);lednets.add(l.k)}
+ const u47=find('7447');if(u47)[7,1,2,6].forEach(i=>lednets.add(N.pin(u47,i)));
+ const disp=n=>lednets.has(n)||N.R.some(r=>(r.n1===n&&lednets.has(r.n2))||(r.n2===n&&lednets.has(r.n1)));
+ const lvl=n=>n===VP||n===G;
+ const ex=S.ex;
+ if(ex==='5a'||ex==='5b'){
+  const led=find('led');
+  if(ex==='5a'){const u=find('7493');C(u,'Cắm IC 7493');if(u){const q=i=>N.pin(u,i);pw(u);C(q(14)===SG,'Xung clock (máy phát) vào chân 14 (A)');C(q(12)===q(1),'QA (chân 12) nối B (chân 1)');C([q(2),q(3)].sort().join()===[q(9),q(11)].sort().join()&&q(2)!==q(3),'Reset: QB (9) → R0(1) (2), QD (11) → R0(2) (3)')}}
+  C(u47,'Cắm IC 7447');C(led,'Cắm LED 7 đoạn (Anode chung)');
+  if(u47){const p=i=>N.pin(u47,i);pw(u47);
+   const u=find('7493');if(ex==='5a'&&u){const q=i=>N.pin(u,i);C(p(7)===q(12)&&p(1)===q(9)&&p(2)===q(8)&&p(6)===q(11),'QA→A0 (7), QB→A1 (1), QC→A2 (2), QD→A3 (6)')}
+   if(ex==='5b')C([7,1,2,6].every(i=>lvl(p(i))),'A0 (7), A1 (1), A2 (2), A3 (6) mỗi chân nối +5 V (bit 1) hoặc GND (bit 0)');
+   seg47checks(x,u47,led);
+  }
+ }else if(ex==='2a'||ex==='2b'){
+  const u=find('7490');C(u,'Cắm IC 74LS90');
+  if(u){const q=i=>N.pin(u,i);pw(u);C(q(14)===SG,'Xung clock (máy phát) vào chân 14 (INPUT A)');C(q(12)===q(1),'QA (chân 12) nối INPUT B (chân 1)');
+   if(ex==='2a')C(q(2)===G&&q(3)===G,'R0(1) (2), R0(2) (3) nối GND');
+   else C([q(2),q(3)].sort().join()===[q(9),q(8)].sort().join()&&q(2)!==q(3),'Reset tại 6: QB (9) → R0(1) (2), QC (8) → R0(2) (3)');
+   C(q(6)===G&&q(7)===G,'R9(1) (6), R9(2) (7) nối GND (để hở là bị đặt về 9!)');
+   C([12,9,8,11].every(i=>disp(q(i))),'4 ngõ ra QA (12), QB (9), QC (8), QD (11) mỗi ngõ nối 1 LED đơn (qua điện trở 330 Ω xuống GND)');
+  }
+ }else if(ex==='3a'||ex==='3b'){
+  const u=find('74164');C(u,'Cắm IC 74164');
+  if(u){const q=i=>N.pin(u,i),Q=[3,4,5,6,10,11,12,13].map(q);pw(u);
+   C(q(8)===SG,'Xung clock (máy phát) vào chân 8 (CLOCK)');C(q(9)!==G&&q(9)!==SG,'CLEAR (chân 9) nối +5 V (GND là xóa liên tục)');
+   const A=q(1),B=q(2);C(B===A||B===VP,'Hai ngõ vào nối tiếp A (1) và B (2) nối chung (hoặc B lên +5 V)');
+   if(ex==='3a')C(Q.includes(A),'Hồi tiếp: một ngõ ra (vd. QH, chân 13) nối về ngõ vào A');
+   else{const n=find('7400');C(n,'Cắm IC 7400 để làm cổng đảo');if(n){pw(n);const p=i=>N.pin(n,i);
+    const ok=[[1,2,3],[4,5,6],[9,10,8],[12,13,11]].some(([a,b,y])=>{const ia=p(a),ib=p(b),inp=ia===ib?ia:ia===VP?ib:ib===VP?ia:null;return inp&&Q.includes(inp)&&p(y)===A});
+    C(ok,'Hồi tiếp đảo: ngõ ra 74164 (vd. QH) → cổng NAND (2 ngõ vào chung) → ngõ vào A')}}
+   C(Q.filter(disp).length>=4,'Ít nhất 4 ngõ ra Q nối LED (qua điện trở) để quan sát');
+  }
+ }else if(ex==='4a'){
+  const u=find('74151');C(u,'Cắm IC 74151');
+  if(u){const p=i=>N.pin(u,i);pw(u);C(p(7)===G,'E̅ (chân 7) nối GND để cho phép IC hoạt động');
+   C([11,10,9].every(i=>lvl(p(i))||p(i)===SG),'S0 (11), S1 (10), S2 (9) nối +5 V / GND để chọn kênh');
+   C([4,3,2,1,15,14,13,12].every(i=>lvl(p(i))),'D0–D7 mỗi chân nối +5 V hoặc GND');
+   C(disp(p(5))||disp(p(6)),'Ngõ ra Y (5) hoặc Y̅ (6) nối LED (qua điện trở)')}
+ }else if(ex==='4b'||ex==='4c'){
+  const u=find('74138');C(u,'Cắm IC 74138');
+  if(u){const p=i=>N.pin(u,i);pw(u);
+   if(ex==='4b')C(p(4)===G&&p(5)===G&&p(6)===VP,'Cho phép: E1̅ (4), E2̅ (5) → GND; E3 (6) → +5 V');
+   else{C(p(5)===G&&p(6)===VP,'E2̅ (5) → GND, E3 (6) → +5 V');C(p(4)===SG||lvl(p(4)),'Dữ liệu vào E1̅ (chân 4) — từ máy phát xung hoặc dây +5 V/GND')}
+   C([1,2,3].every(i=>lvl(p(i))||p(i)===SG),'A0 (1), A1 (2), A2 (3) nối +5 V/GND (chọn ngõ ra)');
+   C([15,14,13,12,11,10,9,7].filter(i=>disp(p(i))).length>=4,'Ít nhất 4 ngõ ra Y̅ nối LED (LED: Anode → R → +5 V, Cathode → Y̅)')}
+ }
+ const req=x.ck.filter(c=>!c.opt),allok=S.ex!=='5b'&&req.length&&req.every(c=>c.ok)&&!x.warn.length;
+ showChecks(x.ck,x.warn,allok?'<div class="good">✔ Mạch đã lắp đúng → (thi thật: gọi giám thị ký). Quan sát LED đang chạy theo mô phỏng.</div>':'');
+}
+function seg47checks(x,u47,led){
+ const{N,C,warn,VP,G}=x;const p=i=>N.pin(u47,i);
+ C(p(3)!==G&&p(4)!==G&&p(5)!==G,'LT (3), BI (4), RBI (5) không nối GND (nên nối +5 V)');
+ if(p(3)===G)warn.push('LT (chân 3) đang nối GND → LED luôn hiện số 8.');
+ if(p(4)===G)warn.push('BI (chân 4) đang nối GND → LED tắt hết.');
+ if(!led)return;const l=n=>N.pin(led,n);
+ const comR=[l('COM'),l('COM2')].filter(n=>n!==VP).map(n=>N.res(n,VP)).find(Boolean);
+ C(l('COM')===VP||l('COM2')===VP||comR,'Chân VCC (COM) của LED 7 đoạn nối +5 V — trực tiếp, hoặc qua 1 điện trở chung');
+ if(l('COM')===G||l('COM2')===G)warn.push('LED Anode chung: chân VCC (COM) phải nối +5 V, không phải GND.');
+ if(comR&&comR.o.v<100)warn.push('Điện trở chung ở chân VCC của LED quá nhỏ (< 100 Ω) → khi hiện số 1, hai đoạn sáng bị quá dòng!');
+ const bad=[];for(const s in OUT47){const o=N.pin(u47,OUT47[s]);if(!N.res(o,l(s))&&!(comR&&o===l(s)))bad.push(s);if(o===l(s)&&!comR)warn.push(`Đoạn ${s}: nối thẳng từ 7447 sang LED, thiếu điện trở hạn dòng (hoặc dùng 1 điện trở chung ở chân VCC)!`)}
+ C(!bad.length,(comR?'7 đoạn a–g: ngõ ra 7447 nối thẳng đúng chân LED (đã có điện trở chung ở VCC)':'7 đoạn a–g: ngõ ra 7447 → điện trở → đúng chân LED')+(bad.length&&bad.length<7?` <i>(sai/thiếu: ${bad.join(', ')})</i>`:''));
+}
+
+/* ---------- live UI (LEDs, digital info, warnings) ---------- */
+const D5={target:Math.floor(Math.random()*10)};
+$('#bigled').innerHTML=`<defs><filter id="glow2"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="90" height="140" rx="8" fill="#111"/>`+segSVG(45,70,'big',2.6);
+function paintLed(el,I,burnt,glowId){
+ if(!el)return;if(burnt){el.setAttribute('fill','#8a8a8a');el.setAttribute('fill-opacity',1);el.removeAttribute('filter');return}
+ const b=Math.max(0,Math.min(1,I/0.008));
+ if(b<0.04){el.setAttribute('fill',el.dataset.off||'#3a1414');el.setAttribute('fill-opacity',1);el.removeAttribute('filter')}
+ else{el.setAttribute('fill','#ff3b30');el.setAttribute('fill-opacity',(0.3+0.7*b).toFixed(2));el.setAttribute('filter',`url(#${glowId})`)}
+}
+let lastUI=0;
+function uiFrame(now){
+ if(now-lastUI<50)return;lastUI=now;
+ const N=NET;if(!N)return;
+ // LEDs
+ const singles=[];
+ for(const o of S.comps){
+  if(o.t==='l1'){const st=ST[o.id]||{};const el=document.getElementById('L'+o.id);if(el)el.dataset.off='#5a1010';paintLed(el,st.i||0,st.burnt,'glow');singles.push({c:ph(o.a).c,on:(st.i||0)>5e-4,burnt:st.burnt})}
+ }
+ const led=S.comps.find(o=>o.t==='led');let dig='(không có)';
+ if(led){const lit=new Set();
+  for(const s of'abcdefg'){const st=ST[led.id+s]||{};if((st.i||0)>5e-4)lit.add(s);paintLed(document.getElementById('s'+led.id+s),st.i||0,st.burnt,'glow');paintLed(document.getElementById('big'+s),st.i||0,st.burnt,'glow2')}
+  const pat=[...lit].sort().join('');const REC={abcdef:0,bc:1,abdeg:2,abcdg:3,bcfg:4,acdfg:5,cdefg:6,acdefg:6,abc:7,abcdefg:8,abcfg:9,abcdfg:9};
+  dig=pat in REC?REC[pat]:(pat?'?':'(tắt)')}
+ // digital panel
+ const dics=SIM.els.filter(e=>e.k==='G'||e.k==='T'||e.k==='N');
+ const showD=!!(dics.length||led||singles.length);$('#instD').style.display=showD?'':'none';$('#bigled').style.display=led?'':'none';
+ if(showD){
+  let d=FG.w==='ttl'?`Máy phát xung: ${FG.manual?'bấm tay, mức '+(FG.lvl?'1':'0'):'tự động '+FG.f+' Hz, đang '+(fgVal(SIM.t)>2?'1':'0')}\n`:'';
+  for(const e of dics){const st=e.st,lab=e.k==='T'?'555':ICDEF[e.o.t].label;
+   if(!st.pw){d+=`${lab}: chưa có nguồn\n`;continue}
+   if(e.k==='T'){d+=`555: ngõ ra ${st.Q?'cao':'thấp'}\n`;continue}
+   if(e.k==='N'){d+=`7400: có nguồn, 4 cổng NAND đang hoạt động\n`;continue}
+   const t=e.o.t;
+   if(t==='7490'||t==='7493')d+=`${lab}: QD QC QB QA = ${st.q[3]}${st.q[2]}${st.q[1]}${st.q[0]} (= ${st.q[0]+2*st.q[1]+4*st.q[2]+8*st.q[3]})\n`;
+   else if(t==='74164')d+=`${lab}: QA→QH = ${st.q.join('')}\n`;
+   else if(t==='74151'&&st.n!==undefined)d+=`${lab}: ${st.e?`chọn S2S1S0 = ${st.n.toString(2).padStart(3,'0')} → Y = D${st.n} = ${st.y}`:'E̅ = 1 → IC bị cấm, Y = 0'}\n`;
+   else if(t==='74138'&&st.n!==undefined)d+=`${lab}: ${st.en?`A2A1A0 = ${st.n.toString(2).padStart(3,'0')} → Y̅${st.n} = 0`:'chưa cho phép → mọi Y̅ = 1'}\n`;
+   else if(t==='7447'&&st.n!==undefined)d+=`${lab}: DCBA = ${st.n.toString(2).padStart(4,'0')} (= ${st.n})\n`;
+   else if(t==='7400')d+=`${lab}: đang chạy\n`;
+  }
+  if(led)d+=`LED 7 đoạn đang hiện: ${dig}\n`;
+  if(singles.length)d+='LED đơn (trái→phải): '+singles.sort((a,b)=>a.c-b.c).map(l=>l.burnt?'✕':l.on?'●':'○').join(' ');
+  $('#dig').textContent=d;
+ }
+ if(S.ex==='5b'){
+  const okT=dig===D5.target;const h=`<div class="row"><span class="big">Đề yêu cầu hiện số: ${D5.target}</span><button id="bNew">🎲 Số khác</button></div>`+(okT?`<div class="good">✔ LED hiện đúng số ${D5.target} → gọi giám thị ký!</div>`:'');
+  if($('#target').dataset.k!==h){$('#target').innerHTML=h;$('#target').dataset.k=h;$('#bNew').onclick=()=>{let t;do{t=Math.floor(Math.random()*10)}while(t===D5.target);D5.target=t}}
+ }else if($('#target').innerHTML){$('#target').innerHTML='';$('#target').dataset.k=''}
+ const w=simWarnings().map(x=>`<div class="warn">⚡ ${x}</div>`).join('');if($('#dwarns').innerHTML!==w)$('#dwarns').innerHTML=w;
+ drawScope();
+}
+function frame(now){
+ requestAnimationFrame(frame);
+ if(SIM.run&&!SIM.err&&SIM.n){
+  const need=Math.max(1,Math.ceil((1/60)/SIM.dt)),t0=performance.now();let k=0;
+  while(k<need&&performance.now()-t0<12){simStep();k++;if(SIM.err)break}
+  SIM.speed=k*SIM.dt*60;
+ }else SIM.speed=0;
+ uiFrame(now);
+}
+/* ---------- help ---------- */
+const PIN741='<table class="pin"><tr><td>1 Offset</td><td>8 NC</td></tr><tr><td>2 IN−</td><td>7 +V</td></tr><tr><td>3 IN+</td><td>6 OUT</td></tr><tr><td>4 −V</td><td>5 Offset</td></tr></table>';
+const pinTab=t=>{const d=ICDEF[t],n=d.n;let s=`<b>${d.label}</b><table class="pin">`;for(let i=1;i<=n/2;i++)s+=`<tr><td>${i} ${d.names[i]}</td><td>${n+1-i} ${d.names[n+1-i]}</td></tr>`;return s+'</table>'};
+const COMMON=`<b>Cách dùng:</b> chọn công cụ → bấm lỗ. Dây/điện trở/tụ: bấm 2 điểm. Diode/LED: Anode trước. Tụ hóa: chân (+) trước. IC: chọn loại IC rồi bấm “Cắm IC” và bấm lỗ ở cột đặt chân 1. <b>Rê chuột lên lỗ</b> để thấy các lỗ thông nhau. Esc hủy, Ctrl+Z hoàn tác.<br>
+<b>Breadboard:</b> a–e cùng cột thông nhau, f–j cùng cột thông nhau; mỗi đường ray (+/−) thông suốt chiều ngang. Cọc bên trái: nguồn ±5 V, máy phát, dao động ký.<br><i>Giá trị linh kiện trong đề thật bị che — mạch mẫu dùng giá trị ví dụ, hãy thay bằng giá trị đề cho.</i>`;
+const HELP={
+ '1a':`<b>Đề 1 – IC 555:</b> Mạch dao động: R1 từ +V<sub>CC</sub> vào chân 7, R2 từ chân 7 vào chân 6, nối chân 6 với 2, tụ C1 từ chân 6/2 xuống GND, chân 5 qua tụ 103 xuống GND, chân 4 và 8 lên +V<sub>CC</sub>. a) Tính f = 1.44/((R1+2R2)C); b) Quan sát ngõ ra chân 3; c) Đo biên độ, tần số, nhận xét.${pinTab('555')}`,
+ '1b':`<b>Đề 1 – câu d, e:</b> Chỉnh duty cycle &lt; 50%: mắc diode song song R2 (Anode chân 7, Cathode chân 6) → tụ nạp qua R1 + diode, xả qua R2: duty = R1/(R1+R2). Chọn R1 &lt; R2.${pinTab('555')}`,
+ '1c':`<b>Đề 1 – IC 7400:</b> Dao động sóng vuông dùng 2 cổng NAND (nối chung 2 ngõ vào → cổng NOT). R1, R2 từ ngõ vào mỗi cổng xuống GND; C1 từ ngõ ra cổng 1 (Q) sang ngõ vào cổng 2; C2 từ ngõ ra cổng 2 (Q̅) về ngõ vào cổng 1. Dùng R nhỏ (330 Ω – 1 kΩ) vì IC TTL.${pinTab('7400')}`,
+ '2a':`<b>Đề 2 – 74LS90 Modulo 10:</b> Clock vào chân 14 (A), QA (12) nối B (1), R0(1), R0(2), R9(1), R9(2) nối GND. Hiển thị bằng 4 LED đơn: mỗi ngõ Q → Anode LED, Cathode → R 330 Ω → GND. Mạch mẫu xếp LED trái→phải = QD QC QB QA nên đọc thẳng ra số nhị phân.${pinTab('7490')}`,
+ '2b':`<b>Đề 2 – 74LS90 Modulo 6:</b> Như mod 10 nhưng reset khi đếm tới 6 (0110): QB (9) → R0(1) (2), QC (8) → R0(2) (3). R9 nối GND. Muốn mod N khác: nối R0(1), R0(2) vào các Q bằng 1 của số N. Hiển thị bằng 4 LED đơn như mod 10 (trái→phải = QD QC QB QA).${pinTab('7490')}`,
+ '3a':`<b>Đề 3 – 74164 ghi dịch và lặp lại:</b> Clock vào chân 8, CLEAR (9) lên +5 V, A (1) và B (2) nối chung, nối ngõ ra QH (13) về A → dữ liệu chạy vòng. Ngõ ra QA–QH nối 8 LED qua R. (74164 khi cấp nguồn có trạng thái ngẫu nhiên; kéo CLEAR xuống GND sẽ xóa về 0.)${pinTab('74164')}`,
+ '3b':`<b>Đề 3 – ghi dịch và đảo lại (Johnson):</b> Như câu a nhưng QH đi qua 1 cổng NAND của 7400 (2 ngõ vào chung = cổng NOT) rồi mới về A, B. LED sẽ sáng dần 1→8 rồi tắt dần (16 trạng thái).${pinTab('74164')}${pinTab('7400')}`,
+ '4a':`<b>Đề 4 – Đa hợp 74151:</b> E̅ (7) nối GND. D0–D7 nối +5 V/GND, S2S1S0 chọn kênh: Y = D<sub>n</sub>, Y̅ = đảo. Y (5) nối LED qua R. Thử đổi S0–S2 để thấy LED đổi theo D đã chọn.${pinTab('74151')}`,
+ '4b':`<b>Đề 4 – Giải mã 74138:</b> E1̅, E2̅ → GND, E3 → +5 V. A2A1A0 = n thì Y̅n = 0 (tích cực mức thấp). LED nối: +5 V → R → Anode, Cathode → Y̅ → LED n sáng.${pinTab('74138')}`,
+ '4c':`<b>Đề 4 – Giải đa hợp 74138:</b> Dữ liệu đưa vào E1̅ (4) (máy phát xung hoặc dây +5 V/GND), E2̅ → GND, E3 → +5 V. A2A1A0 chọn ngõ ra nhận dữ liệu: Y̅n = dữ liệu, các ngõ khác = 1.${pinTab('74138')}`,
+ '5a':`<b>Đề 5:</b> Đếm 0→9 dùng 7493 + giải mã 7447 + LED 7 đoạn anode chung (mỗi đoạn qua R 330 Ω). Clock vào chân 14 của 7493; QA→B; QB, QD → R0(1), R0(2). QA..QD → A0..A3.<div style="display:flex;gap:8px">${pinTab('7447')}${pinTab('7493')}</div>LED (nhìn trên): hàng trên g f COM a b — hàng dưới e d COM c dp.`,
+ '5b':`<b>Đề 5 – Câu 2:</b> Đặt mã BCD bằng tay vào 7447: A3 (6), A2 (2), A1 (1), A0 (7) lên +5 V (1) hoặc GND (0). Bấm “Số khác” để luyện.<br>BCD: 0=0000 1=0001 2=0010 3=0011 4=0100 5=0101 6=0110 7=0111 8=1000 9=1001${pinTab('7447')}`,
+ '6a':`<b>Đề 6 – Dao động sóng vuông (TL081, ±5 V):</b> Biến trở R từ ngõ ra (6) về chân 2, tụ C từ chân 2 xuống GND, R2 từ chân 6 về chân 3, R1 từ chân 3 xuống GND. f = 1/(2RC·ln((1+β)/(1−β))), β = R1/(R1+R2). Vặn biến trở để đổi tần số.${PIN741}<i>TL081 có sơ đồ chân giống 741.</i>`,
+ '6b':`<b>Đề 6 – Dao động cầu Wien:</b> R<sub>F</sub> (6→2), R<sub>E</sub> (2→GND); nhánh R nối tiếp C từ chân 6 về chân 3; nhánh R song song C từ chân 3 xuống GND. f = 1/(2πRC); cần 1 + R<sub>F</sub>/R<sub>E</sub> ≥ 3 → vặn biến trở R<sub>F</sub> ≥ 2R<sub>E</sub> đến khi có sóng sin (lớn quá thì méo).${PIN741}`,
+ '7a':`<b>Đề 7 – Lọc cao qua bậc 2 (Sallen-Key):</b> V<sub>i</sub> → C1 → nút giữa → C2 → chân 3; R1 từ chân 3 xuống GND; R2 từ nút giữa về ngõ ra; chân 6 nối chân 2. f<sub>c</sub> = 1/(2π√(R1R2C1C2)). Đổi tần số máy phát, đo biên độ ra; chọn “Giản đồ băng thông”.${PIN741}`,
+ '7b':`<b>Đề 7 – Lọc thấp qua bậc 2 (Sallen-Key):</b> V<sub>i</sub> → R1 → nút giữa → R2 → chân 3; C1 từ chân 3 xuống GND; C2 từ nút giữa về ngõ ra; chân 6 nối chân 2. f<sub>c</sub> = 1/(2π√(R1R2C1C2)).${PIN741}`,
+ '8a':`<b>Đề 8 – Câu 1:</b> Trigger Schmitt đảo, nguồn ±5 V. Sin 1 kHz vào chân 2. R<sub>FB</sub> từ chân 6 về chân 3, R<sub>I</sub> từ chân 3 xuống GND. Tính/đo V<sub>T</sub><sup>+</sup>, V<sub>T</sub><sup>−</sup>, V<sub>H</sub>; xem vòng trễ ở chế độ X-Y.${PIN741}`,
+ '8b':`<b>Đề 8 – Câu 2:</b> Chỉnh lưu chính xác. R1 từ máy phát vào chân 2; chân 3 xuống GND; D2: Anode chân 2 – Cathode chân 6; D1: Anode chân 6 – Cathode v<sub>O</sub>; R2 từ chân 2 đến v<sub>O</sub>.${PIN741}`};
+
+HELP.free=`<b>🆓 Chế độ tự do:</b> lắp bất kỳ mạch nào, không chấm điểm. Mọi linh kiện hoạt động theo mạch thật: LED chỉ sáng khi có dòng đi từ Anode sang Cathode (nhớ điện trở hạn dòng!), tụ nạp/xả theo thời gian, op-amp bão hòa theo nguồn, IC số chỉ chạy khi cấp đúng nguồn.<br>Gợi ý thử: LED + điện trở 330 Ω nối +5 V → GND; mạch RC với máy phát sóng vuông; công tắc làm ngõ vào cho cổng NAND 7400.`;
+
+/* ---------- exercise switching ---------- */
+const DEFS={free:['sin',1000,2,0.5,1,1],'8a':['sin',1000,4,0.2,1,2],'8b':['sin',1000,2,0.2,0.5,0.5],'7a':['sin',1000,2,0.2,0.5,0.5],'7b':['sin',1000,2,0.2,0.5,0.5],
+ '6a':['sin',1000,2,0.5,2,1],'6b':['sin',1000,2,0.2,2,1],'1a':['sin',1000,2,5,2,1],'1b':['sin',1000,2,5,2,1],'1c':['sin',1000,2,20,2,2]};
+function applyInst(d){$('#fgW').value=d[0];$('#fgF').value=d[1];$('#fgA').value=d[2];$('#fgO').value=0;$('#td').value=String(d[3]);$('#v1').value=String(d[4]);$('#v2').value=String(d[5]);fgUI();setDt()}
+function loadEx(ex,comps){
+ S.ex=ex;undo=[];pending=null;selected=null;$('#ex').value=ex;LASTSIG='';
+ if(comps)S.comps=comps;else try{S.comps=JSON.parse(lsGet('bbsim-'+ex)||'[]')}catch(e){S.comps=[]}
+ const rv={'8a':'10000','8b':'1000','1a':'1000','1b':'4700','1c':'470','6a':'10000','6b':'10000','7a':'10000','7b':'10000'}[ex]||'330';$('#rval').value=rv;
+ applyInst(DEFS[ex]||['ttl',1,2,200,2,2]);
+ $('#smode').value='yt';FG.manual=false;
+ const has7=['5a','5b'].includes(ex);$('#bRef1').style.display=has7?'':'none';$('#bRef').style.display=ex==='free'?'none':'';
+ $('#help').innerHTML=HELP[ex]+(has7?'<p><b>Thiếu điện trở?</b> Có thể bỏ 7 điện trở ở a–g, nối thẳng 7447 sang LED và chỉ dùng <b>1 điện trở chung 100–150 Ω</b> từ chân VCC (COM) của LED lên +5 V (nút “Mẫu 1 điện trở”). Nhược điểm: độ sáng thay đổi theo số (số 1 sáng hơn số 8), các đoạn sáng không đều. Không dùng R &lt; 100 Ω.</p>':'')+'<hr>'+COMMON;
+ lsSet('bbsim-last',ex);
+ for(const k in ST)delete ST[k];SIM.t=0;SIM.idx=new Map();
+ NET=build();simBuild();render();evaluate();
+}
+$('#ex').onchange=()=>loadEx($('#ex').value);
+
+/* ---------- save / open file (.txt) ---------- */
+$('#bSave').onclick=()=>{
+ const data={app:'mo-phong-breadboard',ver:2,ex:S.ex,comps:S.comps,fg:{w:FG.w,f:FG.f,vpp:FG.vpp,off:FG.off},scope:{v1:$('#v1').value,v2:$('#v2').value,td:$('#td').value}};
+ const txt=JSON.stringify(data,null,1),d=new Date(),pad=x=>String(x).padStart(2,'0');
+ const name=`mach_${S.ex}_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.txt`;
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);msg('Đã lưu mạch ra file <b>'+name+'</b> (thư mục Tải về).')}
+ catch(e){msg('Trình duyệt chặn tải file.',1)}
+};
+$('#bOpen').onclick=()=>$('#fileIn').click();
+$('#fileIn').onchange=e=>{
+ const f=e.target.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||!Array.isArray(d.comps))throw 0;
+  const ex=HELP[d.ex]?d.ex:'free';snapshot();loadEx(ex,d.comps);
+  if(d.fg){$('#fgW').value=d.fg.w;$('#fgF').value=d.fg.f;$('#fgA').value=d.fg.vpp;$('#fgO').value=d.fg.off||0;fgUI()}
+  if(d.scope){$('#v1').value=d.scope.v1;$('#v2').value=d.scope.v2;$('#td').value=d.scope.td;setDt()}
+  changed();msg('Đã mở mạch từ file <b>'+f.name+'</b>.')}catch(err){msg('File không đúng định dạng mạch của trang này.',1)}};
+ r.readAsText(f);e.target.value='';
+};
+
+drawBoard();
+const last=lsGet('bbsim-last')||'free';
+setMode('w');loadEx(HELP[last]?last:'free');
+requestAnimationFrame(frame);
+window.__bb={S,loadEx,REF,SIM,ST,SC,FG,simStep,uiFrame,get NET(){return NET},get MODEL(){return MODEL},changed,simReset};
+}
+</script>
+</body></html>
