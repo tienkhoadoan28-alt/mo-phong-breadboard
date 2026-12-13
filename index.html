@@ -3,40 +3,81 @@
 <title>Mô phỏng lắp mạch Breadboard – Thực hành Điện tử</title>
 <meta name="description" content="Mô phỏng lắp mạch trên breadboard bằng dây jumper: op-amp, 555, IC số TTL, điện trở, tụ, diode, LED, dao động ký và máy phát sóng.">
 <style>
+:root{--blue:#1a73e8;--blue-d:#1559b7;--ink:#24303d;--mut:#6b7785;--line:#dfe4ea;--bg:#e6eaef;--green:#21a35b;--green-d:#1b8a4c;--orange:#ff7a1a}
 *{box-sizing:border-box}
-body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#eef1f5;color:#1b1b1b;font-size:14px}
-header{background:#1d4e89;color:#fff;padding:8px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-header h1{font-size:17px;margin:0 12px 0 0}
+html,body{height:100%}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
 select,button,input{font:inherit}
-header select{padding:4px 6px;border-radius:4px;max-width:100%}
-button{padding:5px 10px;border-radius:5px;border:1px solid #9aa8b8;background:#fff;cursor:pointer}
-button:hover{background:#e8f0fb}
-#tools{display:flex;gap:5px;align-items:center;flex-wrap:wrap;padding:6px 14px;background:#fff;border-bottom:1px solid #d5dbe3}
-#tools .tb{padding:4px 8px;font-size:13px}
-#tools .tb.on{background:#1d4e89;color:#fff;border-color:#1d4e89}
-#tools .sep{width:1px;height:22px;background:#ccd}
-#tools select{font-size:13px;padding:2px}
-.sw{width:18px;height:18px;border-radius:50%;border:2px solid #fff;outline:1px solid #999;cursor:pointer;display:inline-block}
-.sw.on{outline:3px solid #1d4e89}
-#status{padding:5px 14px;background:#fffbe6;border-bottom:1px solid #eadf9f;min-height:28px;font-size:13px}
-#status.err{background:#fdecea;border-color:#f5b7b1}
-#wrap{padding:8px 10px;display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
-#bbBox{overflow-x:auto;max-width:100%}
-#ds{flex:1 1 320px;min-width:300px;max-width:520px;background:#fff;border:1px solid #d5dbe3;border-radius:8px;padding:10px 12px;max-height:540px;overflow:auto}
-#ds h3{margin:0 0 6px;font-size:15px;color:#1d4e89}
+button{padding:6px 11px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;transition:background .12s,border-color .12s}
+button:hover{background:#f1f5fb;border-color:#c7d2df}
+select{padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+
+/* ===== Thanh trên cùng ===== */
+#topbar{height:52px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 14px}
+#logo{display:flex;align-items:center;gap:9px;margin-right:6px;white-space:nowrap}
+#logo .owl{width:36px;height:36px;flex:none}
+#logo b{font-size:16px;letter-spacing:.2px}#logo small{display:block;font-size:11px;color:var(--mut);font-weight:normal}
+#topbar .sep{width:1px;height:26px;background:var(--line)}
+#ex{max-width:330px}
+#acct{margin-left:auto;display:flex;gap:6px;align-items:center;font-size:13px}
+#acct .who{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ===== Thanh công cụ ===== */
+#toolbar{height:46px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:4px;padding:0 10px}
+.ib{width:36px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-color:transparent;background:transparent;position:relative}
+.ib svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ib:hover{background:#eef2f7;border-color:transparent}
+.ib.on{background:#e3eefc;border-color:#b9d3f7}.ib.on svg{stroke:var(--blue)}
+.ib[data-tip]:hover:after{content:attr(data-tip);position:absolute;top:38px;left:50%;transform:translateX(-50%);background:#24303d;color:#fff;font-size:12px;padding:4px 8px;border-radius:5px;white-space:nowrap;z-index:30;pointer-events:none}
+#toolbar .sep{width:1px;height:24px;background:var(--line);margin:0 6px}
+#swatches{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut)}
+.sw{width:18px;height:18px;border-radius:50%;border:2px solid #fff;outline:1px solid #b9c2cc;cursor:pointer;display:inline-block}
+.sw.on{outline:2px solid var(--blue)}
+#toolbar .right{margin-left:auto;display:flex;align-items:center;gap:6px}
+#toolbar label.chk{font-size:12.5px;color:var(--mut);display:flex;align-items:center;gap:4px;margin-right:4px;cursor:pointer}
+#bRun{background:var(--green);border-color:var(--green);color:#fff;font-weight:600;padding:7px 16px}
+#bRun:hover{background:var(--green-d)}
+.btn-p{background:var(--blue);border-color:var(--blue);color:#fff}.btn-p:hover{background:var(--blue-d);border-color:var(--blue-d)}
+
+/* ===== Khu làm việc ===== */
+#work{display:flex;height:calc(100vh - 98px);min-height:560px}
+#stage{flex:1;position:relative;overflow:auto;background-color:#e9edf2;background-image:linear-gradient(#dde3ea 1px,transparent 1px),linear-gradient(90deg,#dde3ea 1px,transparent 1px);background-size:24px 24px}
+#bbBox{min-width:100%;min-height:100%;display:flex;align-items:center;justify-content:center;padding:60px 30px 30px}
+svg#bb{background:#fff;border-radius:8px;display:block;user-select:none;box-shadow:0 2px 4px rgba(20,30,45,.08),0 10px 30px rgba(20,30,45,.12);flex:none}
+#status{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:5;background:#fff;border:1px solid var(--line);border-radius:20px;padding:6px 16px;font-size:13px;box-shadow:0 2px 8px rgba(20,30,45,.1);max-width:calc(100% - 40px);text-align:center}
+#status.err{background:#fff1f1;border-color:#f3b5b5;color:#b3261e}
+
+/* ===== Bảng linh kiện bên phải ===== */
+#side{width:300px;flex:none;background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column}
+#sideTabs{display:flex;border-bottom:1px solid var(--line)}
+#sideTabs button{flex:1;border:0;border-radius:0;background:#fff;padding:11px 4px;font-weight:600;color:var(--mut);border-bottom:2px solid transparent}
+#sideTabs button.on{color:var(--blue);border-bottom-color:var(--blue)}
+.pane{flex:1;overflow:auto;padding:12px;display:none}.pane.on{display:block}
+#q{width:100%;padding:8px 10px 8px 32px;border:1px solid var(--line);border-radius:6px;background:#f6f8fa url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236b7785' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l4 4'/%3E%3C/svg%3E") 10px 50% no-repeat}
+.grp{font-size:11.5px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;margin:14px 0 6px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.cards .tb{height:84px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:11.5px;line-height:1.2;text-align:center;border-radius:8px}
+.cards .tb svg{width:46px;height:34px}
+.cards .tb:hover{border-color:var(--blue);background:#f5f9ff}
+.cards .tb.on{border-color:var(--blue);background:#e3eefc;box-shadow:inset 0 0 0 1px var(--blue)}
+.props{margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fafbfc}
+.props label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;margin:5px 0}
+.props select{width:150px;font-size:12.5px;padding:4px 6px}
+#ds h3{display:none}
 #dsChips{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 8px}
-#dsChips button{padding:3px 8px;font-size:12.5px;border-radius:12px}
-#dsChips button.on{background:#1d4e89;color:#fff;border-color:#1d4e89}
+#dsChips button{padding:3px 9px;font-size:12px;border-radius:12px}
+#dsChips button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 #dsBody .spec{font-size:12.5px;line-height:1.45;margin:6px 0 0;padding-left:18px}
 #dsBody table{border-collapse:collapse;font-size:12px;margin:6px 0}
-#dsBody td,#dsBody th{border:1px solid #ccd;padding:2px 6px;text-align:center}
-#dsBody th{background:#eef3f9}
-.dsnote{font-size:11.5px;color:#777;margin-top:6px}
-svg#bb{background:#fff;border:1px solid #cfd6df;border-radius:6px;display:block;user-select:none}
+#dsBody td,#dsBody th{border:1px solid #dde2e8;padding:2px 6px;text-align:center}
+#dsBody th{background:#f1f5fa}
+.dsnote{font-size:11.5px;color:#888;margin-top:8px}
+
+/* ===== Breadboard (giữ nguyên cách vẽ) ===== */
 .hole{fill:#4a4a4a;stroke:rgba(0,0,0,0);stroke-width:8;cursor:pointer}
-.hole:hover{fill:#1d4e89}
+.hole:hover{fill:var(--blue)}
 .hole.hl{fill:#00c853}
-.hole.pend{fill:#ff6d00}
+.hole.pend{fill:var(--orange)}
 .post{cursor:pointer;stroke:#000;stroke-width:1}
 .post.hl{stroke:#00c853;stroke-width:4}
 .panel{fill:#2f3640;stroke:#1d232a}
@@ -44,46 +85,141 @@ svg#bb{background:#fff;border:1px solid #cfd6df;border-radius:6px;display:block;
 .pl{fill:#fff;font-size:11px}
 .lbl{fill:#777;font-size:9px}
 .comp{cursor:pointer}
-.comp.sel{filter:drop-shadow(0 0 3px #ff6d00) drop-shadow(0 0 2px #ff6d00)}
+.comp.sel{filter:drop-shadow(0 0 3px var(--orange)) drop-shadow(0 0 2px var(--orange))}
 svg.placing .comp{pointer-events:none}
 .rl{font-size:9px;fill:#333;font-weight:bold;paint-order:stroke;stroke:#fff;stroke-width:3px}
 .icl{fill:#fff;font-size:12px;font-weight:bold;text-anchor:middle}
 .pn{fill:#bbb;font-size:7px;text-anchor:middle}
-#panels{display:grid;grid-template-columns:minmax(300px,1fr) minmax(470px,1.3fr) minmax(260px,1fr);gap:10px;padding:0 10px 14px}
-@media(max-width:1100px){#panels{grid-template-columns:1fr}}
-section{background:#fff;border:1px solid #d5dbe3;border-radius:8px;padding:10px 12px;min-width:0}
-section h3{margin:0 0 8px;font-size:15px;color:#1d4e89}
+
+/* ===== Menu Xoay / Xóa ===== */
+#ctx{position:fixed;z-index:40;display:none;min-width:170px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(20,30,45,.18);padding:4px}
+#ctx .t{font-size:11.5px;color:var(--mut);padding:5px 10px 4px;border-bottom:1px solid #eef1f4;margin-bottom:3px;white-space:nowrap}
+#ctx button{display:flex;width:100%;align-items:center;gap:8px;border:0;background:none;padding:7px 10px;border-radius:5px;text-align:left;font-size:13px}
+#ctx button:hover{background:#eef4fe}
+#ctx button.danger{color:#c62828}#ctx button.danger:hover{background:#fdecec}
+#ctx kbd{margin-left:auto;font:11px Consolas,monospace;color:var(--mut);background:#f1f3f5;border:1px solid #dde2e8;border-radius:3px;padding:0 4px}
+.cards .tb{position:relative}
+.cards .tb kbd{position:absolute;top:4px;right:5px;font:10.5px Consolas,monospace;color:var(--mut);background:#f1f3f5;border:1px solid #dde2e8;border-radius:3px;padding:0 4px}
+.cards .tb.on kbd{color:var(--blue);border-color:#b9d3f7;background:#fff}
+#dsSel{max-width:100%;width:100%;margin-top:4px}
+#dsSelRow label{display:block;width:100%;font-size:12.5px;color:var(--mut)}
+
+/* ===== Bảng dưới: kiểm tra, máy đo, đề bài ===== */
+#panels{display:grid;grid-template-columns:minmax(300px,1fr) minmax(470px,1.3fr) minmax(260px,1fr);gap:12px;padding:14px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0;box-shadow:0 1px 2px rgba(20,30,45,.05)}
+section h3{margin:0 0 10px;font-size:14px;color:var(--ink);display:flex;align-items:center;gap:6px;padding-bottom:8px;border-bottom:1px solid #eef1f4}
 #cklist{list-style:none;padding:0;margin:0}
 #cklist li{padding:3px 0 3px 24px;position:relative;line-height:1.35}
 #cklist li:before{position:absolute;left:0;top:2px;font-weight:bold}
-#cklist li.ok:before{content:"✔";color:#2e7d32}
-#cklist li.no:before{content:"✘";color:#c62828}
+#cklist li.ok:before{content:"✔";color:var(--green)}
+#cklist li.no:before{content:"✘";color:#d93025}
 #cklist li.no{color:#555}
 #cklist li.opt{font-style:italic}
-.warn{background:#fdecea;border-left:4px solid #c62828;padding:5px 8px;margin:0 0 6px;font-weight:bold;color:#a11}
-.good{background:#e8f5e9;border-left:4px solid #2e7d32;padding:6px 8px;margin:6px 0;font-weight:bold;color:#1b5e20}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0}
+.warn{background:#fff1f1;border-left:4px solid #d93025;padding:5px 8px;margin:0 0 6px;font-weight:bold;color:#a11;border-radius:0 6px 6px 0}
+.good{background:#e9f7ef;border-left:4px solid var(--green);padding:6px 8px;margin:6px 0;font-weight:bold;color:#1b5e20;border-radius:0 6px 6px 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:5px 0}
 .row label{font-size:13px}
-canvas{background:#08150f;border-radius:6px;display:block;margin-top:6px;max-width:100%}
+canvas{background:#08150f;border-radius:8px;display:block;margin-top:6px;max-width:100%}
 .meas{font-family:Consolas,monospace;font-size:12.5px;margin-top:6px;white-space:pre-wrap}
-#ans{display:none;background:#f4f7fb;border:1px dashed #1d4e89;padding:6px 8px;margin-top:6px;font-size:13px}
+#ans{display:none;background:#f4f8fe;border:1px dashed var(--blue);padding:6px 8px;margin-top:6px;font-size:13px;border-radius:6px}
 .small{font-size:12.5px;color:#444;line-height:1.45}
 table.pin{border-collapse:collapse;font-size:11.5px;margin:4px 0}
-table.pin td{border:1px solid #ccd;padding:1px 5px}
-.big{font-size:22px;font-weight:bold;color:#1d4e89}
+table.pin td{border:1px solid #dde2e8;padding:1px 5px}
+.big{font-size:22px;font-weight:bold;color:var(--blue)}
 #pots .row{margin:2px 0}
 #pots input[type=range]{width:180px}
-#acct{margin-left:auto;display:flex;gap:6px;align-items:center;font-size:13px}
-#acct .who{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#fbDlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50}
-#fbDlg .box{background:#fff;border-radius:10px;padding:16px 18px;width:min(520px,94vw);box-shadow:0 8px 30px rgba(0,0,0,.3)}
-#fbDlg h3{margin:0 0 8px}#fbDlg textarea{width:100%;height:140px;font:inherit;padding:6px;border:1px solid #b9c3cf;border-radius:6px;resize:vertical}
-#fbDlg input[type=text]{width:100%;padding:5px 6px;border:1px solid #b9c3cf;border-radius:6px;margin:6px 0}
-#fbDlg .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}#fbMsg{font-size:13px;color:#1d4e89;min-height:18px}
+
+/* ===== Hộp góp ý ===== */
+#fbDlg{position:fixed;inset:0;background:rgba(20,30,45,.45);display:none;align-items:center;justify-content:center;z-index:50}
+#fbDlg .box{background:#fff;border-radius:12px;padding:18px 20px;width:min(520px,94vw);box-shadow:0 12px 40px rgba(0,0,0,.25)}
+#fbDlg h3{margin:0 0 8px}#fbDlg textarea{width:100%;height:140px;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;resize:vertical}
+#fbDlg input[type=text]{width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:8px;margin:6px 0}
+#fbDlg .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}#fbMsg{font-size:13px;color:var(--blue);min-height:18px}
+
+@media(max-width:1100px){#panels{grid-template-columns:1fr}}
+@media(max-width:900px){
+ #topbar,#toolbar{height:auto;flex-wrap:wrap;padding:6px 10px}
+ #work{flex-direction:column;height:auto}
+ #stage{height:70vh}
+ #side{width:auto;border-left:0;border-top:1px solid var(--line);max-height:none}
+ .cards{grid-template-columns:repeat(4,1fr)}
+}
+
+/* ===== Bộ màu xanh dương chủ đạo ===== */
+:root{--blue:#1565d8;--blue-d:#0f4fb0;--blue-l:#e8f1fe;--blue-m:#cfe2fc;--navy:#0b2a5b;--line:#d3e1f4;--bg:#eaf2fd;--mut:#5a6f8c;--ink:#1c2b44}
+#topbar{background:linear-gradient(90deg,#0b3d91 0%,#1565d8 55%,#2a8bf2 100%);border-bottom:0;color:#fff;box-shadow:0 2px 8px rgba(11,61,145,.25);position:relative;z-index:3}
+#logo b{color:#fff}#logo small{color:#cfe2fc}
+#logo .owl{background:#fff;border-radius:50%;padding:3px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+#topbar .sep{background:rgba(255,255,255,.3)}
+#topbar select{background:rgba(255,255,255,.95);border-color:transparent;color:var(--navy);font-weight:500}
+#topbar button{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff}
+#topbar button:hover{background:rgba(255,255,255,.26)}
+#acct .who{color:#fff}
+#toolbar{background:linear-gradient(#f7fbff,#edf4fe);border-bottom:1px solid var(--line)}
+.ib svg{stroke:#2b4f86}
+.ib:hover{background:var(--blue-m)}
+.ib.on{background:var(--blue);border-color:var(--blue)}.ib.on svg{stroke:#fff}
+.ib[data-tip]:hover:after{background:var(--navy)}
+#toolbar .right>button:not(.ib):not(#bRun){background:#fff;border-color:var(--blue-m);color:var(--blue-d);font-weight:500}
+#toolbar .right>button:not(.ib):not(#bRun):hover{background:var(--blue-l)}
+#bRun{background:linear-gradient(#27b866,#1d9a55);border-color:#1d9a55;box-shadow:0 2px 6px rgba(33,163,91,.35)}
+#stage{background-color:#e4eefc;background-image:linear-gradient(#cfdff6 1px,transparent 1px),linear-gradient(90deg,#cfdff6 1px,transparent 1px)}
+svg#bb{box-shadow:0 0 0 1px #c3d6f2,0 12px 32px rgba(21,101,216,.18)}
+#status{border-color:var(--blue-m);color:var(--navy);box-shadow:0 3px 10px rgba(21,101,216,.15);border-left:4px solid var(--blue)}
+#status.err{border-left-color:#d93025}
+#side{background:#f7fbff;border-left:1px solid var(--line)}
+#sideTabs{background:#fff}
+#sideTabs button{background:#fff}
+#sideTabs button.on{background:var(--blue-l);color:var(--blue-d)}
+.grp{color:var(--blue-d);display:flex;align-items:center;gap:6px}
+.grp:before{content:"";width:4px;height:12px;border-radius:2px;background:var(--blue)}
+.props{background:linear-gradient(135deg,#eaf3ff,#f6faff);border-color:var(--blue-m)}
+.props select{border-color:#bcd3f3}
+#q{background-color:#fff;border-color:var(--blue-m)}
+#q:focus,select:focus,input:focus{outline:2px solid #8fbaf5;outline-offset:0}
+.cards .tb{background:#fff;border-color:#dbe7f7}
+.cards .tb:hover{border-color:var(--blue);background:var(--blue-l);transform:translateY(-1px);box-shadow:0 3px 8px rgba(21,101,216,.15)}
+.cards .tb.on{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 3px 10px rgba(21,101,216,.35)}
+.cards .tb.on svg{filter:drop-shadow(0 0 2px rgba(255,255,255,.8))}
+.cards .tb.on kbd{color:var(--blue);background:#fff}
+#panels{background:linear-gradient(#eaf2fd,#dde9fb)}
+section{border-color:var(--line);border-top:3px solid var(--blue);box-shadow:0 2px 6px rgba(21,101,216,.08)}
+#instA{border-top-color:#0ea5e9}
+#panels>section:last-child{border-top-color:#6366f1}
+section h3{color:var(--navy);border-bottom-color:#e3edfb}
+button{border-color:#c9daf2}
+button:hover{background:var(--blue-l);border-color:#9fc0ef}
+#bAns{color:var(--blue-d)}
+#dsChips button.on{background:var(--blue)}
+#ctx{border-color:var(--blue-m);box-shadow:0 10px 28px rgba(11,42,91,.22)}
+#ctx .t{color:var(--blue-d);font-weight:600}
+#ctx button:hover{background:var(--blue-l)}
+#fbDlg .box{border-top:4px solid var(--blue)}
+#topbar button{white-space:nowrap;flex:none}
+#topbar select{min-width:0;flex:0 1 auto}
+#logo{flex:none}
+
+/* ===== Logo động ===== */
+#logo .lg{position:relative;width:48px;height:48px;flex:none;display:block;animation:lgIn .7s cubic-bezier(.2,1.4,.4,1) both}
+#logo .lg-ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(127,211,255,0) 0 62%,#7fd3ff 82%,#fff 88%,rgba(255,255,255,0) 90%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));animation:lgSpin 2.4s linear infinite}
+#logo .lg-badge{position:absolute;inset:4px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 35% 28%,#fff 0%,#eaf3ff 60%,#cfe2fc 100%);animation:lgPulse 2.6s ease-in-out infinite}
+#logo .lg-img{position:absolute;inset:4px 6px 1px 8px;-webkit-mask:url(data:image/png;base64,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) center bottom/contain no-repeat;mask:url(data:image/png;base64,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) center bottom/contain no-repeat;background:linear-gradient(115deg,#0b2a5b 0%,#0b2a5b 38%,#1f7ae8 45%,#8fdcff 50%,#1f7ae8 55%,#0b2a5b 62%,#0b2a5b 100%);background-size:320% 100%;animation:lgShine 3.4s ease-in-out infinite}
+#logo .lg-flash{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 70% 25%,rgba(255,255,255,.9),rgba(255,255,255,0) 40%);opacity:0;animation:lgFlash 3.4s ease-in-out infinite}
+#logo:hover .lg{transform:scale(1.08) rotate(-4deg);transition:transform .25s}
+#logo:hover .lg-img{animation-duration:1.2s}
+#logo:hover .lg-ring{animation-duration:1s}
+#logo{cursor:default}
+@keyframes lgSpin{to{transform:rotate(360deg)}}
+@keyframes lgShine{0%{background-position:100% 0}60%,100%{background-position:0 0}}
+@keyframes lgFlash{0%,40%{opacity:0}50%{opacity:.9}62%,100%{opacity:0}}
+@keyframes lgPulse{0%,100%{box-shadow:0 0 0 2px rgba(255,255,255,.75),0 0 8px rgba(120,190,255,.45)}50%{box-shadow:0 0 0 2px #fff,0 0 22px 5px rgba(127,211,255,.95)}}
+@keyframes lgIn{from{transform:scale(.3) rotate(-30deg);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#logo .lg,#logo .lg-ring,#logo .lg-badge,#logo .lg-img,#logo .lg-flash{animation:none}}
 </style></head><body>
 
-<header>
- <h1>🔌 Mô phỏng lắp mạch Breadboard</h1>
+<header id="topbar">
+ <div id="logo"><span class="lg" title="Mô phỏng Breadboard"><span class="lg-ring"></span><span class="lg-badge"><span class="lg-img"></span><span class="lg-flash"></span></span></span><div><b>Mô phỏng Breadboard</b><small>Thực hành Điện tử</small></div></div>
+ <span class="sep"></span>
  <select id="cat" title="Chọn mục">
   <option value="free">🆓 Thiết kế tự do</option>
   <option value="ts">📘 TH Điện tử tương tự &amp; số</option>
@@ -146,76 +282,103 @@ table.pin td{border:1px solid #ccd;padding:1px 5px}
    <option value="b6c">CB Đề 6 – Mạch giải đa hợp 1→2 (7400)</option>
   </optgroup>
  </select>
- <button id="bRef">📋 Lắp mẫu (đáp án)</button>
- <button id="bRef1" style="display:none" title="LED 7 đoạn chỉ dùng 1 điện trở chung ở chân VCC">📋 Mẫu 1 điện trở (VCC)</button>
- <button id="bSave" title="Lưu mạch đang lắp ra file .txt">💾 Lưu file</button>
- <button id="bOpen" title="Mở file mạch .txt đã lưu">📂 Mở file</button>
- <input type="file" id="fileIn" accept=".txt,.json,text/plain" style="display:none">
- <button id="bClear">🗑 Xóa hết</button>
- <button id="bUndo">↶ Hoàn tác</button>
- <label style="font-size:13px"><input type="checkbox" id="hideHint"> Ẩn gợi ý (luyện như thi thật)</label>
  <span id="acct"></span>
  <button id="bFb" title="Gửi góp ý / báo lỗi cho chủ web">💬 Góp ý</button>
 </header>
+<div id="ctx"></div>
 <div id="fbDlg"><div class="box">
  <h3>💬 Góp ý cho tool</h3>
  <div class="small" id="fbWho"></div>
  <input type="text" id="fbName" maxlength="80" placeholder="Tên của bạn (không bắt buộc)">
  <textarea id="fbText" maxlength="3000" placeholder="Bạn thấy lỗi gì, muốn thêm linh kiện/đề nào, mạch nào chạy chưa đúng…"></textarea>
  <div id="fbMsg"></div>
- <div class="acts"><button id="fbClose">Đóng</button><button id="fbSend" style="background:#1d4e89;color:#fff;border-color:#1d4e89">Gửi góp ý</button></div>
+ <div class="acts"><button id="fbClose">Đóng</button><button id="fbSend" class="btn-p">Gửi góp ý</button></div>
 </div></div>
 
-<div id="tools">
- <button class="tb" data-m="w">〰 Dây</button>
- <button class="tb" data-m="r">▭ Điện trở</button>
- <select id="rval" title="Giá trị điện trở">
-  <option value="100">100 Ω</option><option value="220">220 Ω</option><option value="330">330 Ω</option><option value="470">470 Ω</option><option value="560">560 Ω</option>
-  <option value="1000">1 kΩ</option><option value="1500">1.5 kΩ</option><option value="2200">2.2 kΩ</option><option value="4700">4.7 kΩ</option><option value="5600">5.6 kΩ</option><option value="10000">10 kΩ</option>
-  <option value="20000">20 kΩ</option><option value="22000">22 kΩ</option><option value="47000">47 kΩ</option><option value="100000">100 kΩ</option><option value="1000000">1 MΩ</option>
- </select>
- <button class="tb" data-m="p">⊿ Biến trở</button>
- <button class="tb" data-m="c">⊣⊢ Tụ</button>
- <select id="cval" title="Giá trị tụ (≥ 1µF là tụ hóa có cực tính)">
-  <option value="1e-9">1 nF (102)</option><option value="1e-8">10 nF (103)</option><option value="2.2e-8">22 nF (223)</option><option value="4.7e-8">47 nF (473)</option>
-  <option value="1e-7">100 nF (104)</option><option value="1e-6">1 µF (hóa)</option><option value="4.7e-6">4.7 µF (hóa)</option><option value="1e-5">10 µF (hóa)</option>
-  <option value="4.7e-5">47 µF (hóa)</option><option value="1e-4">100 µF (hóa)</option>
- </select>
- <button class="tb" data-m="d">▶| Diode</button>
- <button class="tb" data-m="l1">● LED</button>
- <button class="tb" data-m="sw">⏻ Công tắc</button>
- <button class="tb" data-m="z">▶|Z Zener</button>
- <select id="zval" title="Điện áp Zener"><option value="3.3">3.3 V</option><option value="5.1" selected>5.1 V</option><option value="6.2">6.2 V</option><option value="9.1">9.1 V</option></select>
- <button class="tb" data-m="q">⊳ BJT C828</button>
- <button class="tb" data-m="jf">⊳ FET K30A</button>
+<div id="toolbar">
+ <button class="ib tb" data-m="sel" data-tip="Chọn / sửa — bấm vào linh kiện để Xoay / Xóa (phím V)"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z"/></svg></button>
+ <button class="ib tb" data-m="w" data-tip="Nối dây (phím W)"><svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M6.5 16.5C9 8 15 16 17.5 7.5"/></svg></button>
  <span class="sep"></span>
- <select id="icsel" title="Chọn IC rồi bấm nút Cắm IC">
-  <option value="741">Op-amp 741 / TL081</option><option value="555">NE555</option><option value="7400">7400 (4 NAND)</option>
-  <option value="7447">7447 (giải mã 7 đoạn)</option><option value="7490">74LS90 (đếm 10)</option><option value="7493">7493 (đếm 16)</option>
-  <option value="74164">74164 (ghi dịch)</option><option value="74151">74151 (đa hợp)</option><option value="74138">74138 (giải mã 3→8)</option><option value="7402">7402 (4 NOR)</option><option value="7404">7404 (6 NOT)</option><option value="7408">7408 (4 AND)</option><option value="7432">7432 (4 OR)</option><option value="7486">7486 (4 EXOR)</option>
- </select>
- <button class="tb" data-m="ic">▤ Cắm IC</button>
- <button class="tb" data-m="led">8 LED 7 đoạn</button>
- <span class="sep"></span>
- <button id="bRot" title="Xoay IC/linh kiện 3 chân 180° (phím Space)">⟲ Xoay (Space)</button>
- <button class="tb" data-m="sel">👆 Chọn/Sửa</button>
- <button class="tb" data-m="del">✂ Gỡ</button>
+ <button id="bUndo" class="ib" data-tip="Hoàn tác (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+ <button id="bClear" class="ib" data-tip="Xóa hết mạch"><svg viewBox="0 0 24 24"><path d="M3 21h18M7 17l-3-3 9-9 6 6-6 6z"/><path d="M9 12l4 4"/></svg></button>
  <span class="sep"></span>
  <span id="swatches"></span>
+ <div class="right">
+  <label class="chk"><input type="checkbox" id="hideHint"> Ẩn gợi ý (luyện như thi)</label>
+  <button id="bRef">📋 Lắp mẫu</button>
+  <button id="bRef1" style="display:none" title="LED 7 đoạn chỉ dùng 1 điện trở chung ở chân VCC">📋 Mẫu 1 điện trở</button>
+  <button id="bOpen" class="ib" data-tip="Mở file mạch .txt"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg></button>
+  <button id="bSave" class="ib" data-tip="Lưu mạch ra file .txt"><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h7V3M8 21v-7h8v7"/></svg></button>
+  <input type="file" id="fileIn" accept=".txt,.json,text/plain" style="display:none">
+  <button id="bRun">⏸ Tạm dừng</button>
+ </div>
 </div>
-<div id="status">Chọn công cụ rồi bấm vào lỗ trên breadboard.</div>
 
-<div id="wrap"><div id="bbBox"><svg id="bb" width="1040" height="532" viewBox="0 0 1040 532">
- <defs><filter id="glow"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
- <g id="Lboard"></g><g id="Lcomps"></g><g id="Lrub"></g>
-</svg></div>
- <aside id="ds"><h3>📄 Datasheet linh kiện</h3><div id="dsSelRow" class="row" style="display:none"><label>Chọn linh kiện <select id="dsSel"></select></label></div><div id="dsChips"></div><div id="dsBody"></div><div class="dsnote">Sơ đồ chân vẽ lại và thông số tham khảo điển hình; trên lớp hãy đối chiếu ký hiệu in trên linh kiện thật / datasheet của hãng.</div></aside>
+<div id="work">
+ <div id="stage">
+  <div id="status">Chọn công cụ rồi bấm vào lỗ trên breadboard.</div>
+  <div id="bbBox"><svg id="bb" width="1040" height="532" viewBox="0 0 1040 532">
+   <defs><filter id="glow"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+   <g id="Lboard"></g><g id="Lcomps"></g><g id="Lrub"></g>
+  </svg></div>
+ </div>
+
+ <aside id="side">
+  <div id="sideTabs"><button class="on" data-p="pComp">Linh kiện</button><button data-p="pDs">Datasheet</button></div>
+  <div class="pane on" id="pComp">
+   <div class="grp" style="margin-top:0">Thuộc tính linh kiện</div>
+   <div class="props">
+    <label>Điện trở
+     <select id="rval" title="Giá trị điện trở">
+      <option value="100">100 Ω</option><option value="220">220 Ω</option><option value="330">330 Ω</option><option value="470">470 Ω</option><option value="560">560 Ω</option>
+      <option value="1000">1 kΩ</option><option value="1500">1.5 kΩ</option><option value="2200">2.2 kΩ</option><option value="4700">4.7 kΩ</option><option value="5600">5.6 kΩ</option><option value="10000">10 kΩ</option>
+      <option value="20000">20 kΩ</option><option value="22000">22 kΩ</option><option value="47000">47 kΩ</option><option value="100000">100 kΩ</option><option value="1000000">1 MΩ</option>
+     </select></label>
+    <label>Tụ điện
+     <select id="cval" title="Giá trị tụ (≥ 1µF là tụ hóa có cực tính)">
+      <option value="1e-9">1 nF (102)</option><option value="1e-8">10 nF (103)</option><option value="2.2e-8">22 nF (223)</option><option value="4.7e-8">47 nF (473)</option>
+      <option value="1e-7">100 nF (104)</option><option value="1e-6">1 µF (hóa)</option><option value="4.7e-6">4.7 µF (hóa)</option><option value="1e-5">10 µF (hóa)</option>
+      <option value="4.7e-5">47 µF (hóa)</option><option value="1e-4">100 µF (hóa)</option>
+     </select></label>
+    <label>Zener
+     <select id="zval" title="Điện áp Zener"><option value="3.3">3.3 V</option><option value="5.1" selected>5.1 V</option><option value="6.2">6.2 V</option><option value="9.1">9.1 V</option></select></label>
+    <label>Loại IC
+     <select id="icsel" title="Chọn IC rồi bấm Cắm IC">
+      <option value="741">Op-amp 741 / TL081</option><option value="555">NE555</option><option value="7400">7400 (4 NAND)</option>
+      <option value="7447">7447 (giải mã 7 đoạn)</option><option value="7490">74LS90 (đếm 10)</option><option value="7493">7493 (đếm 16)</option>
+      <option value="74164">74164 (ghi dịch)</option><option value="74151">74151 (đa hợp)</option><option value="74138">74138 (giải mã 3→8)</option><option value="7402">7402 (4 NOR)</option><option value="7404">7404 (6 NOT)</option><option value="7408">7408 (4 AND)</option><option value="7432">7432 (4 OR)</option><option value="7486">7486 (4 EXOR)</option>
+     </select></label>
+   </div>
+   <div class="grp">Tìm linh kiện</div>
+   <input id="q" type="search" placeholder="Tìm linh kiện… (vd: led, 555)">
+   <div class="grp">Cơ bản</div>
+   <div class="cards">
+    <button class="tb" data-m="r" data-k="điện trở resistor" title="Phím tắt: R"><kbd>R</kbd><svg viewBox="0 0 46 34"><path d="M2 17h9M35 17h9" stroke="#8a8f96" stroke-width="2"/><rect x="11" y="11" width="24" height="12" rx="6" fill="#e3c08b"/><path d="M16 11v12M21 11v12M26 11v12" stroke="#7b4a12" stroke-width="2"/><path d="M30 11v12" stroke="#c9a227" stroke-width="2"/></svg>Điện trở</button>
+    <button class="tb" data-m="p" data-k="biến trở potentiometer chiết áp" title="Phím tắt: P"><kbd>P</kbd><svg viewBox="0 0 46 34"><rect x="9" y="6" width="28" height="22" rx="3" fill="#1f5fa8"/><circle cx="23" cy="17" r="7" fill="#fff"/><path d="M23 12v5" stroke="#1f5fa8" stroke-width="2.4"/><path d="M14 28v5M23 28v5M32 28v5" stroke="#8a8f96" stroke-width="2"/></svg>Biến trở</button>
+    <button class="tb" data-m="c" data-k="tụ điện capacitor" title="Phím tắt: C"><kbd>C</kbd><svg viewBox="0 0 46 34"><path d="M19 24v9M27 24v9" stroke="#8a8f96" stroke-width="2"/><rect x="14" y="3" width="18" height="22" rx="4" fill="#2b4c8c"/><rect x="27" y="3" width="5" height="22" fill="#cfd8e6"/></svg>Tụ điện</button>
+    <button class="tb" data-m="d" data-k="diode 1n4007" title="Phím tắt: D"><kbd>D</kbd><svg viewBox="0 0 46 34"><path d="M2 17h9M35 17h9" stroke="#8a8f96" stroke-width="2"/><rect x="11" y="11" width="24" height="12" rx="2" fill="#2a2a2a"/><rect x="29" y="11" width="4" height="12" fill="#ddd"/></svg>Diode</button>
+    <button class="tb" data-m="z" data-k="zener diode ổn áp" title="Phím tắt: Z"><kbd>Z</kbd><svg viewBox="0 0 46 34"><path d="M2 17h9M35 17h9" stroke="#8a8f96" stroke-width="2"/><rect x="11" y="11" width="24" height="12" rx="5" fill="#d98a5b"/><rect x="29" y="11" width="4" height="12" fill="#222"/></svg>Zener</button>
+    <button class="tb" data-m="l1" data-k="led đèn" title="Phím tắt: L"><kbd>L</kbd><svg viewBox="0 0 46 34"><path d="M20 22v11M26 22v8" stroke="#8a8f96" stroke-width="2"/><path d="M15 22V12a8 8 0 0 1 16 0v10z" fill="#ff4d4d"/><rect x="13" y="21" width="20" height="3" rx="1" fill="#e03b3b"/><circle cx="20" cy="11" r="2.5" fill="#fff" opacity=".7"/></svg>LED</button>
+    <button class="tb" data-m="sw" data-k="công tắc switch nút nhấn" title="Phím tắt: S"><kbd>S</kbd><svg viewBox="0 0 46 34"><rect x="9" y="9" width="28" height="18" rx="3" fill="#3b3f45"/><rect x="13" y="12" width="12" height="12" rx="2" fill="#e8e8e8"/><path d="M14 27v6M32 27v6" stroke="#8a8f96" stroke-width="2"/></svg>Công tắc</button>
+   </div>
+   <div class="grp">Bán dẫn &amp; IC</div>
+   <div class="cards">
+    <button class="tb" data-m="q" data-k="bjt transistor c828" title="Phím tắt: B"><kbd>B</kbd><svg viewBox="0 0 46 34"><path d="M16 22v11M23 22v11M30 22v11" stroke="#8a8f96" stroke-width="2"/><path d="M13 22V10a10 9 0 0 1 20 0v12z" fill="#2a2a2a"/><path d="M13 22h20" stroke="#444" stroke-width="2"/></svg>BJT C828</button>
+    <button class="tb" data-m="jf" data-k="fet k30a jfet transistor" title="Phím tắt: F"><kbd>F</kbd><svg viewBox="0 0 46 34"><path d="M16 22v11M23 22v11M30 22v11" stroke="#8a8f96" stroke-width="2"/><path d="M13 22V10a10 9 0 0 1 20 0v12z" fill="#3d3d3d"/><text x="23" y="17" font-size="7" fill="#ccc" text-anchor="middle" font-family="Arial">FET</text></svg>FET K30A</button>
+    <button class="tb" data-m="ic" data-k="ic 741 555 7400 7447 7490 7493 74164 74151 74138 7402 7404 7408 7432 7486 op-amp" title="Phím tắt: I"><kbd>I</kbd><svg viewBox="0 0 46 34"><rect x="6" y="8" width="34" height="18" rx="2" fill="#2a2d31"/><circle cx="10" cy="17" r="2.2" fill="#555"/><path d="M11 8V3M17 8V3M23 8V3M29 8V3M35 8V3M11 26v5M17 26v5M23 26v5M29 26v5M35 26v5" stroke="#9aa0a6" stroke-width="2"/></svg>Cắm IC</button>
+    <button class="tb" data-m="led" data-k="led 7 đoạn seven segment" title="Phím tắt: 7"><kbd>7</kbd><svg viewBox="0 0 46 34"><rect x="11" y="1" width="24" height="32" rx="2" fill="#2a2d31"/><path d="M18 6h10M17 8l-1 7M29 8l-1 7M18 16h9M16 18l-1 7M28 18l-1 7M17 27h9" stroke="#ff4d4d" stroke-width="2.2" stroke-linecap="round"/></svg>LED 7 đoạn</button>
+   </div>
+  </div>
+  <div class="pane" id="pDs">
+   <aside id="ds"><h3>📄 Datasheet linh kiện</h3><div id="dsSelRow" class="row" style="display:none"><label>Chọn linh kiện <select id="dsSel"></select></label></div><div id="dsChips"></div><div id="dsBody"></div><div class="dsnote">Sơ đồ chân vẽ lại và thông số tham khảo điển hình; trên lớp hãy đối chiếu ký hiệu in trên linh kiện thật / datasheet của hãng.</div></aside>
+  </div>
+ </aside>
 </div>
 
 <div id="panels">
  <div>
  <section><h3>✅ Kiểm tra mạch</h3><div id="dwarns"></div><div id="warns"></div><div id="score" class="small"></div><ul id="cklist"></ul></section>
- <section id="instD" style="display:none;margin-top:10px"><h3>💡 Hiển thị &amp; trạng thái IC</h3>
+ <section id="instD" style="display:none;margin-top:12px"><h3>💡 Hiển thị &amp; trạng thái IC</h3>
   <div class="row" style="align-items:flex-start;gap:16px">
    <svg width="90" height="140" viewBox="0 0 90 140" id="bigled"></svg>
    <div class="meas" id="dig"></div>
@@ -230,7 +393,7 @@ table.pin td{border:1px solid #ccd;padding:1px 5px}
   <div class="row" id="fgAmpRow"><label>Biên độ <input id="fgA" type="number" min="0" max="20" step="0.01" value="4" style="width:70px"><b id="fgAv" style="display:none">4</b> V<sub>pp</sub></label>
    <label>Offset <input id="fgO" type="range" min="-5" max="5" step="0.1" value="0"> <b id="fgOv">0</b> V</label></div>
   <div class="row" id="fgTtlRow" style="display:none"><button id="bPulse">⎍ Bấm 1 xung</button><button id="bAutoClk" disabled>↻ Xung tự động</button></div>
-  <div class="row"><button id="bRun">⏸ Tạm dừng</button><button id="bRst">⟲ Reset mạch</button></div>
+  <div class="row"><button id="bRst">⟲ Reset mạch</button></div>
   <div class="row">
    <label>CH1 <select id="v1"></select> V/div</label>
    <label>CH2 <select id="v2"></select> V/div</label>
@@ -449,7 +612,7 @@ function render(){
  const order={w:3,r:2,c:2,d:2,l1:2};
  const cs=[...S.comps].sort((a,b)=>(order[a.t]||1)-(order[b.t]||1));
  $('#Lcomps').innerHTML=cs.map(compSVG).join('');
- $('#bb').classList.toggle('placing',!['sel','del'].includes(mode));
+ $('#bb').classList.toggle('placing',!!mode&&!['sel','del'].includes(mode));
  document.querySelectorAll('.hole.pend').forEach(e=>e.classList.remove('pend'));
  if(pending&&holeEls[pending])holeEls[pending].classList.add('pend');
  renderPots();
@@ -490,13 +653,16 @@ svg.addEventListener('click',e=>{
   const c=e.target.closest('[data-comp]');if(!c){selected=null;render();return}
   const id=+c.dataset.comp;if(mode==='del')return removeComp(id);
   const o0=S.comps.find(o=>o.id===id);
-  if(o0&&o0.t==='sw'){o0.on=!o0.on;selected=id;lsSet('bbsim-'+S.ex,JSON.stringify(S.comps));NET=build();simBuild();render();evaluate();msg('Công tắc đã '+(o0.on?'ĐÓNG (thông mạch)':'MỞ (hở mạch)')+'. Bấm lần nữa để đổi.');return}
-  selected=id;render();const o=S.comps.find(o=>o.id===id);
-  if(o.t==='r'&&!o.var){$('#rval').value=String(o.v);msg(`Đã chọn điện trở ${fmtR(o.v)}Ω — đổi giá trị ở ô chọn điện trở trên thanh công cụ, Delete để gỡ.`)}
+  selected=id;render();const o=S.comps.find(o=>o.id===id);ctxShow(e,id);
+  if(o.t==='sw')return msg('Đã chọn công tắc — chọn Đóng/Mở, Xoay hoặc Xóa trong menu.');
+  if(o.t==='r'&&!o.var){$('#rval').value=String(o.v);msg(`Đã chọn điện trở ${fmtR(o.v)}Ω — đổi giá trị ở mục Thuộc tính bên phải, Delete để gỡ.`)}
   else if(o.t==='r'){msg('Đã chọn biến trở — chỉnh giá trị bằng thanh trượt ở khung “Đề bài”.')}
-  else if(o.t==='c'){$('#cval').value=String(o.v);msg(`Đã chọn tụ ${fmtC(o.v)} — đổi giá trị ở ô chọn tụ trên thanh công cụ, Delete để gỡ.`)}
-  else msg('Đã chọn — phím Delete để gỡ.');return;
+  else if(o.t==='c'){$('#cval').value=String(o.v);msg(`Đã chọn tụ ${fmtC(o.v)} — đổi giá trị ở mục Thuộc tính bên phải, Delete để gỡ.`)}
+  else msg('Đã chọn — chọn Xoay / Xóa trong menu (hoặc phím Space / Delete).');return;
  }
+ if(!mode){const c=e.target.closest('[data-comp]');if(!c)return;const o=S.comps.find(x=>x.id===+c.dataset.comp);
+  if(o&&o.t==='sw'){o.on=!o.on;selected=null;lsSet('bbsim-'+S.ex,JSON.stringify(S.comps));NET=build();simBuild();render();evaluate();msg('Công tắc đã '+(o.on?'ĐÓNG (thông mạch)':'MỞ (hở mạch)')+'. Bấm lần nữa để đổi.')}
+  else if(o)msg('Chuột phải vào linh kiện để Xoay / Xóa, hoặc chọn công cụ Chọn/Sửa (phím V).');return}
  const he=e.target.closest('[data-h]');if(!he)return;const h=he.dataset.h;
  if(mode==='ic'||mode==='led'||ROWP[mode]){if(h.startsWith('P:'))return;const q=ph(h);return placeIC(mode==='ic'?$('#icsel').value:mode,q.c,q.r)}
  const m=occ();
@@ -513,7 +679,7 @@ svg.addEventListener('click',e=>{
  if(mode==='d')addComp({t:'d',a,b:h});
  if(mode==='l1')addComp({t:'l1',a,b:h});
  if(mode==='z')addComp({t:'z',a,b:h,v:+$('#zval').value});
- if(mode==='sw'){addComp({t:'sw',a,b:h,on:false});return msg('Đã cắm công tắc (đang MỞ). Chọn chế độ “Chọn/Sửa” rồi bấm vào công tắc để đóng/mở.')}
+ if(mode==='sw'){addComp({t:'sw',a,b:h,on:false});return msg('Đã cắm công tắc (đang MỞ). Bỏ chọn công cụ (bấm lại công cụ đang chọn hoặc Esc) rồi bấm vào công tắc để đóng/mở.')}
  msg(mode==='p'?'Đã cắm biến trở 10 kΩ — chỉnh giá trị bằng thanh trượt ở khung “Đề bài”.':'Đã cắm. Rê chuột lên lỗ để xem các điểm thông nhau.');
 });
 $('#rval').onchange=()=>{const o=S.comps.find(o=>o.id===selected);if(o&&o.t==='r'&&!o.var){snapshot();o.v=+$('#rval').value;changed();msg('Đã đổi giá trị điện trở thành '+fmtR(o.v)+'Ω.')}};
@@ -532,28 +698,53 @@ svg.addEventListener('mouseover',e=>{
 svg.addEventListener('mouseleave',()=>{for(const id in holeEls)holeEls[id].classList.remove('hl');for(const id in postEls)postEls[id].classList.remove('hl')});
 document.addEventListener('keydown',e=>{
  if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
- if(e.key==='Escape'){pending=null;selected=null;$('#Lrub').innerHTML='';render()}
+ if(e.key==='Escape'){pending=null;selected=null;$('#Lrub').innerHTML='';if(mode)setMode(null);else render()}
  if((e.key==='Delete'||e.key==='Backspace')&&selected)removeComp(selected);
  if(e.key==='z'&&(e.ctrlKey||e.metaKey)){e.preventDefault();doUndo()}
  if(e.key===' '||e.code==='Space'){e.preventDefault();rotateAction()}
+ if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.length===1){const m=HOTKEY[e.key.toLowerCase()];if(m){e.preventDefault();ctxHide();toggleMode(m)}}
 });
+const HOTKEY={v:'sel',w:'w',r:'r',p:'p',c:'c',d:'d',z:'z',l:'l1',s:'sw',b:'q',f:'jf',i:'ic','7':'led'};
+function ctxHide(){$('#ctx').style.display='none'}
+function ctxShow(e,id){
+ const o=S.comps.find(x=>x.id===id);if(!o)return;
+ const name=o.t==='w'?'Dây nối':ICDEF[o.t]?ICDEF[o.t].label:o.t==='led'?'LED 7 đoạn':ROWP[o.t]?ROWP[o.t].label:({r:o.var?'Biến trở':'Điện trở '+fmtR(o.v)+'Ω',c:'Tụ '+fmtC(o.v),d:'Diode',l1:'LED',z:'Zener',sw:'Công tắc'})[o.t]||'Linh kiện';
+ let h=`<div class="t">${name}</div>`;
+ if(o.t==='sw')h+=`<button data-a="sw">${o.on?'⭘ Mở công tắc':'⏻ Đóng công tắc'}</button>`;
+ if(ROTABLE(o))h+=`<button data-a="rot">⟲ Xoay 180°<kbd>Space</kbd></button>`;
+ h+=`<button data-a="del" class="danger">🗑 Xóa<kbd>Del</kbd></button>`;
+ const m=$('#ctx');m.innerHTML=h;m.style.display='block';
+ const W=m.offsetWidth,H=m.offsetHeight;
+ m.style.left=Math.min(e.clientX+4,innerWidth-W-6)+'px';m.style.top=Math.min(e.clientY+4,innerHeight-H-6)+'px';
+ m.querySelectorAll('button').forEach(b=>b.onclick=ev=>{ev.stopPropagation();ctxHide();const a=b.dataset.a;
+  if(a==='del')return removeComp(id);
+  if(a==='rot'){hoverComp=null;downComp=null;selected=id;return rotateAction()}
+  if(a==='sw'){o.on=!o.on;lsSet('bbsim-'+S.ex,JSON.stringify(S.comps));NET=build();simBuild();render();evaluate();msg('Công tắc đã '+(o.on?'ĐÓNG (thông mạch)':'MỞ (hở mạch)')+'.')}
+ });
+}
+document.addEventListener('mousedown',e=>{if(!e.target.closest('#ctx'))ctxHide()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')ctxHide()});
+window.addEventListener('scroll',ctxHide,true);
+window.addEventListener('resize',ctxHide);
+svg.addEventListener('contextmenu',e=>{const c=e.target.closest('[data-comp]');if(!c)return;e.preventDefault();const id=+c.dataset.comp;selected=id;render();ctxShow(e,id)});
 let hoverComp=null,downComp=null;
 svg.addEventListener('mouseover',e=>{const c=e.target.closest('[data-comp]');hoverComp=c?+c.dataset.comp:null});
 svg.addEventListener('mousedown',e=>{const c=e.target.closest('[data-comp]');downComp=c?+c.dataset.comp:null});
 document.addEventListener('mouseup',()=>{downComp=null});
 const ROTABLE=o=>o&&(ICDEF[o.t]||o.t==='led'||ROWP[o.t]);
 function rotateAction(){
- const id=downComp??((mode==='sel'||mode==='del')?hoverComp:null)??selected;const o=S.comps.find(x=>x.id===id);
+ const id=downComp??((!mode||mode==='sel'||mode==='del')?hoverComp:null)??selected;const o=S.comps.find(x=>x.id===id);
  if(ROTABLE(o)){snapshot();o.r=!o.r;changed();return msg(`Đã xoay ${ICDEF[o.t]?ICDEF[o.t].label:o.t==='led'?'LED 7 đoạn':ROWP[o.t].label} 180°${ICDEF[o.t]?' — khấc giờ ở bên '+(o.r?'PHẢI':'trái')+', chân 1 ở lỗ '+icHole(ICDEF[o.t].n,o.c,1,o.r):''}.`)}
  if(mode==='ic'||mode==='led'||ROWP[mode]){placeRot=!placeRot;return msg('Chiều cắm cho linh kiện sắp cắm: '+(placeRot?'ĐÃ XOAY 180° (khấc/chân 1 bên phải)':'bình thường (khấc/chân 1 bên trái)')+'. Bấm Space để đổi.')}
  msg('Chọn IC (chế độ Chọn/Sửa) hoặc giữ chuột trên IC rồi bấm Space để xoay.')
 }
-$('#bRot').onclick=rotateAction;
+
 function doUndo(){if(!undo.length)return msg('Không còn gì để hoàn tác.');S.comps=JSON.parse(undo.pop());selected=null;changed();msg('Đã hoàn tác.')}
 function setMode(m){if(m!==mode)placeRot=false;mode=m;pending=null;$('#Lrub').innerHTML='';document.querySelectorAll('.tb').forEach(b=>b.classList.toggle('on',b.dataset.m===m));render();
- const H={z:'Diode Zener: bấm lỗ ANODE trước, rồi CATHODE (đầu có vạch). Zener làm việc khi phân cực NGHỊCH (cathode nối phía điện áp cao).',q:'Transistor C828 (NPN): bấm một lỗ — chiếm 3 cột liền nhau, thứ tự chân trái→phải E – C – B (nhìn mặt có chữ). Space để xoay.',jf:'FET K30A (kênh N): bấm một lỗ — chiếm 3 cột, thứ tự chân trái→phải S – D – G (đọc phải qua trái G-D-S). Space để xoay.',sw:'Công tắc: bấm 2 lỗ. Ở chế độ “Chọn/Sửa”, bấm vào công tắc để đóng/mở.',w:'Dây jumper: bấm lỗ/cọc thứ nhất rồi lỗ/cọc thứ hai.',r:'Điện trở: chọn giá trị ở ô bên cạnh, bấm 2 lỗ cho 2 chân.',p:'Biến trở: bấm 2 lỗ; chỉnh giá trị bằng thanh trượt ở khung “Đề bài”.',c:'Tụ: chọn giá trị. Tụ hóa (≥ 1 µF) có cực tính: bấm chân DƯƠNG trước.',d:'Diode: bấm lỗ ANODE trước, rồi lỗ CATHODE (đầu có vạch).',l1:'LED: bấm lỗ ANODE (chân dài) trước, rồi CATHODE. Nhớ mắc nối tiếp điện trở hạn dòng!',sel:'Bấm vào linh kiện để chọn. Delete để gỡ; đổi giá trị R/C ở ô chọn trên thanh công cụ.',del:'Bấm vào linh kiện/dây để gỡ ra.',led:'Bấm một lỗ: LED 7 đoạn cắm vắt rãnh giữa, chiếm 5 cột từ cột đó.',ic:'Chọn IC ở ô bên trái, rồi bấm một lỗ ở cột muốn đặt chân 1. IC tự cắm vắt rãnh giữa. Bấm Space để đổi chiều cắm (xoay 180°).'};
- msg(H[m])}
-document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+ const H={z:'Diode Zener: bấm lỗ ANODE trước, rồi CATHODE (đầu có vạch). Zener làm việc khi phân cực NGHỊCH (cathode nối phía điện áp cao).',q:'Transistor C828 (NPN): bấm một lỗ — chiếm 3 cột liền nhau, thứ tự chân trái→phải E – C – B (nhìn mặt có chữ). Space để xoay.',jf:'FET K30A (kênh N): bấm một lỗ — chiếm 3 cột, thứ tự chân trái→phải S – D – G (đọc phải qua trái G-D-S). Space để xoay.',sw:'Công tắc: bấm 2 lỗ. Muốn đóng/mở: bỏ chọn công cụ (bấm lại nút đang chọn hoặc Esc) rồi bấm vào công tắc.',w:'Dây jumper: bấm lỗ/cọc thứ nhất rồi lỗ/cọc thứ hai.',r:'Điện trở: chọn giá trị ở mục Thuộc tính bên phải, bấm 2 lỗ cho 2 chân.',p:'Biến trở: bấm 2 lỗ; chỉnh giá trị bằng thanh trượt ở khung “Đề bài”.',c:'Tụ: chọn giá trị. Tụ hóa (≥ 1 µF) có cực tính: bấm chân DƯƠNG trước.',d:'Diode: bấm lỗ ANODE trước, rồi lỗ CATHODE (đầu có vạch).',l1:'LED: bấm lỗ ANODE (chân dài) trước, rồi CATHODE. Nhớ mắc nối tiếp điện trở hạn dòng!',sel:'Bấm vào linh kiện để mở menu Xoay / Xóa; đổi giá trị R/C ở mục Thuộc tính bên phải.',del:'Bấm vào linh kiện/dây để gỡ ra.',led:'Bấm một lỗ: LED 7 đoạn cắm vắt rãnh giữa, chiếm 5 cột từ cột đó.',ic:'Chọn IC ở ô bên trái, rồi bấm một lỗ ở cột muốn đặt chân 1. IC tự cắm vắt rãnh giữa. Bấm Space để đổi chiều cắm (xoay 180°).'};
+ msg(m?H[m]:'Trạng thái trống: không công cụ nào được chọn. Bấm vào công tắc để đóng/mở; chuột phải vào linh kiện để Xoay / Xóa; chọn một công cụ (hoặc phím tắt) để lắp mạch.')}
+function toggleMode(m){setMode(mode===m?null:m)}
+document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>toggleMode(b.dataset.m));
 $('#icsel').onchange=()=>setMode('ic');
 $('#swatches').innerHTML='<span style="font-size:12px">Màu dây:</span> '+COLORS.map(c=>c==='auto'?`<span class="sw on" data-c="auto" title="Tự động" style="background:linear-gradient(135deg,#d32f2f 50%,#212121 50%)"></span>`:`<span class="sw" data-c="${c}" style="background:${c}"></span>`).join(' ');
 document.querySelectorAll('.sw').forEach(s=>s.onclick=()=>{wireColor=s.dataset.c;document.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===s))});
@@ -1525,7 +1716,9 @@ function renderDS(){
  if(!free&&S.comps.some(o=>o.t==='r')&&!keys.length)add('res');
  $('#dsChips').innerHTML=keys.map(k=>`<button data-k="${k}">${DS[k].t.split(' (')[0].split(' – ')[0]}</button>`).join('')||(free?'<span class="small">Linh kiện trên breadboard sẽ hiện ở đây.</span>':'');
  document.querySelectorAll('#dsChips button').forEach(b=>b.onclick=()=>dsShow(b.dataset.k));
- if(free&&!$('#dsSel').options.length){$('#dsSel').innerHTML=Object.keys(DS).map(k=>`<option value="${k}">${DS[k].t}</option>`).join('');$('#dsSel').onchange=()=>dsShow($('#dsSel').value)}
+ if(free&&!$('#dsSel').options.length){const G=[['IC tương tự (op-amp, định thời)',['741','555']],['IC số TTL – cổng logic',['7400','7402','7404','7408','7432','7486']],['IC số TTL – đếm, giải mã, ghi dịch',['7447','7490','7493','74164','74151','74138']],['Linh kiện thụ động',['res','cap']],['Diode & LED',['diode','zener','led','led7']],['Transistor',['c828','k30a']]];
+  const seen=new Set(G.flatMap(g=>g[1])),rest=Object.keys(DS).filter(k=>!seen.has(k));if(rest.length)G.push(['Khác',rest]);
+  $('#dsSel').innerHTML=G.map(([n,ks])=>`<optgroup label="${n}">`+ks.filter(k=>DS[k]).map(k=>`<option value="${k}">${DS[k].t}</option>`).join('')+'</optgroup>').join('');$('#dsSel').onchange=()=>dsShow($('#dsSel').value)}
  if(!dsCur||!(keys.includes(dsCur)||free))dsCur=keys[0]||(free?'741':null);
  dsShow(dsCur);
 }
@@ -1578,10 +1771,17 @@ $('#fileIn').onchange=e=>{
 try{const a=JSON.parse(lsGet('bbsim-ac')||'null');if(a&&VAC.includes(a.v)){ACS.v=a.v;ACS.f=a.f===60?60:50}}catch(e){}
 drawBoard();
 const last=lsGet('bbsim-last')||'free';
-setMode('w');loadEx(HELP[last]?last:'free');
+setMode(null);loadEx(HELP[last]?last:'free');
 requestAnimationFrame(frame);
 window.__bb={S,loadEx,REF,SIM,ST,SC,FG,simStep,uiFrame,get NET(){return NET},get MODEL(){return MODEL},changed,simReset};
 }
+</script>
+<script>
+document.querySelectorAll('#sideTabs button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#sideTabs button').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('#side .pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p))});
+document.getElementById('q').oninput=e=>{const v=e.target.value.trim().toLowerCase();
+ document.querySelectorAll('#pComp .cards .tb').forEach(c=>{c.style.display=!v||(c.textContent+' '+(c.dataset.k||'')).toLowerCase().includes(v)?'':'none'})};
 </script>
 <script src="fb-config.js"></script>
 <script type="module" src="fb-tool.js"></script>
