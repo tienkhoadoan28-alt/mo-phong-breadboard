@@ -215,6 +215,10 @@ button:hover{background:var(--blue-l);border-color:#9fc0ef}
 @keyframes lgPulse{0%,100%{box-shadow:0 0 0 2px rgba(255,255,255,.75),0 0 8px rgba(120,190,255,.45)}50%{box-shadow:0 0 0 2px #fff,0 0 22px 5px rgba(127,211,255,.95)}}
 @keyframes lgIn{from{transform:scale(.3) rotate(-30deg);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){#logo .lg,#logo .lg-ring,#logo .lg-badge,#logo .lg-img,#logo .lg-flash{animation:none}}
+svg#bb:not(.placing) .comp{cursor:grab}
+body.dragging,body.dragging *{cursor:grabbing!important}
+.comp.drag-ok{opacity:.9;filter:drop-shadow(0 0 4px #1a73e8) drop-shadow(0 0 2px #1a73e8)}
+.comp.drag-bad{opacity:.55;filter:drop-shadow(0 0 4px #d93025)}
 </style></head><body>
 
 <header id="topbar">
@@ -727,6 +731,68 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')ctxHide()});
 window.addEventListener('scroll',ctxHide,true);
 window.addEventListener('resize',ctxHide);
 svg.addEventListener('contextmenu',e=>{const c=e.target.closest('[data-comp]');if(!c)return;e.preventDefault();const id=+c.dataset.comp;selected=id;render();ctxShow(e,id)});
+/* ---------- Kéo thả linh kiện trên breadboard ---------- */
+const RORD=['tp','tn','a','b','c','d','e','f','g','h','i','j','bp','bn'];
+function nearHole(x,y){
+ let best=null,bd=1e9;
+ for(const r of RORD){const dy=Math.abs(Y(r)-y);if(dy<bd){bd=dy;best=r}}
+ const c=Math.round((x-X0)/P)+1,h=best+c;
+ return holeEls[h]&&bd<=P*0.75&&Math.abs(X(c)-x)<=P*0.75?h:null;
+}
+function nearPost(x,y){for(const k in POSTS){const p=POSTS[k];if(Math.hypot(p.x-x,p.y-y)<=12)return'P:'+k}return null}
+function shiftHole(h,dr,dc){
+ if(h.startsWith('P:'))return h;const q=ph(h);const i=RORD.indexOf(q.r)+dr;
+ if(i<0||i>=RORD.length)return null;const n=RORD[i]+(q.c+dc);return holeEls[n]?n:null;
+}
+let DRAG=null,dragEat=false;
+function dragCand(o,pt){
+ const d=DRAG,c=JSON.parse(d.orig);
+ if(d.end){const t=nearHole(pt.x,pt.y)||nearPost(pt.x,pt.y);if(!t)return null;c[d.end]=t;return c}
+ if(!d.anchor)return null;const ap=pos(d.anchor),t=nearHole(ap.x+pt.x-d.sp.x,ap.y+pt.y-d.sp.y);if(!t)return null;
+ const a=ph(d.anchor),b=ph(t);let dr=RORD.indexOf(b.r)-RORD.indexOf(a.r);const dc=b.c-a.c;
+ if(ICDEF[o.t]||o.t==='led')dr=0;
+ if(ROWP[o.t]){const i=RORD.indexOf(o.row)+dr;const nr=RORD[i];if(!nr||!'abcdefghij'.includes(nr)||nr.length>1)return null;c.row=nr;c.c=o.c+dc;}
+ else if(ICDEF[o.t]||o.t==='led')c.c=o.c+dc;
+ else{for(const k of['a','b']){const n=shiftHole(o[k],dr,dc);if(!n)return null;c[k]=n}}
+ if(c.c!==undefined){const w=o.t==='led'?5:ROWP[o.t]?3:ICDEF[o.t]?ICDEF[o.t].n/2:0;if(w&&(c.c<1||c.c+w-1>COLS))return null}
+ return c;
+}
+function dragValid(c){
+ if(!c)return false;if(c.t==='w'||TWO.includes(c.t)){if(c.a===c.b)return false;if(c.t!=='w'&&(c.a.startsWith('P:')||c.b.startsWith('P:')))return false}
+ const hs=holesOf(c);if(hs.some(h=>!holeEls[h]))return false;
+ const m={};for(const o of S.comps)if(o.id!==c.id)for(const h of holesOf(o))m[h]=1;
+ return!hs.some(h=>m[h]);
+}
+svg.addEventListener('mousedown',e=>{
+ if(e.button!==0||(mode&&mode!=='sel'))return;
+ const pt=svgPt(e);let end=null,o=null,bd=8;
+ for(const w of S.comps)if(w.t==='w')for(const k of['a','b']){const p=pos(w[k]),dd=Math.hypot(p.x-pt.x,p.y-pt.y);if(dd<=bd){bd=dd;o=w;end=k}}
+ if(!o){const g=e.target.closest('[data-comp]');if(!g)return;o=S.comps.find(x=>x.id===+g.dataset.comp);if(!o)return}
+ let anchor=null;
+ if(!end){const hs=holesOf(o);if(hs.length){let bd=1e9;for(const h of hs){const p=pos(h),dd=Math.hypot(p.x-pt.x,p.y-pt.y);if(dd<bd){bd=dd;anchor=h}}}}
+ if(!anchor&&!end)return;
+ DRAG={id:o.id,orig:JSON.stringify(o),end,anchor,sp:pt,x:e.clientX,y:e.clientY,on:false,cand:null};
+ e.preventDefault();
+});
+document.addEventListener('mousemove',e=>{
+ if(!DRAG)return;
+ if(!DRAG.on){if(Math.hypot(e.clientX-DRAG.x,e.clientY-DRAG.y)<5)return;DRAG.on=true;ctxHide();document.body.classList.add('dragging');selected=DRAG.id}
+ const i=S.comps.findIndex(x=>x.id===DRAG.id);if(i<0){DRAG=null;return}
+ const orig=JSON.parse(DRAG.orig),c=dragCand(orig,svgPt(e)),ok=dragValid(c);
+ DRAG.cand=ok?c:null;S.comps[i]=ok?c:orig;render();
+ const g=document.querySelector(`[data-comp="${DRAG.id}"]`);if(g)g.classList.add(ok?'drag-ok':'drag-bad');
+ msg(ok?(DRAG.end?'Thả để nối đầu dây vào '+(c[DRAG.end].startsWith('P:')?POSTS[c[DRAG.end].slice(2)].name:'lỗ '+c[DRAG.end])+'.':'Thả chuột để đặt linh kiện vào vị trí mới.'):'Không đặt được ở đây (lỗ đã bị chiếm hoặc ra ngoài breadboard).',!ok);
+});
+document.addEventListener('mouseup',()=>{
+ if(!DRAG)return;const d=DRAG;DRAG=null;
+ if(!d.on)return;
+ document.body.classList.remove('dragging');dragEat=true;setTimeout(()=>dragEat=false,0);
+ const i=S.comps.findIndex(x=>x.id===d.id);if(i<0)return;
+ const orig=JSON.parse(d.orig);S.comps[i]=orig;
+ if(d.cand&&JSON.stringify(d.cand)!==d.orig){snapshot();S.comps[i]=d.cand;changed();msg(d.end?'Đã nối lại đầu dây. (Ctrl+Z để hoàn tác)':'Đã di chuyển linh kiện. (Ctrl+Z để hoàn tác)')}
+ else{render();msg('Không di chuyển — vị trí thả không hợp lệ, linh kiện giữ chỗ cũ.',!d.cand&&true)}
+});
+svg.addEventListener('click',e=>{if(dragEat){e.stopImmediatePropagation();e.preventDefault()}},true);
 let hoverComp=null,downComp=null;
 svg.addEventListener('mouseover',e=>{const c=e.target.closest('[data-comp]');hoverComp=c?+c.dataset.comp:null});
 svg.addEventListener('mousedown',e=>{const c=e.target.closest('[data-comp]');downComp=c?+c.dataset.comp:null});
