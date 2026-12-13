@@ -288,6 +288,7 @@ body.scope-float .ch .chh{grid-column:1/-1}body.scope-float .ch .knob,body.scope
 
 .cards .ext{height:84px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:11.5px;line-height:1.2;text-align:center;border-radius:8px;background:#fff;border-color:#dbe7f7}
 .cards .ext svg{width:46px;height:34px}
+.cards .ext{position:relative}.cards .ext kbd{position:absolute;top:4px;right:5px;font:10.5px Consolas,monospace;color:var(--mut);background:#f1f3f5;border:1px solid #dde2e8;border-radius:3px;padding:0 4px}
 .cards .ext:hover{border-color:var(--blue);background:var(--blue-l);transform:translateY(-1px);box-shadow:0 3px 8px rgba(21,101,216,.15)}
 g.pot{cursor:grab}.vrpost{cursor:pointer}
 </style></head><body>
@@ -434,7 +435,7 @@ g.pot{cursor:grab}.vrpost{cursor:pointer}
    <div class="cards">
     <button class="tb" data-m="r" data-k="điện trở resistor" title="Phím tắt: R"><kbd>R</kbd><svg viewBox="0 0 46 34"><path d="M2 17h9M35 17h9" stroke="#8a8f96" stroke-width="2"/><rect x="11" y="11" width="24" height="12" rx="6" fill="#e3c08b"/><path d="M16 11v12M21 11v12M26 11v12" stroke="#7b4a12" stroke-width="2"/><path d="M30 11v12" stroke="#c9a227" stroke-width="2"/></svg>Điện trở</button>
     <button class="tb" data-m="p" data-k="biến trở potentiometer chiết áp" title="Phím tắt: P"><kbd>P</kbd><svg viewBox="0 0 46 34"><rect x="9" y="6" width="28" height="22" rx="3" fill="#1f5fa8"/><circle cx="23" cy="17" r="7" fill="#fff"/><path d="M23 12v5" stroke="#1f5fa8" stroke-width="2.4"/><path d="M14 28v5M23 28v5M32 28v5" stroke="#8a8f96" stroke-width="2"/></svg>Biến trở 3 chân</button>
-    <button class="ext" id="bExtPot" data-k="biến trở ngoài potentiometer núm vặn chiết áp" title="Đặt biến trở ngoài breadboard (nối dây vào 3 cọc)"><svg viewBox="0 0 46 34"><circle cx="23" cy="15" r="11" fill="#37474f" stroke="#263238"/><line x1="23" y1="15" x2="29" y2="8" stroke="#ffca28" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="30" r="3" fill="#c9a227"/><circle cx="23" cy="30" r="3" fill="#ffca28"/><circle cx="34" cy="30" r="3" fill="#c9a227"/></svg>Biến trở ngoài</button>
+    <button class="ext" id="bExtPot" data-k="biến trở ngoài potentiometer núm vặn chiết áp vr" title="Đặt biến trở ngoài breadboard (nối dây vào 3 cọc) — Phím tắt: N"><kbd>N</kbd><svg viewBox="0 0 46 34"><circle cx="23" cy="15" r="11" fill="#37474f" stroke="#263238"/><line x1="23" y1="15" x2="29" y2="8" stroke="#ffca28" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="30" r="3" fill="#c9a227"/><circle cx="23" cy="30" r="3" fill="#ffca28"/><circle cx="34" cy="30" r="3" fill="#c9a227"/></svg>Biến trở ngoài</button>
     <button class="tb" data-m="c" data-k="tụ điện capacitor" title="Phím tắt: C"><kbd>C</kbd><svg viewBox="0 0 46 34"><path d="M19 24v9M27 24v9" stroke="#8a8f96" stroke-width="2"/><rect x="14" y="3" width="18" height="22" rx="4" fill="#2b4c8c"/><rect x="27" y="3" width="5" height="22" fill="#cfd8e6"/></svg>Tụ điện</button>
     <button class="tb" data-m="d" data-k="diode 1n4007" title="Phím tắt: D"><kbd>D</kbd><svg viewBox="0 0 46 34"><path d="M2 17h9M35 17h9" stroke="#8a8f96" stroke-width="2"/><rect x="11" y="11" width="24" height="12" rx="2" fill="#2a2a2a"/><rect x="29" y="11" width="4" height="12" fill="#ddd"/></svg>Diode</button>
     <button class="tb" data-m="z" data-k="zener diode ổn áp" title="Phím tắt: Z"><kbd>Z</kbd><svg viewBox="0 0 46 34"><path d="M2 17h9M35 17h9" stroke="#8a8f96" stroke-width="2"/><rect x="11" y="11" width="24" height="12" rx="5" fill="#d98a5b"/><rect x="29" y="11" width="4" height="12" fill="#222"/></svg>Zener</button>
@@ -798,6 +799,7 @@ document.addEventListener('keydown',e=>{
  if((e.key==='Delete'||e.key==='Backspace')&&selected)removeComp(selected);
  if(e.key==='z'&&(e.ctrlKey||e.metaKey)){e.preventDefault();doUndo()}
  if(e.key===' '||e.code==='Space'){e.preventDefault();rotateAction()}
+ if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.toLowerCase()==='n'){e.preventDefault();ctxHide();return addExtPot()}
  if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.length===1){const m=HOTKEY[e.key.toLowerCase()];if(m){e.preventDefault();ctxHide();toggleMode(m)}}
 });
 const HOTKEY={v:'sel',w:'w',r:'r',p:'p',c:'c',d:'d',z:'z',l:'l1',s:'sw',b:'q',f:'jf',i:'ic','7':'led'};
@@ -1051,11 +1053,11 @@ function REF(ex,oneR){
   L.push({id:id++,t:'p',ext:1,v:50000,x:1});W('P:VR1_1','c22',ORG);W('P:VR1_W','g21',ORG);
   W('P:CH1','b22',YEL);W('P:CH2','h21',CYN);
  }else if(ex==='6b'){
-  // Theo sơ đồ đề 2026-27 (Câu 1): RF (6→2), RE (2→GND); nhánh nối tiếp C + biến trở R (6→3); nhánh song song biến trở R ∥ C (3→GND). Biến trở ngoài VR1, VR2, 8 dây.
+  // Theo sơ đồ đề 2026-27 (Câu 1): RF (6→2), RE (2→GND). Hai ký hiệu R là MỘT biến trở VR1: đoạn 1–W ở nhánh nối tiếp (với C, từ chân 6), con chạy W vào chân 3, đoạn W–3 ở nhánh song song xuống GND. 7 dây.
   IC('741',20);W('P:+5','a21',RED);W('P:-5','j23',BLU);W('P:GND','bp18',BLK);
   R('d22','d17',22000);W('c17','g21',GRN);R('j21','bp21',10000);
-  Cp('c22','c26',1e-8);L.push({id:id++,t:'p',ext:1,v:20000,x:0.5});W('P:VR1_1','b26',ORG);W('P:VR1_W','g22',ORG);
-  Cp('j22','bp22',1e-8);L.push({id:id++,t:'p',ext:2,v:20000,x:0.5});W('P:VR2_1','h22',PUR);W('P:VR2_W','bp25',BLK);
+  Cp('c22','c26',1e-8);Cp('j22','bp22',1e-8);
+  L.push({id:id++,t:'p',ext:1,v:20000,x:0.5});W('P:VR1_1','b26',ORG);W('P:VR1_W','g22',ORG);W('P:VR1_3','bp25',BLK);
   W('P:CH1','a22',YEL);W('P:CH2','i22',CYN);
  }else if(ex==='7a'||ex==='7b'){
   railsA();const o=op(20);W(hp(o,6),hp(o,2),GRN);
@@ -2016,7 +2018,7 @@ const HELP={
  '5a':`<b>Đề 5:</b> Đếm 0→9 dùng 7493 + giải mã 7447 + LED 7 đoạn anode chung (mỗi đoạn qua R 330 Ω). Clock vào chân 14 của 7493; QA→B; QB, QD → R0(1), R0(2). QA..QD → A0..A3.<div style="display:flex;gap:8px">${pinTab('7447')}${pinTab('7493')}</div>LED (nhìn trên): hàng trên g f COM a b — hàng dưới e d COM c dp.`,
  '5b':`<b>Đề 5 – Câu 2:</b> Đặt mã BCD bằng tay vào 7447: A3 (6), A2 (2), A1 (1), A0 (7) lên +5 V (1) hoặc GND (0). Bấm “Số khác” để luyện.<br>BCD: 0=0000 1=0001 2=0010 3=0011 4=0100 5=0101 6=0110 7=0111 8=1000 9=1001${pinTab('7447')}`,
  '6a':`<b>Đề 6 (Câu 2) – Dao động sóng vuông (TL081, ±5 V):</b> Biến trở V<sub>R</sub> = 50 kΩ từ ngõ ra (6) về chân 2, tụ C từ chân 2 xuống GND, R2 từ chân 6 về chân 3, R1 từ chân 3 xuống GND. f = 1/(2RC·ln((1+β)/(1−β))), β = R1/(R1+R2). Mạch mẫu dùng biến trở ngoài VR1 (chân 1 → ngõ ra, W → chân 2, chân 3 bỏ trống), chỉ 6 dây. Vặn biến trở để đổi tần số.${PIN741}<i>TL081 có sơ đồ chân giống 741.</i>`,
- '6b':`<b>Đề 6 (Câu 1) – Dao động cầu Wien:</b> R<sub>F</sub> (6→2), R<sub>E</sub> (2→GND); nhánh nối tiếp C + <b>biến trở R</b> từ chân 6 về chân 3; nhánh <b>biến trở R</b> ∥ C từ chân 3 xuống GND. f = 1/(2πRC); cần 1 + R<sub>F</sub>/R<sub>E</sub> ≥ 3. Vặn 2 biến trở R cho bằng nhau đến khi sóng sin ổn định, không méo, rồi đọc giá trị R để tính f. Mạch mẫu: 2 biến trở ngoài VR1 (nhánh nối tiếp) và VR2 (nhánh song song), chỉ 8 dây.${PIN741}`,
+ '6b':`<b>Đề 6 (Câu 1) – Dao động cầu Wien:</b> R<sub>F</sub> (6→2), R<sub>E</sub> (2→GND); nhánh nối tiếp C + <b>biến trở R</b> từ chân 6 về chân 3; nhánh <b>biến trở R</b> ∥ C từ chân 3 xuống GND. f = 1/(2πRC); cần 1 + R<sub>F</sub>/R<sub>E</sub> ≥ 3. Hai ký hiệu R trong sơ đồ là <b>một biến trở</b>: đoạn 1–W nằm ở nhánh nối tiếp, đoạn W–3 nằm ở nhánh song song, con chạy W nối chân 3. Vặn núm đến khi 1–W ≈ W–3 thì có sóng sin. Mạch mẫu dùng biến trở ngoài VR1, chỉ 7 dây.${PIN741}`,
  '7a':`<b>Đề 7 – Lọc cao qua bậc 2 (Sallen-Key):</b> V<sub>i</sub> → C1 → nút giữa → C2 → chân 3; R1 từ chân 3 xuống GND; R2 từ nút giữa về ngõ ra; chân 6 nối chân 2. f<sub>c</sub> = 1/(2π√(R1R2C1C2)). Đổi tần số máy phát, đo biên độ ra; chọn “Giản đồ băng thông”.${PIN741}`,
  '7b':`<b>Đề 7 – Lọc thấp qua bậc 2 (Sallen-Key):</b> V<sub>i</sub> → R1 → nút giữa → R2 → chân 3; C1 từ chân 3 xuống GND; C2 từ nút giữa về ngõ ra; chân 6 nối chân 2. f<sub>c</sub> = 1/(2π√(R1R2C1C2)).${PIN741}`,
  '8a':`<b>Đề 8 – Câu 1:</b> Trigger Schmitt đảo, nguồn ±5 V. Sin 1 kHz vào chân 2. R<sub>FB</sub> từ chân 6 về chân 3, R<sub>I</sub> từ chân 3 xuống GND. Tính/đo V<sub>T</sub><sup>+</sup>, V<sub>T</sub><sup>−</sup>, V<sub>H</sub>; xem vòng trễ ở chế độ X-Y.${PIN741}`,
