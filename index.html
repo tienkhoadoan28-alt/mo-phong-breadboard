@@ -42,7 +42,8 @@ select{padding:5px 8px;border:1px solid var(--line);border-radius:6px;background
 /* ===== Khu làm việc ===== */
 #work{display:flex;height:calc(100vh - 98px);min-height:560px}
 #stage{flex:1;position:relative;overflow:auto;background-color:#e9edf2;background-image:linear-gradient(#dde3ea 1px,transparent 1px),linear-gradient(90deg,#dde3ea 1px,transparent 1px);background-size:24px 24px}
-#bbBox{min-width:100%;min-height:100%;display:flex;align-items:center;justify-content:center;padding:60px 30px 30px}
+#bbBox{width:max-content;min-width:100%;min-height:100%;display:flex;align-items:flex-start;justify-content:flex-start;padding:60px 30px 30px}
+svg#bb{margin:auto}
 svg#bb{background:#fff;border-radius:8px;display:block;user-select:none;box-shadow:0 2px 4px rgba(20,30,45,.08),0 10px 30px rgba(20,30,45,.12);flex:none}
 #status{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:5;background:#fff;border:1px solid var(--line);border-radius:20px;padding:6px 16px;font-size:13px;box-shadow:0 2px 8px rgba(20,30,45,.1);max-width:calc(100% - 40px);text-align:center}
 #status.err{background:#fff1f1;border-color:#f3b5b5;color:#b3261e}
@@ -291,6 +292,10 @@ body.scope-float .ch .chh{grid-column:1/-1}body.scope-float .ch .knob,body.scope
 .cards .ext{position:relative}.cards .ext kbd{position:absolute;top:4px;right:5px;font:10.5px Consolas,monospace;color:var(--mut);background:#f1f3f5;border:1px solid #dde2e8;border-radius:3px;padding:0 4px}
 .cards .ext:hover{border-color:var(--blue);background:var(--blue-l);transform:translateY(-1px);box-shadow:0 3px 8px rgba(21,101,216,.15)}
 g.pot{cursor:grab}.vrpost{cursor:pointer}
+@media(max-width:600px){
+ #bbBox{padding:52px 12px 16px}
+ #status{top:6px;font-size:11.5px;padding:4px 12px;line-height:1.35;max-width:calc(100% - 16px);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;position:sticky;left:0;transform:none;margin:6px 8px -44px;z-index:5}
+}
 </style></head><body>
 
 <header id="topbar">
