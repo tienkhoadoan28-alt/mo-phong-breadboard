@@ -326,8 +326,9 @@ g.pot{cursor:grab}.vrpost{cursor:pointer}
    <option value="4b">Đề 4 – Giải mã 74138</option>
    <option value="4c">Đề 4 – Giải đa hợp 74138</option>
   </optgroup>
-  <optgroup label="Đề 5 – IC 7447 / 7493">
+  <optgroup label="Đề 5 – IC 7447 / 7493 / 74LS90">
    <option value="5a">Đề 5 – Đếm 0–9: 7493 + 7447 + LED 7 đoạn</option>
+   <option value="5c">Đề 5 – Đếm 0–9: 74LS90 + 7447 + LED 7 đoạn</option>
    <option value="5b">Đề 5 – Giải mã bằng tay (7447 + LED)</option>
   </optgroup>
   <optgroup label="Đề 6 – Mạch dao động (TL081)">
@@ -1002,7 +1003,7 @@ function REF(ex,oneR){
   W('a16','tp16',RED);W('j23','bn23',BLK);W('j18','bp18',RED);W('j19','bp19',RED);W('j20','bp20',RED);
   seg47(u47,38);
   W('j22','bp22',RED);W('j16','bn16',BLK);W('j17','bp17',RED);W('j21','bn21',BLK);D5.target=5;
- }else if(ex==='5a'){
+ }else if(ex==='5a'||ex==='5c'){
   // 7447 lật 180°: ngõ vào A0–A3, LT, BI, RBI ở hàng trên (cùng phía với 7493), ngõ ra a–g ở hàng dưới
   railsD();const u47=IC('7447',16);u47.r=true;const ld={id:id++,t:'led',c:30};L.push(ld);holesOf(ld).forEach(h=>used.add(h));
   W('a16','tn16',BLK);W('j23','bp23',RED);W('a19','tp19',RED);W('a20','tp20',RED);W('a21','tp21',RED);
@@ -1014,7 +1015,12 @@ function REF(ex,oneR){
    R('j16','j30',330);R('i17','i31',330);R('h18','h33',330);
    W('a32','tp32',RED);
   }
-  {
+  if(ex==='5c'){
+   // 74LS90 đếm 10: QA→B, R0(1), R0(2), R9(1), R9(2) xuống GND
+   IC('7490',4);W('j8','bp8',RED);W('a8','tn8',BLK);W('P:SIG','a4',YEL);
+   W('d6','h4',GRN);W('j5','bn5',BLK);W('j6','bn6',BLK);W('j9','bn9',BLK);W('j10','bn10',BLK);
+   W('c6','c17',BLU);W('c7','c18',BLU);W('c9','c23',BLU);W('c10','b22',BLU);
+  }else{
    IC('7493',4);W('j8','bp8',RED);W('a8','tn8',BLK);W('P:SIG','a4',YEL);
    W('d6','h4',GRN);W('d9','h5',CYN);W('d7','h6',CYN);
    W('c6','c17',BLU);W('c7','c18',BLU);W('c9','c23',BLU);W('c10','b22',BLU);
@@ -1877,12 +1883,14 @@ function evDigital(){
  const disp=n=>lednets.has(n)||N.R.some(r=>(r.n1===n&&lednets.has(r.n2))||(r.n2===n&&lednets.has(r.n1)));
  const lvl=n=>n===VP||n===G;
  const ex=S.ex;
- if(ex==='5a'||ex==='5b'){
+ if(ex==='5a'||ex==='5b'||ex==='5c'){
   const led=find('led');
-  if(ex==='5a'){const u=find('7493');C(u,'Cắm IC 7493');if(u){const q=i=>N.pin(u,i);pw(u);C(q(14)===SG,'Xung clock (máy phát) vào chân 14 (A)');C(q(12)===q(1),'QA (chân 12) nối B (chân 1)');C([q(2),q(3)].sort().join()===[q(9),q(11)].sort().join()&&q(2)!==q(3),'Reset: QB (9) → R0(1) (2), QD (11) → R0(2) (3)')}}
+  if(ex==='5a'||ex==='5c'){const u=find('7493')||find('7490'),is90=u&&u.t==='7490';C(u,ex==='5c'?'Cắm IC 74LS90 (hoặc 7493)':'Cắm IC 7493 (hoặc 74LS90)');if(u){const q=i=>N.pin(u,i);pw(u);C(q(14)===SG,'Xung clock (máy phát) vào chân 14 (A)');C(q(12)===q(1),'QA (chân 12) nối B (chân 1)');
+   if(is90){C(q(2)===G&&q(3)===G,'74LS90: R0(1) (2), R0(2) (3) nối GND (đếm 10 tự về 0)');C(q(6)===G&&q(7)===G,'74LS90: R9(1) (6), R9(2) (7) nối GND (để hở là bị đặt về 9!)')}
+   else C([q(2),q(3)].sort().join()===[q(9),q(11)].sort().join()&&q(2)!==q(3),'Reset: QB (9) → R0(1) (2), QD (11) → R0(2) (3)')}}
   C(u47,'Cắm IC 7447');C(led,'Cắm LED 7 đoạn (Anode chung)');
   if(u47){const p=i=>N.pin(u47,i);pw(u47);
-   const u=find('7493');if(ex==='5a'&&u){const q=i=>N.pin(u,i);C(p(7)===q(12)&&p(1)===q(9)&&p(2)===q(8)&&p(6)===q(11),'QA→A0 (7), QB→A1 (1), QC→A2 (2), QD→A3 (6)')}
+   const u=find('7493')||find('7490');if((ex==='5a'||ex==='5c')&&u){const q=i=>N.pin(u,i);C(p(7)===q(12)&&p(1)===q(9)&&p(2)===q(8)&&p(6)===q(11),'QA→A0 (7), QB→A1 (1), QC→A2 (2), QD→A3 (6)')}
    if(ex==='5b')C([7,1,2,6].every(i=>lvl(p(i))),'A0 (7), A1 (1), A2 (2), A3 (6) mỗi chân nối +5 V (bit 1) hoặc GND (bit 0)');
    seg47checks(x,u47,led);
   }
@@ -2021,6 +2029,7 @@ const HELP={
  '4b':`<b>Đề 4 – Giải mã 74138:</b> E1̅, E2̅ → GND, E3 → +5 V. A2A1A0 = n thì Y̅n = 0 (tích cực mức thấp). LED nối: +5 V → R → Anode, Cathode → Y̅ → LED n sáng.${pinTab('74138')}`,
  '4c':`<b>Đề 4 – Giải đa hợp 74138:</b> Dữ liệu đưa vào E1̅ (4) (máy phát xung hoặc dây +5 V/GND), E2̅ → GND, E3 → +5 V. A2A1A0 chọn ngõ ra nhận dữ liệu: Y̅n = dữ liệu, các ngõ khác = 1.${pinTab('74138')}`,
  '5a':`<b>Đề 5:</b> Đếm 0→9 dùng 7493 + giải mã 7447 + LED 7 đoạn anode chung (mỗi đoạn qua R 330 Ω). Clock vào chân 14 của 7493; QA→B; QB, QD → R0(1), R0(2). QA..QD → A0..A3.<div style="display:flex;gap:8px">${pinTab('7447')}${pinTab('7493')}</div>LED (nhìn trên): hàng trên g f COM a b — hàng dưới e d COM c dp.`,
+ '5c':`<b>Đề 5 (dùng 74LS90):</b> Đếm 0→9 dùng 74LS90 + giải mã 7447 + LED 7 đoạn anode chung (mỗi đoạn qua R 330 Ω). Clock vào chân 14 (A); QA (12) → B (1). <b>R0(1), R0(2) (chân 2, 3) và R9(1), R9(2) (chân 6, 7) nối GND</b>: 74LS90 tự đếm 10 rồi về 0, không cần nối hồi tiếp như 7493. Nguồn: VCC chân 5, GND chân 10. QA, QB, QC, QD (12, 9, 8, 11) → A0, A1, A2, A3 của 7447.<div style="display:flex;gap:8px">${pinTab('7447')}${pinTab('7490')}</div>LED (nhìn trên): hàng trên g f COM a b — hàng dưới e d COM c dp.`,
  '5b':`<b>Đề 5 – Câu 2:</b> Đặt mã BCD bằng tay vào 7447: A3 (6), A2 (2), A1 (1), A0 (7) lên +5 V (1) hoặc GND (0). Bấm “Số khác” để luyện.<br>BCD: 0=0000 1=0001 2=0010 3=0011 4=0100 5=0101 6=0110 7=0111 8=1000 9=1001${pinTab('7447')}`,
  '6a':`<b>Đề 6 (Câu 2) – Dao động sóng vuông (TL081, ±5 V):</b> Biến trở V<sub>R</sub> = 50 kΩ từ ngõ ra (6) về chân 2, tụ C từ chân 2 xuống GND, R2 từ chân 6 về chân 3, R1 từ chân 3 xuống GND. f = 1/(2RC·ln((1+β)/(1−β))), β = R1/(R1+R2). Mạch mẫu dùng biến trở ngoài VR1 (chân 1 → ngõ ra, W → chân 2, chân 3 bỏ trống), chỉ 6 dây. Vặn biến trở để đổi tần số.${PIN741}<i>TL081 có sơ đồ chân giống 741.</i>`,
  '6b':`<b>Đề 6 (Câu 1) – Dao động cầu Wien:</b> R<sub>F</sub> (6→2), R<sub>E</sub> (2→GND); nhánh nối tiếp C + <b>biến trở R</b> từ chân 6 về chân 3; nhánh <b>biến trở R</b> ∥ C từ chân 3 xuống GND. f = 1/(2πRC); cần 1 + R<sub>F</sub>/R<sub>E</sub> ≥ 3. Hai ký hiệu R trong sơ đồ là <b>một biến trở</b>: đoạn 1–W nằm ở nhánh nối tiếp, đoạn W–3 nằm ở nhánh song song, con chạy W nối chân 3. Vặn núm đến khi 1–W ≈ W–3 thì có sóng sin. Mạch mẫu dùng biến trở ngoài VR1, chỉ 7 dây.${PIN741}`,
@@ -2119,7 +2128,7 @@ function loadEx(ex,comps){
  const rv={'8a':'10000','8b':'1000','1a':'1000','1b':'4700','1c':'470','6a':'10000','6b':'10000','7a':'10000','7b':'10000'}[ex]||'330';$('#rval').value=rv;
  applyInst(DEFS[ex]||['ttl',1,2,200,2,2]);
  $('#smode').value='yt';FG.manual=false;
- const has7=['5a','5b'].includes(ex);$('#bRef1').style.display=has7?'':'none';$('#bRef').style.display=ex==='free'?'none':'';
+ const has7=['5a','5b','5c'].includes(ex);$('#bRef1').style.display=has7?'':'none';$('#bRef').style.display=ex==='free'?'none':'';
  $('#help').innerHTML=HELP[ex]+(has7?'<p><b>Thiếu điện trở?</b> Có thể bỏ 7 điện trở ở a–g, nối thẳng 7447 sang LED và chỉ dùng <b>1 điện trở chung 100–150 Ω</b> từ chân VCC (COM) của LED lên +5 V (nút “Mẫu 1 điện trở”). Nhược điểm: độ sáng thay đổi theo số (số 1 sáng hơn số 8), các đoạn sáng không đều. Không dùng R &lt; 100 Ω.</p>':'')+'<hr>'+COMMON;
  lsSet('bbsim-last',ex);dsCur=null;
  const cat=ex==='free'?'free':ex[0]==='b'?'cb':'ts';$('#cat').value=cat;fillEx(cat);
