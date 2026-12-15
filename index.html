@@ -317,9 +317,9 @@ g.pot{cursor:grab}.vrpost{cursor:pointer}
    <option value="2a">Đề 2 – 7490 đếm Modulo 10</option>
    <option value="2b">Đề 2 – 7490 đếm Modulo 6</option>
   </optgroup>
-  <optgroup label="Đề 3 – IC 74164">
-   <option value="3a">Đề 3 – Ghi dịch và lặp lại (vòng)</option>
-   <option value="3b">Đề 3 – Ghi dịch và đảo lại (Johnson, dùng 7400)</option>
+  <optgroup label="Đề 3 – IC 74164 / 7400">
+   <option value="3a">Đề 3 – Ghi dịch và lặp lại N=4 (74164 + 7400)</option>
+   <option value="3b">Đề 3 – Ghi dịch và đảo lại (74164 + 7400)</option>
   </optgroup>
   <optgroup label="Đề 4 – IC 74151 / 74138">
    <option value="4a">Đề 4 – Đa hợp 74151</option>
@@ -1041,11 +1041,13 @@ function REF(ex,oneR){
   Cp(hp(u,3),hp(u,5),1e-4);Cp(hp(u,6),hp(u,2),1e-4);
   W('P:CH1',hp(u,3),YEL);W('P:CH2',hp(u,6),CYN);
  }else if(ex==='3a'||ex==='3b'){
-  railsD();const u=IC('74164',4);pwr(u);
-  W(hp(u,9),rail('tp',9),RED);W('P:SIG',hp(u,8),YEL);W(hp(u,1),hp(u,2),GRN);
-  if(ex==='3a')W(hp(u,13),hp(u,1),PUR);
-  else{const n=IC('7400',12);pwr(n);W(hp(u,13),hp(n,1),PUR);W(hp(n,1),hp(n,2),PUR);W(hp(n,3),hp(u,1),ORG)}
-  [3,4,5,6,10,11,12,13].forEach((q,i)=>ledHi(24+i*3,hp(u,q),BLU));
+  // Theo file Word: 3a – A, B lên +5 V; QD → NAND (7400, 2 ngõ vào chung) → CLR. 3b – A lên +5 V, CLR lên +5 V; QD → NAND → B.
+  railsD();const u=IC('74164',4);pwr(u);const n=IC('7400',14);pwr(n);
+  W('P:SIG',hp(u,8),YEL);W(hp(u,1),rail('bp',4),RED);
+  W(hp(u,6),hp(n,1),PUR);W(hp(n,1),hp(n,2),PUR);
+  if(ex==='3a'){W(hp(u,2),rail('bp',5),RED);W(hp(n,3),hp(u,9),ORG)}
+  else{W(hp(u,9),rail('tp',9),RED);W(hp(n,3),hp(u,2),ORG)}
+  [3,4,5,6].forEach((q,i)=>ledHi(26+i*3,hp(u,q),BLU));
  }else if(ex==='4a'){
   railsD();const u=IC('74151',6);pwr(u);lv(u,7,0);
   [[4,1],[3,0],[2,1],[1,1],[15,0],[14,0],[13,1],[12,0]].forEach(([p,v])=>lv(u,p,v));
@@ -1842,7 +1844,7 @@ function answer(m,w){
  return'';
 }
 
-function initState(o){if(o.t==='74164')return{q:[...Array(8)].map(()=>Math.random()<.5?1:0),pc:1};return{q:[0,0,0,0],pa:1,pb:1}}
+function initState(o){if(o.t==='74164')return{q:[0,0,0,0,0,0,0,0],pc:1};return{q:[0,0,0,0],pa:1,pb:1}}
 function stepIC(o,p,val,st,out){
  switch(o.t){
  case'7400':[[1,2,3],[4,5,6],[9,10,8],[12,13,11]].forEach(([a,b,y])=>out.push([p(y),val(p(a))&&val(p(b))?0:1]));break;
@@ -1904,14 +1906,20 @@ function evDigital(){
   }
  }else if(ex==='3a'||ex==='3b'){
   const u=find('74164');C(u,'Cắm IC 74164');
-  if(u){const q=i=>N.pin(u,i),Q=[3,4,5,6,10,11,12,13].map(q);pw(u);
-   C(q(8)===SG,'Xung clock (máy phát) vào chân 8 (CLOCK)');C(q(9)!==G&&q(9)!==SG,'CLEAR (chân 9) nối +5 V (GND là xóa liên tục)');
-   const A=q(1),B=q(2);C(B===A||B===VP,'Hai ngõ vào nối tiếp A (1) và B (2) nối chung (hoặc B lên +5 V)');
-   if(ex==='3a')C(Q.includes(A),'Hồi tiếp: một ngõ ra (vd. QH, chân 13) nối về ngõ vào A');
-   else{const n=find('7400');C(n,'Cắm IC 7400 để làm cổng đảo');if(n){pw(n);const p=i=>N.pin(n,i);
-    const ok=[[1,2,3],[4,5,6],[9,10,8],[12,13,11]].some(([a,b,y])=>{const ia=p(a),ib=p(b),inp=ia===ib?ia:ia===VP?ib:ib===VP?ia:null;return inp&&Q.includes(inp)&&p(y)===A});
-    C(ok,'Hồi tiếp đảo: ngõ ra 74164 (vd. QH) → cổng NAND (2 ngõ vào chung) → ngõ vào A')}}
-   C(Q.filter(disp).length>=4,'Ít nhất 4 ngõ ra Q nối LED (qua điện trở) để quan sát');
+  if(u){const q=i=>N.pin(u,i);pw(u);
+   C(q(8)===SG,'Xung clock (máy phát) vào chân 8 (CLK)');
+   const n=find('7400');C(n,'Cắm IC 7400 (dùng 1 cổng NAND làm cổng đảo)');
+   let gy=null;if(n){pw(n);const p=i=>N.pin(n,i);
+    for(const[a,b,y]of[[1,2,3],[4,5,6],[9,10,8],[12,13,11]]){const ia=p(a),ib=p(b),inp=ia===ib?ia:ia===VP?ib:ib===VP?ia:null;if(inp&&inp===q(6)){gy=p(y);break}}}
+   C(gy,'QD (chân 6) → cổng NAND của 7400 (2 ngõ vào nối chung)');
+   if(S.ex==='3a'){
+    C(q(1)===VP&&q(2)===VP,'A (chân 1) và B (chân 2) nối +5 V');
+    C(gy&&q(9)===gy,'Ngõ ra cổng NAND → CLR (chân 9): QD vừa lên 1 là xóa về 0000 (N = 4)');
+   }else{
+    C(q(1)===VP,'A (chân 1) nối +5 V');C(q(9)===VP,'CLR (chân 9) nối +5 V');
+    C(gy&&q(2)===gy,'Ngõ ra cổng NAND → B (chân 2): dữ liệu vào = QD đảo');
+   }
+   C([3,4,5,6].every(i=>disp(q(i))),'QA, QB, QC, QD (chân 3, 4, 5, 6) mỗi ngõ nối 1 LED (qua điện trở)');
   }
  }else if(ex==='b6a'||ex==='b6b'||ex==='b6c'){
   const gates=S.comps.filter(o=>['7400','7402','7486','7408','7432','7404'].includes(o.t));
@@ -2023,8 +2031,8 @@ const HELP={
  '1c':`<b>Đề 1 – IC 7400:</b> Dao động sóng vuông dùng 2 cổng NAND (nối chung 2 ngõ vào → cổng NOT). R1, R2 từ ngõ vào mỗi cổng xuống GND; C1 từ ngõ ra cổng 1 (Q) sang ngõ vào cổng 2; C2 từ ngõ ra cổng 2 (Q̅) về ngõ vào cổng 1. Dùng R nhỏ (330 Ω – 1 kΩ) vì IC TTL.${pinTab('7400')}`,
  '2a':`<b>Đề 2 – 74LS90 Modulo 10:</b> Clock vào chân 14 (A), QA (12) nối B (1), R0(1), R0(2), R9(1), R9(2) nối GND. Hiển thị bằng 4 LED đơn: mỗi ngõ Q → Anode LED, Cathode → R 330 Ω → GND. Mạch mẫu xếp LED trái→phải = QD QC QB QA nên đọc thẳng ra số nhị phân.${pinTab('7490')}`,
  '2b':`<b>Đề 2 – 74LS90 Modulo 6:</b> Như mod 10 nhưng reset khi đếm tới 6 (0110): QB (9) → R0(1) (2), QC (8) → R0(2) (3). R9 nối GND. Muốn mod N khác: nối R0(1), R0(2) vào các Q bằng 1 của số N. Hiển thị bằng 4 LED đơn như mod 10 (trái→phải = QD QC QB QA).${pinTab('7490')}`,
- '3a':`<b>Đề 3 – 74164 ghi dịch và lặp lại:</b> Clock vào chân 8, CLEAR (9) lên +5 V, A (1) và B (2) nối chung, nối ngõ ra QH (13) về A → dữ liệu chạy vòng. Ngõ ra QA–QH nối 8 LED qua R. (74164 khi cấp nguồn có trạng thái ngẫu nhiên; kéo CLEAR xuống GND sẽ xóa về 0.)${pinTab('74164')}`,
- '3b':`<b>Đề 3 – ghi dịch và đảo lại (Johnson):</b> Như câu a nhưng QH đi qua 1 cổng NAND của 7400 (2 ngõ vào chung = cổng NOT) rồi mới về A, B. LED sẽ sáng dần 1→8 rồi tắt dần (16 trạng thái).${pinTab('74164')}${pinTab('7400')}`,
+ '3a':`<b>Đề 3 – Mạch ghi dịch và lặp lại trạng thái N = 4 (74164 + 7400):</b> VCC chân 14, GND chân 7. Clock vào chân 8 (CLK). A (1) và B (2) nối +5 V. QD (6) đi vào 1 cổng NAND của 7400 (2 ngõ vào nối chung = cổng đảo), ngõ ra cổng NAND nối CLR (9). QA–QD (3, 4, 5, 6) nối LED qua điện trở xuống GND.<br>Hoạt động: tắt hết → sáng dần QA, QB, QC → khi QD vừa lên 1 thì NAND ra 0, CLR tích cực, xóa hết về 0 → lặp lại. N = 5 thì dùng QE (10), N = 6 dùng QF (11)…${pinTab('74164')}${pinTab('7400')}`,
+ '3b':`<b>Đề 3 – Mạch ghi dịch và đảo lại trạng thái (74164 + 7400):</b> VCC chân 14, GND chân 7, CLR (9) nối +5 V. Clock vào chân 8. A (1) nối +5 V; QD (6) đi vào cổng NAND của 7400 (2 ngõ vào chung), ngõ ra NAND nối B (2) → dữ liệu vào = QD đảo. QA–QD nối LED qua điện trở.<br>Hoạt động: sáng dần (1000 → 1100 → 1110 → 1111) rồi tắt dần (0111 → 0011 → 0001 → 0000) → lặp lại, 8 trạng thái. <i>Mạch thật: khi mới cấp nguồn 74164 có thể ở trạng thái lộn xộn và LED nhảy sai thứ tự → chạm CLR (9) xuống GND một lần để xóa về 0000.</i>${pinTab('74164')}${pinTab('7400')}`,
  '4a':`<b>Đề 4 – Đa hợp 74151:</b> E̅ (7) nối GND. D0–D7 nối +5 V/GND, S2S1S0 chọn kênh: Y = D<sub>n</sub>, Y̅ = đảo. Y (5) nối LED qua R. Thử đổi S0–S2 để thấy LED đổi theo D đã chọn.${pinTab('74151')}`,
  '4b':`<b>Đề 4 – Giải mã 74138:</b> E1̅, E2̅ → GND, E3 → +5 V. A2A1A0 = n thì Y̅n = 0 (tích cực mức thấp). LED nối: +5 V → R → Anode, Cathode → Y̅ → LED n sáng.${pinTab('74138')}`,
  '4c':`<b>Đề 4 – Giải đa hợp 74138:</b> Dữ liệu đưa vào E1̅ (4) (máy phát xung hoặc dây +5 V/GND), E2̅ → GND, E3 → +5 V. A2A1A0 chọn ngõ ra nhận dữ liệu: Y̅n = dữ liệu, các ngõ khác = 1.${pinTab('74138')}`,
