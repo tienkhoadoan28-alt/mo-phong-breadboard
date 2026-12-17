@@ -330,6 +330,12 @@ body.side-closed #bSideOpen{display:block}
 .measp .mgrid button:hover{border-color:#7a8ca3}
 .measp .mnote{font-size:11px;color:#8ea0b5;margin-top:6px}
 @media(max-width:600px){.measp .mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.osc .autotop{margin-left:auto;background:linear-gradient(#ffb300,#f57c00);border:0;color:#111;font-weight:800;font-size:12px;padding:4px 12px;border-radius:8px;box-shadow:0 0 0 1px rgba(255,255,255,.15),0 2px 6px rgba(245,124,0,.35)}
+.osc .autotop:hover{background:linear-gradient(#ffc233,#ff8f1a)}
+.osc .autotop.busy{animation:autoPulse .9s ease-out}
+@keyframes autoPulse{0%{box-shadow:0 0 0 0 rgba(255,179,0,.9)}100%{box-shadow:0 0 0 12px rgba(255,179,0,0)}}
+.osc-top .seg{margin-left:6px}
 </style></head><body>
 
 <header id="topbar">
@@ -521,6 +527,7 @@ body.side-closed #bSideOpen{display:block}
   </div>
   <div class="osc">
    <div class="osc-top"><span class="led" id="scLed" title="Đang chạy"></span><b>Dao động ký</b>
+    <button id="bAutoTop" class="autotop" title="Tự chỉnh V/div, thời gian và căn sóng vào giữa màn hình">⚡ Auto Scale</button>
     <div class="seg" id="modeSeg"><button data-v="yt" class="on">Y-T</button><button data-v="xy">X-Y</button><button data-v="bode">Băng thông</button></div>
     <select id="smode" hidden><option value="yt">Y-T</option><option value="xy">X-Y</option><option value="bode">Giản đồ băng thông</option></select></div>
    <div class="screen"><canvas id="scope" width="560" height="350"></canvas>
@@ -1641,13 +1648,15 @@ function stats(arr,dt){
  let f=null;if(mx-mn>0.05){const cr=[];for(let i=1;i<arr.length;i++)if(arr[i-1]<mid&&arr[i]>=mid)cr.push(i);if(cr.length>=2)f=(cr.length-1)/((cr[cr.length-1]-cr[0])*dt)}
  return{mx,mn,f};
 }
+function fitV(fr){if(!fr)return false;let ok=false;for(const[k,id]of[['a','#v1'],['b','#v2']]){const arr=fr[k];if(!arr||arr[0]==null)continue;let hi=-1e9,lo=1e9;for(const v of arr){if(v>hi)hi=v;if(v<lo)lo=v}const half=Math.max((hi-lo)/2,0.01);$(id).value=String(VD.find(v=>v*3.4>=half)||10);setPos(k,-((hi+lo)/2)/+$(id).value);ok=true}return ok}
 function autoScale(){
  let T=null;if(FG.w!=='ttl'&&SIM.nets&&SC.fr){const s=stats(SC.fr.a,SIM.dt)||stats(SC.fr.b,SIM.dt);if(s&&s.f)T=1/s.f}
  const pr=MODEL&&period(MODEL);if(pr)T=pr.T;if(!T)T=1/Math.max(0.1,FG.f);
+ const old=SC.fr;fitV(old);   // chỉnh ngay bằng khung sóng đang có
  const want=T*2.5/10*1e3;$('#td').value=String(TD.find(v=>v>=want)||TD[TD.length-1]);setDt();
- let tries=0;const fit=()=>{if(!SC.fr){if(++tries<40)setTimeout(fit,100);return}for(const[k,id]of[['a','#v1'],['b','#v2']]){const arr=SC.fr[k];if(!arr||arr[0]==null)continue;const hi=Math.max(...arr),lo=Math.min(...arr),half=Math.max((hi-lo)/2,0.01);$(id).value=String(VD.find(v=>v*3.4>=half)||10);setPos(k,-((hi+lo)/2)/+$(id).value)}};setTimeout(fit,150);
+ let tries=0;const fit=()=>{if(!SC.fr){if(++tries<100)setTimeout(fit,100);return}fitV(SC.fr)};setTimeout(fit,150);   // tinh chỉnh khi có khung mới
 }
-$('#bAuto').onclick=autoScale;
+$('#bAuto').onclick=autoScale;$('#bAutoTop').onclick=()=>{autoScale();const t=$('#bAutoTop');t.classList.add('busy');setTimeout(()=>t.classList.remove('busy'),900)};
 $('#bAns').onclick=()=>{showAns=!showAns;$('#ans').style.display=showAns?'block':'none';$('#bAns').textContent=showAns?'🙈 Ẩn đáp số':'🔍 Hiện đáp số lý thuyết (theo linh kiện bạn cắm)'};
 function drawScope(){
  const cv=$('#scope'),g=cv.getContext('2d'),W=cv.width,H=cv.height,dx=W/10,dy=H/8;
