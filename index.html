@@ -304,6 +304,32 @@ g.pot{cursor:grab}.vrpost{cursor:pointer}
 #bSideOpen:hover{background:var(--blue-d)}
 body.side-closed #side{display:none}
 body.side-closed #bSideOpen{display:block}
+
+.knob.pos button,.knob.hpos button{width:24px;height:24px;font-size:11px}
+.knob.hpos .pv{font:11px Consolas,monospace;color:#fff;min-width:46px;text-align:center}
+.knob.hpos .ctr{width:24px;background:#2d5b9a;border-color:#3f74bd}
+.knob.pos .pv{font:11px Consolas,monospace;color:#fff;min-width:46px;text-align:center}
+.knob.pos .ctr{width:auto;height:24px;border-radius:12px;padding:0 9px;font-size:11px;font-weight:600;background:#2d5b9a;border-color:#3f74bd}
+.knob.pos .ctr:hover{background:#3a6fb8}
+.poshint{position:absolute;right:12px;top:28px;font-size:10.5px;color:#7f93a8;pointer-events:none}
+
+/* ===== MEAS ===== */
+.osc .measb{background:#384352;border:1px solid #4a5666;color:#fff;font-weight:600}
+.osc .measb:hover,.osc .measb.on{background:#5a3fb0;border-color:#7a5fd0}
+.measp{display:none;margin-top:8px;background:#232b36;border:1px solid #3a4655;border-radius:10px;padding:8px 10px;color:#dfe7f2}
+.measp.open{display:block}
+.measp .mh{display:flex;align-items:center;gap:6px;margin-bottom:6px}.measp .mh .sp{flex:1}
+.measp .mh button{background:#384352;border:1px solid #4a5666;color:#fff;padding:2px 9px;font-size:12px}
+.measp .mrow{display:flex;align-items:center;gap:6px;font-size:12px;margin-bottom:6px}
+.measp .mrow button{background:#11161d;border:1px solid #3a4655;color:#9fb0c4;padding:3px 12px;font-weight:700}
+.measp .mrow button.on{background:var(--cc);color:#111;border-color:var(--cc)}
+.measp .mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.measp .mgrid button{background:#11161d;border:1px solid #3a4655;color:#dfe7f2;padding:5px 4px;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15}
+.measp .mgrid button b{font:600 12px Consolas,monospace}.measp .mgrid button i{font-style:normal;font-size:10.5px;color:#8ea0b5}
+.measp .mgrid button.on{background:#5a3fb0;border-color:#9b82ff}.measp .mgrid button.on i{color:#e6dcff}
+.measp .mgrid button:hover{border-color:#7a8ca3}
+.measp .mnote{font-size:11px;color:#8ea0b5;margin-top:6px}
+@media(max-width:600px){.measp .mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style></head><body>
 
 <header id="topbar">
@@ -498,17 +524,22 @@ body.side-closed #bSideOpen{display:block}
     <div class="seg" id="modeSeg"><button data-v="yt" class="on">Y-T</button><button data-v="xy">X-Y</button><button data-v="bode">Băng thông</button></div>
     <select id="smode" hidden><option value="yt">Y-T</option><option value="xy">X-Y</option><option value="bode">Giản đồ băng thông</option></select></div>
    <div class="screen"><canvas id="scope" width="560" height="350"></canvas>
+    <div class="poshint">Kéo chuột trên màn hình để dời sóng (lên/xuống, trái/phải) · bấm đúp để căn giữa</div>
     <div class="hint" id="scHint"><div><b>Chưa có que đo</b><br>Chuột phải (điện thoại: nhấn giữ) vào một lỗ hoặc chân linh kiện<br>→ chọn <span class="c1">📈 Xem trên CH1</span> / <span class="c2">📈 Xem trên CH2</span></div></div></div>
    <div class="chs">
     <div class="ch c1"><div class="chh"><label class="tg"><input type="checkbox" id="sh1" checked><span>CH1</span></label><span class="src" id="src1"></span><button class="x" id="x1" title="Bỏ que đo ảo CH1">✕</button></div>
      <div class="knob"><button data-k="v1" data-d="-1" title="Phóng to">−</button><select id="v1"></select><span>V/div</span><button data-k="v1" data-d="1" title="Thu nhỏ">+</button></div>
+     <div class="knob pos"><span>Vị trí</span><button data-pos="a" data-d="1" title="Dời sóng CH1 lên">▲</button><button data-pos="a" data-d="-1" title="Dời sóng CH1 xuống">▼</button><b id="pa" class="pv">0.0 ô</b><button class="ctr" data-ctr="a" title="Căn sóng CH1 về giữa màn hình">⊕ Giữa</button></div>
      <div class="chips" id="m1"></div></div>
     <div class="ch c2"><div class="chh"><label class="tg"><input type="checkbox" id="sh2" checked><span>CH2</span></label><span class="src" id="src2"></span><button class="x" id="x2" title="Bỏ que đo ảo CH2">✕</button></div>
      <div class="knob"><button data-k="v2" data-d="-1" title="Phóng to">−</button><select id="v2"></select><span>V/div</span><button data-k="v2" data-d="1" title="Thu nhỏ">+</button></div>
+     <div class="knob pos"><span>Vị trí</span><button data-pos="b" data-d="1" title="Dời sóng CH2 lên">▲</button><button data-pos="b" data-d="-1" title="Dời sóng CH2 xuống">▼</button><b id="pb" class="pv">0.0 ô</b><button class="ctr" data-ctr="b" title="Căn sóng CH2 về giữa màn hình">⊕ Giữa</button></div>
      <div class="chips" id="m2"></div></div>
    </div>
    <div class="osc-bot"><div class="knob"><span>⏱</span><button data-k="td" data-d="-1">−</button><select id="td"></select><span>ms/div</span><button data-k="td" data-d="1">+</button></div>
-    <button id="bAuto" class="auto" title="Tự chỉnh V/div và thời gian cho vừa màn hình">⚡ Auto</button><button id="bRst">⟲ Reset mạch</button></div>
+    <div class="knob hpos"><span>↔</span><button data-hs="-1" title="Dời sóng sang trái">◀</button><b id="ph" class="pv">0.0 ô</b><button data-hs="1" title="Dời sóng sang phải">▶</button><button class="ctr" id="bH0" title="Đưa sóng về vị trí ngang ban đầu">⊕</button></div>
+    <button id="bMeas" class="measb" title="Chọn thông số đo hiển thị trên màn hình (giống nút Measure của máy thật)">📏 Meas</button><button id="bAuto" class="auto" title="Tự chỉnh V/div và thời gian cho vừa màn hình">⚡ Auto</button><button id="bRst">⟲ Reset mạch</button></div>
+   <div id="measPanel" class="measp"></div>
    <div class="meas" id="meas"></div>
   </div>
   <button id="bAns" style="margin-top:8px">🔍 Hiện đáp số lý thuyết (theo linh kiện bạn cắm)</button>
@@ -1614,7 +1645,7 @@ function autoScale(){
  let T=null;if(FG.w!=='ttl'&&SIM.nets&&SC.fr){const s=stats(SC.fr.a,SIM.dt)||stats(SC.fr.b,SIM.dt);if(s&&s.f)T=1/s.f}
  const pr=MODEL&&period(MODEL);if(pr)T=pr.T;if(!T)T=1/Math.max(0.1,FG.f);
  const want=T*2.5/10*1e3;$('#td').value=String(TD.find(v=>v>=want)||TD[TD.length-1]);setDt();
- setTimeout(()=>{if(!SC.fr)return;for(const[k,id]of[['a','#v1'],['b','#v2']]){const arr=SC.fr[k];if(!arr||arr[0]==null)continue;const mx=Math.max(...arr.map(Math.abs))||1;$(id).value=String(VD.find(v=>v*3.6>=mx)||5)}},700);
+ let tries=0;const fit=()=>{if(!SC.fr){if(++tries<40)setTimeout(fit,100);return}for(const[k,id]of[['a','#v1'],['b','#v2']]){const arr=SC.fr[k];if(!arr||arr[0]==null)continue;const hi=Math.max(...arr),lo=Math.min(...arr),half=Math.max((hi-lo)/2,0.01);$(id).value=String(VD.find(v=>v*3.4>=half)||10);setPos(k,-((hi+lo)/2)/+$(id).value)}};setTimeout(fit,150);
 }
 $('#bAuto').onclick=autoScale;
 $('#bAns').onclick=()=>{showAns=!showAns;$('#ans').style.display=showAns?'block':'none';$('#bAns').textContent=showAns?'🙈 Ẩn đáp số':'🔍 Hiện đáp số lý thuyết (theo linh kiện bạn cắm)'};
@@ -1629,13 +1660,15 @@ function drawScope(){
  g.strokeStyle='#3c6b52';g.beginPath();g.moveTo(W/2,0);g.lineTo(W/2,H);g.moveTo(0,H/2);g.lineTo(W,H/2);g.stroke();
  const v1=+$('#v1').value,v2=+$('#v2').value,xy=mode==='xy',slow=+$('#td').value>=50;
  const fr=slow&&SC.state==='acq'?{a:SC.acq[0],b:SC.acq[1]}:SC.fr;
- const Yv=(v,vd)=>H/2-v/vd*dy;g.lineWidth=2;
+ const PS=SC.pos||{a:0,b:0},Yv=(v,vd,k)=>H/2-(v/vd+(k?PS[k]:0))*dy,HX=xy?0:(SC.hpos||0)*dx;g.lineWidth=2;
  if(fr){
-  if(xy){if(fr.a[0]!=null&&fr.b[0]!=null){g.strokeStyle='#7CFC00';g.beginPath();fr.a.forEach((a,i)=>{const x=W/2+a/v1*dx,y=Yv(fr.b[i],v2);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()}}
-  else for(const[arr,col,vd,on]of[[fr.a,'#ffeb3b',v1,SC.show.a],[fr.b,'#00e5ff',v2,SC.show.b]]){if(!on||!arr.length||arr[0]==null)continue;g.strokeStyle=col;g.shadowColor=col;g.shadowBlur=8;g.beginPath();arr.forEach((v,i)=>{const x=i/(SC.N-1)*W,y=Yv(v,vd);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.shadowBlur=0;
-   g.fillStyle=col;g.beginPath();const y0=Math.max(6,Math.min(H-6,Yv(0,vd)));g.moveTo(0,y0-6);g.lineTo(9,y0);g.lineTo(0,y0+6);g.fill()}
+  if(xy){if(fr.a[0]!=null&&fr.b[0]!=null){g.strokeStyle='#7CFC00';g.beginPath();fr.a.forEach((a,i)=>{const x=W/2+(a/v1+PS.a)*dx,y=Yv(fr.b[i],v2,'b');i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()}}
+  else for(const[arr,col,vd,on,kk]of[[fr.a,'#ffeb3b',v1,SC.show.a,'a'],[fr.b,'#00e5ff',v2,SC.show.b,'b']]){if(!on||!arr.length||arr[0]==null)continue;g.strokeStyle=col;g.shadowColor=col;g.shadowBlur=SC.drag===kk?14:8;g.lineWidth=SC.drag===kk?3:2;g.beginPath();arr.forEach((v,i)=>{const x=i/(SC.N-1)*W+HX,y=Yv(v,vd,kk);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.shadowBlur=0;
+   g.lineWidth=2;g.fillStyle=col;g.beginPath();const y0=Math.max(6,Math.min(H-6,Yv(0,vd,kk)));g.moveTo(0,y0-6);g.lineTo(9,y0);g.lineTo(0,y0+6);g.fill();g.font='10px Consolas';g.fillText(kk==='a'?'1':'2',11,y0+4)}
  }
- if(SC.cur&&fr&&!xy){const cx=SC.cur.x*W,cy=SC.cur.y*H,i=Math.round(SC.cur.x*(SC.N-1)),tt=SC.cur.x*10*+$('#td').value;g.strokeStyle='rgba(255,255,255,.45)';g.setLineDash([4,4]);g.lineWidth=1;g.beginPath();g.moveTo(cx,0);g.lineTo(cx,H);g.moveTo(0,cy);g.lineTo(W,cy);g.stroke();g.setLineDash([]);
+ drawMeas(g,W,H);
+ if(HX){g.fillStyle='#ff9800';const tx=Math.max(6,Math.min(W-6,HX));g.beginPath();g.moveTo(tx-6,0);g.lineTo(tx+6,0);g.lineTo(tx,9);g.fill()}
+ if(SC.cur&&fr&&!xy){const cx=SC.cur.x*W,cy=SC.cur.y*H,i=Math.max(0,Math.min(SC.N-1,Math.round((cx-HX)/W*(SC.N-1)))),tt=(cx-HX)/W*10*+$('#td').value;g.strokeStyle='rgba(255,255,255,.45)';g.setLineDash([4,4]);g.lineWidth=1;g.beginPath();g.moveTo(cx,0);g.lineTo(cx,H);g.moveTo(0,cy);g.lineTo(W,cy);g.stroke();g.setLineDash([]);
   const a=fr.a[i],b=fr.b[i];let lines=[`t = ${tt.toFixed(tt<1?3:2)} ms`];if(a!=null&&SC.show.a)lines.push(`CH1 = ${a.toFixed(2)} V`);if(b!=null&&SC.show.b)lines.push(`CH2 = ${b.toFixed(2)} V`);
   g.font='12px Consolas';const bw=118,bx=cx+bw+12>W?cx-bw-8:cx+8,by=Math.min(H-lines.length*15-10,Math.max(20,cy+8));g.fillStyle='rgba(0,0,0,.7)';g.fillRect(bx,by,bw,lines.length*15+6);lines.forEach((l,k)=>{g.fillStyle=k===0?'#fff':k===1&&a!=null&&SC.show.a?'#ffeb3b':'#00e5ff';g.fillText(l,bx+6,by+15+k*15)})}
  g.font='12px Consolas';g.fillStyle='#ffeb3b';g.fillText(`CH1 ${v1}V/div`,6,14);g.fillStyle='#00e5ff';g.fillText(`CH2 ${v2}V/div`,110,14);
@@ -1837,6 +1870,71 @@ $('#bSideClose').onclick=()=>setSide(true);$('#bSideOpen').onclick=()=>setSide(f
 try{if(localStorage.getItem('bbsim-sideClosed')==='1')document.body.classList.add('side-closed')}catch(e){}
 
 $('#pval').onchange=()=>{const o=S.comps.find(o=>o.id===selected);if(o&&o.t==='p'){snapshot();o.v=+$('#pval').value;changed();msg('Đã đổi biến trở thành '+fmtR(o.v)+'Ω.')}};
+
+
+/* ---------- dời sóng lên/xuống, căn giữa ---------- */
+SC.pos={a:0,b:0};SC.drag=null;SC.hpos=0;
+function setH(v){SC.hpos=Math.max(-10,Math.min(10,Math.round(v*10)/10));const el=$('#ph');if(el)el.textContent=(SC.hpos>0?'+':'')+SC.hpos.toFixed(1)+' ô'}
+document.querySelectorAll('[data-hs]').forEach(b=>b.onclick=()=>setH(SC.hpos+0.5*(+b.dataset.hs)));
+function vdOf(k){return+$(k==='a'?'#v1':'#v2').value}
+function setPos(k,v){SC.pos[k]=Math.max(-8,Math.min(8,Math.round(v*10)/10));const el=$('#p'+k);if(el)el.textContent=(SC.pos[k]>0?'+':'')+SC.pos[k].toFixed(1)+' ô'}
+function centerCh(k){const f=SC.fr,arr=f&&f[k];if(!arr||arr[0]==null)return false;let mx=-1e9,mn=1e9;for(const v of arr){if(v>mx)mx=v;if(v<mn)mn=v}setPos(k,-((mx+mn)/2)/vdOf(k));return true}
+function centerAll(){const a=centerCh('a'),b=centerCh('b');msg(a||b?'Đã căn sóng về giữa màn hình dao động ký.':'Chưa có sóng để căn — nối que đo CH1/CH2 trước.')}
+document.querySelectorAll('[data-pos]').forEach(b=>b.onclick=()=>{const k=b.dataset.pos;setPos(k,SC.pos[k]+0.2*(+b.dataset.d))});
+document.querySelectorAll('[data-ctr]').forEach(b=>b.onclick=()=>{if(!centerCh(b.dataset.ctr))msg('Kênh này chưa có sóng để căn giữa.')});
+{const cv=$('#scope');let D=null;
+ const near=e=>{const r=cv.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height,f=SC.fr;if(!f)return null;
+  const i=Math.max(0,Math.min(SC.N-1,Math.round(fx*(SC.N-1))));let best=null,bd=1e9;
+  for(const k of['a','b']){const arr=f[k];if(!arr||arr[0]==null||!SC.show[k])continue;const y=0.5-((arr[i]/vdOf(k))+SC.pos[k])/8;const d=Math.abs(y-fy);if(d<bd){bd=d;best=k}}return best};
+ cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||$('#smode').value==='bode')return;const k=near(e);if(!k)return;const rr=cv.getBoundingClientRect();D={k,y:e.clientY,x:e.clientX,p:SC.pos[k],hp:SC.hpos,h:rr.height,w:rr.width};SC.drag=k;cv.setPointerCapture(e.pointerId);cv.style.cursor='move';e.preventDefault()});
+ cv.addEventListener('pointermove',e=>{if(!D)return;setPos(D.k,D.p-(e.clientY-D.y)/(D.h/8));if($('#smode').value!=='xy')setH(D.hp+(e.clientX-D.x)/(D.w/10))});
+ const up=()=>{if(!D)return;D=null;SC.drag=null;cv.style.cursor=''};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ cv.addEventListener('dblclick',centerAll);}
+
+
+/* ---------- MEAS: chọn kênh và thông số đo ---------- */
+const MEASDEF=[['freq','Tần số','Freq'],['period','Chu kỳ','Period'],['vpp','Đỉnh–đỉnh','Vpp'],['vmax','Cực đại','Max'],['vmin','Cực tiểu','Min'],
+ ['vamp','Biên độ (Vpp/2)','Vamp/2'],['vavg','Trung bình','Avg'],['vrms','Hiệu dụng','Vrms'],['dutyp','Duty +','+Duty'],['dutyn','Duty −','−Duty'],['widthp','Độ rộng +','+Width'],['widthn','Độ rộng −','−Width']];
+let MEAS=[];try{MEAS=JSON.parse(localStorage.getItem('bbsim-meas')||'[]')}catch(e){MEAS=[]}
+let MEASCH='a';
+function measCalc(arr,dt){
+ if(!arr||!arr.length||arr[0]==null)return null;
+ let mx=-1e9,mn=1e9,sum=0,sq=0;for(const v of arr){if(v>mx)mx=v;if(v<mn)mn=v;sum+=v;sq+=v*v}
+ const n=arr.length,o={vmax:mx,vmin:mn,vpp:mx-mn,vamp:(mx-mn)/2,vavg:sum/n,vrms:Math.sqrt(sq/n)};
+ if(mx-mn>0.05){const mid=(mx+mn)/2,cr=[];for(let i=1;i<n;i++)if(arr[i-1]<mid&&arr[i]>=mid)cr.push(i);
+  if(cr.length>=2){const a=cr[0],b=cr[cr.length-1],span=b-a,T=span/(cr.length-1)*dt;let hi=0;for(let i=a;i<b;i++)if(arr[i]>=mid)hi++;
+   const d=hi/span;o.period=T;o.freq=1/T;o.dutyp=d*100;o.dutyn=(1-d)*100;o.widthp=d*T;o.widthn=(1-d)*T;
+   // trung bình, hiệu dụng lấy trên số chu kỳ trọn vẹn cho chính xác
+   let s2=0,q2=0;for(let i=a;i<b;i++){s2+=arr[i];q2+=arr[i]*arr[i]}o.vavg=s2/span;o.vrms=Math.sqrt(q2/span)}}
+ return o;
+}
+function measFmt(k,v){if(v==null||!isFinite(v))return'—';
+ if(k==='freq')return fmtF(v);if(k==='period'||k==='widthp'||k==='widthn')return fmtT(v);if(k==='dutyp'||k==='dutyn')return v.toFixed(1)+' %';
+ return(Math.abs(v)<1?(v*1000).toFixed(0)+' mV':v.toFixed(2)+' V')}
+function drawMeas(g,W,H){
+ if(!MEAS.length||$('#smode').value==='bode')return;const f=SC.fr;const cache={};
+ const cols=4,bw=(W-8)/cols,bh=30,rows=Math.ceil(MEAS.length/cols),y0=H-rows*(bh+3)-3;
+ MEAS.forEach((m,i)=>{const r=Math.floor(i/cols),c=i%cols,x=4+c*bw,y=y0+r*(bh+3);
+  if(!(m.ch in cache))cache[m.ch]=f?measCalc(f[m.ch],SIM.dt):null;const res=cache[m.ch];const def=MEASDEF.find(d=>d[0]===m.k);
+  g.fillStyle='rgba(6,14,10,.82)';g.fillRect(x,y,bw-4,bh);g.strokeStyle=m.ch==='a'?'#ffeb3b':'#00e5ff';g.lineWidth=1;g.strokeRect(x+.5,y+.5,bw-5,bh-1);
+  g.font='10px Consolas';g.fillStyle=m.ch==='a'?'#ffeb3b':'#00e5ff';g.fillText((m.ch==='a'?'CH1 ':'CH2 ')+(def?def[2]:m.k),x+5,y+11);
+  g.font='bold 13px Consolas';g.fillStyle='#fff';g.fillText(measFmt(m.k,res?res[m.k]:null),x+5,y+25)});
+}
+function measSave(){try{localStorage.setItem('bbsim-meas',JSON.stringify(MEAS))}catch(e){}}
+function measPanel(){
+ const el=$('#measPanel');
+ el.innerHTML=`<div class="mh"><b>📏 Đo thông số</b><span class="sp"></span><button data-mx="clear">Xóa hết</button><button data-mx="close">✕</button></div>
+  <div class="mrow"><span>Kênh:</span><button data-mch="a" class="${MEASCH==='a'?'on':''}" style="--cc:#fdd835">CH1</button><button data-mch="b" class="${MEASCH==='b'?'on':''}" style="--cc:#00bcd4">CH2</button></div>
+  <div class="mgrid">${MEASDEF.map(([k,vn,en])=>`<button data-mk="${k}" class="${MEAS.some(m=>m.ch===MEASCH&&m.k===k)?'on':''}"><b>${en}</b><i>${vn}</i></button>`).join('')}</div>
+  <div class="mnote">Bấm để bật/tắt (tối đa 8 số đo). Số đo hiện ở cuối màn hình, tính trên khung sóng đang hiển thị.</div>`;
+ el.querySelectorAll('[data-mch]').forEach(b=>b.onclick=()=>{MEASCH=b.dataset.mch;measPanel()});
+ el.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{const k=b.dataset.mk,i=MEAS.findIndex(m=>m.ch===MEASCH&&m.k===k);
+  if(i>=0)MEAS.splice(i,1);else{if(MEAS.length>=8){msg('Tối đa 8 số đo — tắt bớt số đo cũ trước.',1);return}MEAS.push({ch:MEASCH,k})}measSave();measPanel()});
+ el.querySelector('[data-mx="clear"]').onclick=()=>{MEAS=[];measSave();measPanel()};
+ el.querySelector('[data-mx="close"]').onclick=()=>el.classList.remove('open');
+}
+$('#bH0').onclick=()=>setH(0);
+$('#bMeas').onclick=()=>{const el=$('#measPanel');const op=!el.classList.contains('open');el.classList.toggle('open',op);$('#bMeas').classList.toggle('on',op);if(op)measPanel()};
 
 /* ---------- function generator UI ---------- */
 function fgUI(){FG.w=$('#fgW').value;FG.f=Math.max(0.01,+$('#fgF').value||1);FG.vpp=+$('#fgA').value;FG.off=+$('#fgO').value;$('#fgAv').textContent=FG.vpp;$('#fgOv').textContent=FG.off;
@@ -2179,7 +2277,7 @@ function renderDS(){
 /* ---------- exercise switching ---------- */
 const DEFS={b1:['sin',1000,2,10,5,5],b2a:['sin',1000,2,10,5,5],b2b:['sin',1000,2,10,5,5],b3:['sin',1000,0.02,0.5,0.01,0.5],b4:['sin',1000,0.02,0.5,0.01,0.1],b5a:['sin',1000,0.2,0.5,0.1,1],b5b:['sin',1000,0.2,0.5,0.1,1],free:['sin',1000,2,0.5,1,1],'8a':['sin',1000,4,0.2,1,2],'8b':['sin',1000,2,0.2,0.5,0.5],'7a':['sin',1000,2,0.2,0.5,0.5],'7b':['sin',1000,2,0.2,0.5,0.5],
  '6a':['sin',1000,2,0.5,2,1],'6b':['sin',1000,2,0.2,2,1],'1a':['sin',1000,2,5,2,1],'1d':['ttl',0.2,5,500,5,5],'1b':['sin',1000,2,5,2,1],'1c':['sin',1000,2,20,2,2]};
-function applyInst(d){$('#fgW').value=d[0];$('#fgF').value=d[1];$('#fgA').value=d[2];$('#fgO').value=0;$('#td').value=String(d[3]);$('#v1').value=String(d[4]);$('#v2').value=String(d[5]);fgUI();setDt()}
+function applyInst(d){if(SC.pos){setPos('a',0);setPos('b',0);setH(0)}$('#fgW').value=d[0];$('#fgF').value=d[1];$('#fgA').value=d[2];$('#fgO').value=0;$('#td').value=String(d[3]);$('#v1').value=String(d[4]);$('#v2').value=String(d[5]);fgUI();setDt()}
 function loadEx(ex,comps){
  S.ex=ex;undo=[];pending=null;selected=null;if(window.PROBE)PROBE.CH1=PROBE.CH2=null;$('#ex').value=ex;LASTSIG='';
  if(comps)S.comps=comps;else try{S.comps=JSON.parse(lsGet('bbsim-'+ex)||'[]')}catch(e){S.comps=[]}
