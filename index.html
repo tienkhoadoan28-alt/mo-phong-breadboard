@@ -336,6 +336,13 @@ body.side-closed #bSideOpen{display:block}
 .osc .autotop.busy{animation:autoPulse .9s ease-out}
 @keyframes autoPulse{0%{box-shadow:0 0 0 0 rgba(255,179,0,.9)}100%{box-shadow:0 0 0 12px rgba(255,179,0,0)}}
 .osc-top .seg{margin-left:6px}
+
+/* ===== Núm xoay tần số ===== */
+.fknob{display:inline-flex;align-items:center;gap:6px;cursor:ns-resize;user-select:none;touch-action:none;outline:none;vertical-align:middle}
+.fknob .kdial{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#90a4ae,#37474f 70%,#263238);border:2px solid #1c2730;box-shadow:0 2px 5px rgba(0,0,0,.35),inset 0 1px 2px rgba(255,255,255,.25);position:relative;transition:transform .05s linear}
+.fknob .kdial i{position:absolute;left:50%;top:3px;width:4px;height:13px;margin-left:-2px;border-radius:2px;background:#ffca28;box-shadow:0 0 4px #ffca28}
+.fknob .kval{font:600 12px Consolas,monospace;color:#b26a00;min-width:62px}
+.fknob:hover .kdial,.fknob.drag .kdial,.fknob:focus .kdial{border-color:#f57c00;box-shadow:0 0 0 3px rgba(245,124,0,.25),0 2px 5px rgba(0,0,0,.35)}
 </style></head><body>
 
 <header id="topbar">
@@ -520,7 +527,8 @@ body.side-closed #bSideOpen{display:block}
  <section id="instA"><h3>📟 Máy phát sóng &amp; Dao động ký <span class="sp"></span><button id="bFloat" class="mini" title="Tách dao động ký thành cửa sổ nổi để vừa lắp mạch vừa xem sóng">⧉ Cửa sổ nổi</button></h3>
   <div class="fgc"><div class="cap2">〰 Máy phát sóng</div>
    <div class="row"><label>Dạng sóng <select id="fgW"><option value="sin">Sin</option><option value="sq">Vuông</option><option value="tri">Tam giác</option><option value="ttl">Xung TTL 0–5 V</option></select></label>
-    <label>Tần số <input id="fgF" type="number" value="1000" min="0.01" step="any" style="width:80px"> Hz</label></div>
+    <label>Tần số <input id="fgF" type="number" value="1000" min="0.01" step="any" style="width:80px"> Hz</label>
+    <div class="fknob" id="fKnob" tabindex="0" title="Núm tần số: kéo lên/xuống (hoặc lăn chuột) để chỉnh; giữ Shift để chỉnh mịn; phím ↑ ↓ cũng được. Bấm đúp để về 1 kHz."><div class="kdial"><i></i></div><span class="kval" id="fKval">1 kHz</span></div></div>
    <div class="row" id="fgAmpRow"><label>Biên độ <input id="fgA" type="number" min="0" max="20" step="0.01" value="4" style="width:70px"><b id="fgAv" style="display:none">4</b> V<sub>pp</sub></label>
    <label>Offset <input id="fgO" type="range" min="-5" max="5" step="0.1" value="0"> <b id="fgOv">0</b> V</label></div>
    <div class="row" id="fgTtlRow" style="display:none"><button id="bPulse">⎍ Bấm 1 xung</button><button id="bAutoClk" disabled>↻ Xung tự động</button></div>
@@ -1988,9 +1996,24 @@ $('#bH0').onclick=()=>setH(0);
 $('#bMeas').onclick=()=>{const el=$('#measPanel');const op=!el.classList.contains('open');el.classList.toggle('open',op);$('#bMeas').classList.toggle('on',op);if(op)measPanel()};
 
 /* ---------- function generator UI ---------- */
-function fgUI(){FG.w=$('#fgW').value;FG.f=Math.max(0.01,+$('#fgF').value||1);FG.vpp=+$('#fgA').value;FG.off=+$('#fgO').value;$('#fgAv').textContent=FG.vpp;$('#fgOv').textContent=FG.off;
+function fgUI(){setTimeout(fKnobShow,0);FG.w=$('#fgW').value;FG.f=Math.max(0.01,+$('#fgF').value||1);FG.vpp=+$('#fgA').value;FG.off=+$('#fgO').value;$('#fgAv').textContent=FG.vpp;$('#fgOv').textContent=FG.off;
  const ttl=FG.w==='ttl';$('#fgAmpRow').style.display=ttl?'none':'';$('#fgTtlRow').style.display=ttl?'':'none';if(!ttl)FG.manual=false;$('#bAutoClk').disabled=!FG.manual}
 ['#fgW','#fgF','#fgA','#fgO'].forEach(i=>{$(i).oninput=fgUI;$(i).onchange=fgUI});
+/* ---------- núm xoay tần số máy phát (thang log 0.1 Hz – 100 kHz) ---------- */
+const FKMIN=-1,FKMAX=5;
+function fKnobShow(){const f=Math.max(0.01,+$('#fgF').value||1),lf=Math.max(FKMIN,Math.min(FKMAX,Math.log10(f)));
+ const ang=-135+(lf-FKMIN)/(FKMAX-FKMIN)*270;const d=document.querySelector('#fKnob .kdial');if(d)d.style.transform=`rotate(${ang}deg)`;
+ const v=$('#fKval');if(v)v.textContent=fmtF(f).replace('.00 ',' ')}
+function fKnobSet(lf){lf=Math.max(FKMIN,Math.min(FKMAX,lf));let f=10**lf;f=+f.toPrecision(f<1?2:3);$('#fgF').value=f;fgUI();fKnobShow()}
+{const k=$('#fKnob');let D=null;
+ k.addEventListener('pointerdown',e=>{D={y:e.clientY,x:e.clientX,lf:Math.log10(Math.max(0.01,+$('#fgF').value||1))};k.setPointerCapture(e.pointerId);k.classList.add('drag');e.preventDefault()});
+ k.addEventListener('pointermove',e=>{if(!D)return;const px=(D.y-e.clientY)+(e.clientX-D.x)*0.5;fKnobSet(D.lf+px/(e.shiftKey?1500:150))});
+ const up=()=>{D=null;k.classList.remove('drag')};k.addEventListener('pointerup',up);k.addEventListener('pointercancel',up);
+ k.addEventListener('wheel',e=>{e.preventDefault();const lf=Math.log10(Math.max(0.01,+$('#fgF').value||1));fKnobSet(lf+(e.deltaY<0?1:-1)*(e.shiftKey?0.002:0.02))},{passive:false});
+ k.addEventListener('keydown',e=>{if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;e.preventDefault();e.stopPropagation();const lf=Math.log10(Math.max(0.01,+$('#fgF').value||1));fKnobSet(lf+(e.key==='ArrowUp'?1:-1)*(e.shiftKey?0.002:0.02))});
+ k.addEventListener('dblclick',()=>fKnobSet(3));
+ fKnobShow();}
+
 $('#bPulse').onclick=()=>{if(FG.w!=='ttl'){$('#fgW').value='ttl';fgUI()}FG.manual=true;FG.lvl=0;$('#bAutoClk').disabled=false;setTimeout(()=>{FG.lvl=1},300)};
 $('#bAutoClk').onclick=()=>{FG.manual=false;FG.lvl=1;$('#bAutoClk').disabled=true};
 $('#bRun').onclick=()=>{SIM.run=!SIM.run;$('#bRun').textContent=SIM.run?'⏸ Tạm dừng':'▶ Chạy'};
