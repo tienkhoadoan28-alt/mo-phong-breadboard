@@ -1099,14 +1099,13 @@ function REF(ex,oneR){
   Cp(hp(u,2),'bn21',1e-6);Cp(hp(u,5),'tn23',1e-8);
   W('P:CH1',hp(u,3),YEL);W('P:CH2',hp(u,6),CYN);
  }else if(ex==='1c'){
-  // Theo tài liệu: A (chân 2), C (chân 5) lên +5 V; B (chân 1), D (chân 4) nhận R xuống GND và tụ từ cổng kia.
-  // Dùng linh kiện có trong bộ: R = 2 × 330 Ω nối tiếp (660 Ω), C = 104 (100 nF).
-  railsD();const u=IC('7400',20);pwr(u);
-  W(hp(u,2),rail('bp',21),RED);W(hp(u,5),rail('bp',24),RED);
-  R(hp(u,1),'j15',330);R('i15',rail('bn',15),330);
-  R(hp(u,4),'j28',330);R('i28',rail('bn',28),330);
-  Cp(hp(u,3),hp(u,4),1e-7);Cp(hp(u,6),hp(u,1),1e-7);
-  W('P:CH1',hp(u,3),YEL);W('P:CH2',hp(u,6),CYN);
+  // Theo mạch của người dùng: 7400 ở cột 20; chân 2, 5 lên +5 V; R 1 kΩ từ chân 1, 4 xuống GND;
+  // C 100 nF: chân 3 → chân 4 (hàng g), chân 6 → chân 1 (hàng h).
+  railsD();IC('7400',20);W('tp20','d20',RED);W('h26','bn26',BLK);
+  W('i21','bp21',RED);W('i24','bp24',RED);
+  R('j20','bn20',1000);R('j23','bn23',1000);
+  Cp('g22','g23',1e-7);Cp('h20','h25',1e-7);
+  W('P:CH1','i22',YEL);W('P:CH2','i25',CYN);
  }else if(ex==='3a'||ex==='3b'){
   // Theo file Word: 3a – A, B lên +5 V; QD → NAND (7400, 2 ngõ vào chung) → CLR. 3b – A lên +5 V, CLR lên +5 V; QD → NAND → B.
   railsD();const u=IC('74164',4);pwr(u);const n=IC('7400',14);pwr(n);
@@ -2264,7 +2263,7 @@ const HELP={
  '1a':`<b>Đề 1 – IC 555:</b> Mạch dao động: R1 từ +V<sub>CC</sub> vào chân 7, R2 từ chân 7 vào chân 6, nối chân 6 với 2, tụ C1 từ chân 6/2 xuống GND, chân 5 qua tụ 103 xuống GND, chân 4 và 8 lên +V<sub>CC</sub>. a) Tính f = 1.44/((R1+2R2)C); b) Quan sát ngõ ra chân 3; c) Đo biên độ, tần số, nhận xét.${pinTab('555')}`,
  '1b':`<b>Đề 1 – câu d, e:</b> Chỉnh duty cycle &lt; 50%: mắc diode song song R2 (Anode chân 7, Cathode chân 6) → tụ nạp qua R1 + diode, xả qua R2: duty = R1/(R1+R2). Chọn R1 &lt; R2.${pinTab('555')}`,
  '1d':`<b>Đề 1 – 555 đơn ổn (monostable):</b> Chân 8, 4 lên +V<sub>CC</sub>, chân 1 xuống GND. R từ +V<sub>CC</sub> vào chân 7, chân 7 nối chân 6, tụ C từ chân 6/7 xuống GND, chân 5 qua tụ 10 nF xuống GND. Xung kích vào chân 2 (Trigger). Lúc nghỉ ngõ ra (chân 3) ở mức thấp; khi chân 2 bị kéo xuống dưới ⅓V<sub>CC</sub>, ngõ ra lên cao trong T = 1.1·R·C rồi tự trở về thấp.<br>Trong mạch mẫu máy phát để chế độ <b>bấm tay</b>: bấm “⎍ Bấm 1 xung” để kích, quan sát ngõ ra (CH1) và điện áp tụ (CH2). Mạch mẫu R = 10 kΩ, C = 100 µF → T ≈ 1.1 s.${pinTab('555')}`,
- '1c':`<b>Đề 1 – IC 7400 (dao động sóng vuông):</b> Theo tài liệu: mỗi cổng NAND có một ngõ vào cho phép <b>A, C nối +5 V</b> (A = C = 1 thì cổng là cổng đảo với B, D; kéo A hoặc C xuống 0 thì mạch ngừng). Ngõ vào còn lại <b>B, D</b> nối R1, R2 xuống GND; C1 từ ngõ ra cổng 1 (Q) sang D, C2 từ ngõ ra cổng 2 (Q̅) sang B. (Nối chung 2 ngõ vào của cổng cũng được.)<br>Vì IC TTL có dòng ngõ vào ≈ 1 mA nên R phải nhỏ: mô phỏng chỉ dao động khi R ≈ 470 Ω – 1 kΩ. Bộ linh kiện không có 1 kΩ → dùng <b>2 điện trở 330 Ω nối tiếp (660 Ω)</b> cho mỗi R. Với C = 104 (100 nF): T ≈ 1.1(R1C2 + R2C1), sóng cỡ vài kHz — bấm ⚡ Auto Scale để xem.${pinTab('7400')}`,
+ '1c':`<b>Đề 1 – IC 7400 (dao động sóng vuông):</b> Theo tài liệu: mỗi cổng NAND có một ngõ vào cho phép <b>A, C nối +5 V</b> (A = C = 1 thì cổng là cổng đảo với B, D; kéo A hoặc C xuống 0 thì mạch ngừng). Ngõ vào còn lại <b>B, D</b> nối R1, R2 xuống GND; C1 từ ngõ ra cổng 1 (Q) sang D, C2 từ ngõ ra cổng 2 (Q̅) sang B. (Nối chung 2 ngõ vào của cổng cũng được.)<br>Vì IC TTL có dòng ngõ vào ≈ 1 mA nên R phải nhỏ: mô phỏng chỉ dao động khi R ≈ 470 Ω – 1 kΩ. Mạch mẫu dùng <b>R = 1 kΩ</b> (có thể thay bằng 2 điện trở 330 Ω nối tiếp = 660 Ω). Với C = 104 (100 nF): T ≈ 1.1(R1C2 + R2C1), sóng cỡ vài kHz — bấm ⚡ Auto Scale để xem.${pinTab('7400')}`,
  '2a':`<b>Đề 2 – 74LS90 Modulo 10:</b> Clock vào chân 14 (A), QA (12) nối B (1), R0(1), R0(2), R9(1), R9(2) nối GND. Hiển thị bằng 4 LED đơn: mỗi ngõ Q → Anode LED, Cathode → R 330 Ω → GND. Mạch mẫu xếp LED trái→phải = QD QC QB QA nên đọc thẳng ra số nhị phân.${pinTab('7490')}`,
  '2b':`<b>Đề 2 – 74LS90 Modulo 6:</b> Như mod 10 nhưng reset khi đếm tới 6 (0110): QB (9) → R0(1) (2), QC (8) → R0(2) (3). R9 nối GND. Muốn mod N khác: nối R0(1), R0(2) vào các Q bằng 1 của số N. Hiển thị bằng 4 LED đơn như mod 10 (trái→phải = QD QC QB QA).${pinTab('7490')}`,
  '2c':`<b>Đề 2 – 74LS90 Modulo 5:</b> Như mod 10 nhưng reset khi đếm tới 5 (0101): QA (12) → R0(1) (2), QC (8) → R0(2) (3); R9(1), R9(2) nối GND. Đếm 0 → 4 rồi về 0. Hiển thị bằng 4 LED đơn (trái→phải = QD QC QB QA).${pinTab('7490')}`,
@@ -2370,7 +2369,7 @@ function loadEx(ex,comps){
  if(typeof asStop==='function')asStop();S.ex=ex;undo=[];pending=null;selected=null;if(window.PROBE)PROBE.CH1=PROBE.CH2=null;$('#ex').value=ex;LASTSIG='';
  if(comps)S.comps=comps;else try{S.comps=JSON.parse(lsGet('bbsim-'+ex)||'[]')}catch(e){S.comps=[]}
  S.comps=S.comps.filter(o=>o.t!=='tr');
- const rv={'1c':'330','1d':'10000','8a':'10000','8b':'1000','1a':'1000','1b':'4700','1c':'470','6a':'10000','6b':'10000','7a':'10000','7b':'10000'}[ex]||'330';$('#rval').value=rv;
+ const rv={'1c':'1000','1d':'10000','8a':'10000','8b':'1000','1a':'1000','1b':'4700','1c':'470','6a':'10000','6b':'10000','7a':'10000','7b':'10000'}[ex]||'330';$('#rval').value=rv;
  applyInst(DEFS[ex]||['ttl',1,2,200,2,2]);
  $('#smode').value='yt';FG.manual=false;if(ex==='1d'){FG.manual=true;FG.lvl=1;$('#bAutoClk').disabled=false}
  const has7=['5a','5b','5c'].includes(ex);$('#bRef1').style.display=has7?'':'none';$('#bRef').style.display=ex==='free'?'none':'';
