@@ -343,6 +343,15 @@ body.side-closed #bSideOpen{display:block}
 .fknob .kdial i{position:absolute;left:50%;top:3px;width:4px;height:13px;margin-left:-2px;border-radius:2px;background:#ffca28;box-shadow:0 0 4px #ffca28}
 .fknob .kval{font:600 12px Consolas,monospace;color:#b26a00;min-width:62px}
 .fknob:hover .kdial,.fknob.drag .kdial,.fknob:focus .kdial{border-color:#f57c00;box-shadow:0 0 0 3px rgba(245,124,0,.25),0 2px 5px rgba(0,0,0,.35)}
+
+/* ===== Thông báo trước khi dùng ===== */
+#disc{position:fixed;inset:0;background:rgba(11,42,91,.5);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
+#disc.show{display:flex}
+#disc .box{background:#fff;border-radius:14px;padding:20px 22px;width:min(460px,100%);box-shadow:0 16px 44px rgba(0,0,0,.3);border-top:5px solid #f57c00}
+#disc h3{margin:0 0 10px;color:#b26a00;font-size:17px}
+#disc p{margin:6px 0;line-height:1.5;font-size:14px}
+#disc .acts{display:flex;justify-content:flex-end;margin-top:14px}
+#disc .acts button{padding:8px 18px;font-weight:600}
 </style></head><body>
 
 <header id="topbar">
@@ -417,6 +426,12 @@ body.side-closed #bSideOpen{display:block}
  <button id="bFb" title="Gửi góp ý / báo lỗi cho chủ web">💬 Góp ý</button>
 </header>
 <div id="ctx"></div>
+<div id="disc" role="dialog" aria-modal="true" aria-labelledby="discT"><div class="box">
+ <h3 id="discT">⚠️ Lưu ý trước khi sử dụng</h3>
+ <p>Web chỉ sử dụng với <b>mục đích học tập, mô phỏng</b>; không đảm bảo và không chịu trách nhiệm cho điểm thi thực tế.</p>
+ <p>Nếu có lỗi về phần mềm, mong được góp ý qua nút <b>💬 Góp ý</b>. Xin cảm ơn!</p>
+ <div class="acts"><button id="discOk" class="btn-p">Tôi đã hiểu</button></div>
+</div></div>
 <button id="bSideOpen" title="Mở lại khung Linh kiện / Datasheet">« Linh kiện</button>
 <div id="vtip"></div>
 <div id="fbDlg"><div class="box">
@@ -1720,6 +1735,10 @@ async function autoScale(){
  else msg('⚡ Auto Scale: chưa bắt được sóng ổn định — thử lại sau vài giây.',1);
 }
 $('#bAutoTop').onclick=()=>autoScale();
+/* thông báo một lần trước khi dùng (nhớ trong trình duyệt) */
+try{if(localStorage.getItem('bbsim-disc')!=='1')$('#disc').classList.add('show')}catch(e){$('#disc').classList.add('show')}
+$('#discOk').onclick=()=>{$('#disc').classList.remove('show');try{localStorage.setItem('bbsim-disc','1')}catch(e){}};
+
 $('#bAns').onclick=()=>{showAns=!showAns;$('#ans').style.display=showAns?'block':'none';$('#bAns').textContent=showAns?'🙈 Ẩn đáp số':'🔍 Hiện đáp số lý thuyết (theo linh kiện bạn cắm)'};
 function drawScope(){
  const cv=$('#scope'),g=cv.getContext('2d'),W=cv.width,H=cv.height,dx=W/10,dy=H/8;
