@@ -553,7 +553,7 @@ body.side-closed #bSideOpen{display:block}
    </div>
    <div class="osc-bot"><div class="knob"><span>⏱</span><button data-k="td" data-d="-1">−</button><select id="td"></select><span>ms/div</span><button data-k="td" data-d="1">+</button></div>
     <div class="knob hpos"><span>↔</span><button data-hs="-1" title="Dời sóng sang trái">◀</button><b id="ph" class="pv">0.0 ô</b><button data-hs="1" title="Dời sóng sang phải">▶</button><button class="ctr" id="bH0" title="Đưa sóng về vị trí ngang ban đầu">⊕</button></div>
-    <button id="bMeas" class="measb" title="Chọn thông số đo hiển thị trên màn hình (giống nút Measure của máy thật)">📏 Meas</button><button id="bAuto" class="auto" title="Tự chỉnh V/div và thời gian cho vừa màn hình">⚡ Auto</button><button id="bRst">⟲ Reset mạch</button></div>
+    <button id="bMeas" class="measb" title="Chọn thông số đo hiển thị trên màn hình (giống nút Measure của máy thật)">📏 Meas</button><button id="bRst">⟲ Reset mạch</button></div>
    <div id="measPanel" class="measp"></div>
    <div class="meas" id="meas"></div>
   </div>
@@ -1498,7 +1498,7 @@ function simBuild(){
   else if(e.k==='D')e.st=ST[e.id]||(ST[e.id]={v:0,i:0,burnt:false});
   else if(e.k==='Q'||e.k==='J')e.st=ST[e.id]||(ST[e.id]={});
  }
- SIM.idx=idx;SIM.n=idx.size;SIM.els=els;SIM.V=new Float64Array(SIM.n);for(const[net,i]of idx)SIM.V[i]=old.get(net)||0;
+ SIM.idx=idx;SIM.n=idx.size;if(SC&&SC.dtS)SIM.dt=Math.min(SC.dtS,dtCap());SIM.els=els;SIM.V=new Float64Array(SIM.n);for(const[net,i]of idx)SIM.V[i]=old.get(net)||0;
  if(!SIM.err&&SIM.n){EDGE=false;for(let k=0;k<25;k++){newton();if(!digEval())break}
   const fr=els.filter(e=>e.k==='C'&&e.fresh);if(fr.length){SIM.dcop=true;for(let k=0;k<25;k++){newton();if(!digEval())break}SIM.dcop=false;for(const e of fr){e.st.v=vv(e.a)-vv(e.b);e.st.i=0;e.fresh=false}}
   EDGE=true}
@@ -1648,9 +1648,16 @@ const VD=[0.005,0.01,0.02,0.05,0.1,0.2,0.5,1,2,5,10],TD=[0.005,0.01,0.02,0.05,0.
 const SC={N:400,acq:[[],[]],fr:null,state:'arm',arm:0,p:null,lvl:0};
 function fillSel(id,arr,def){$(id).innerHTML=arr.map(v=>`<option${v===def?' selected':''}>${v}</option>`).join('')}
 fillSel('#v1',VD,1);fillSel('#v2',VD,2);fillSel('#td',TD,0.2);
-function setDt(){SIM.dt=+$('#td').value*1e-3*10/SC.N;SC.fr=null;SC.state='arm';SC.acq=[[],[]]}
+function dtCap(){ // bước tính tối đa theo hằng số thời gian nhỏ nhất của mạch (R·C) và tần số máy phát
+ let cap=1e9;const N=NET;
+ if(N&&N.C&&N.R){for(const c of N.C){let rmin=Infinity;for(const r of N.R){if(r.n1===c.n1||r.n2===c.n1||r.n1===c.n2||r.n2===c.n2)rmin=Math.min(rmin,r.o.v)}if(isFinite(rmin))cap=Math.min(cap,rmin*c.o.v/25)}}
+ if(N&&(N.labels[N.post('SIG')]||[]).length>1&&FG.f>0&&!(FG.w==='ttl'&&FG.manual))cap=Math.min(cap,1/(FG.f*60));
+ return Math.max(2e-7,cap)}
+function applyDt(){SC.dtS=+$('#td').value*1e-3*10/SC.N;SIM.dt=Math.min(SC.dtS,dtCap())}
+function setDt(){applyDt();SC.fr=null;SC.state='arm';SC.acq=[[],[]];SC.acc=0}
 $('#td').onchange=setDt;
 function scopeSample(){
+ if(SC.dtS&&SIM.dt<SC.dtS*0.999){SC.acc=(SC.acc||0)+SIM.dt;if(SC.acc<SC.dtS*0.999)return;SC.acc-=SC.dtS;if(SC.acc>SC.dtS)SC.acc=0}
  const a=SIM.nets.CH1,b=SIM.nets.CH2,v1=a==null?null:vv(a),v2=b==null?null:vv(b),trg=v1!=null?v1:v2;
  if(SC.state==='arm'){SC.arm++;const fire=trg==null||SC.arm>SC.N*1.5||(SC.p!=null&&SC.p<SC.lvl&&trg>=SC.lvl);SC.p=trg;if(!fire)return;SC.state='acq';SC.acq=[[],[]]}
  SC.acq[0].push(v1);SC.acq[1].push(v2);
@@ -1664,14 +1671,14 @@ function stats(arr,dt){
 }
 function chInfo(arr,dt){
  if(!arr||!arr.length||arr[0]==null)return null;let hi=-1e9,lo=1e9;for(const v of arr){if(v>hi)hi=v;if(v<lo)lo=v}
- const pp=hi-lo,mid=(hi+lo)/2,o={hi,lo,pp,mid,cross:0,T:null};
- if(pp>0.05){const hy=pp*0.1,cr=[];let st=arr[0]>=mid;for(let i=1;i<arr.length;i++){if(!st&&arr[i]>mid+hy){st=true;cr.push(i)}else if(st&&arr[i]<mid-hy)st=false}
+ const pp=hi-lo,mid=(hi+lo)/2,flat=pp<0.003+0.002*Math.max(Math.abs(hi),Math.abs(lo)),o={hi,lo,pp,mid,flat,cross:0,T:null};
+ if(!flat){const hy=pp*0.1,cr=[];let st=arr[0]>=mid;for(let i=1;i<arr.length;i++){if(!st&&arr[i]>mid+hy){st=true;cr.push(i)}else if(st&&arr[i]<mid-hy)st=false}
   o.cross=cr.length;if(cr.length>=2)o.T=(cr[cr.length-1]-cr[0])/(cr.length-1)*dt}
  return o;
 }
 function fitV(fr){if(!fr)return[];const notes=[];
- for(const[k,id,nm]of[['a','#v1','CH1'],['b','#v2','CH2']]){const inf=chInfo(fr[k],SIM.dt);if(!inf)continue;
-  if(inf.pp<0.05){const lv=Math.max(Math.abs(inf.hi),Math.abs(inf.lo));$(id).value=String(VD.find(v=>v*3>=lv)||10);if(lv<0.02)$(id).value='1';setPos(k,0);notes.push(`${nm}: DC ≈ ${inf.mid.toFixed(2)} V (không dao động)`)}
+ for(const[k,id,nm]of[['a','#v1','CH1'],['b','#v2','CH2']]){const inf=chInfo(fr[k],(SC.dtS||SIM.dt));if(!inf)continue;
+  if(inf.flat){const lv=Math.max(Math.abs(inf.hi),Math.abs(inf.lo));$(id).value=String(VD.find(v=>v*3>=lv)||10);if(lv<0.02)$(id).value='1';setPos(k,0);notes.push(`${nm}: DC ≈ ${inf.mid.toFixed(2)} V (không dao động)`)}
   else{const half=inf.pp/2;$(id).value=String(VD.find(v=>v*3.4>=half)||10);setPos(k,-inf.mid/+$(id).value)}}
  return notes}
 let ASBUSY=false,ASID=0;
@@ -1697,8 +1704,8 @@ async function autoScale(){
  while(guard++<16){
   $('#td').value=String(TD[idx]);fr=await grab();if(my!==ASID)return;
   if(!fr){if(idx>0){idx=Math.max(0,idx-3);continue}break}   // không kịp có khung (thang quá chậm) → nhanh hơn
-  const inf=chInfo(fr[refK],SIM.dt);if(!inf)break;
-  if(inf.pp<0.05){ // đường thẳng: có thể là DC hoặc sóng rất chậm → thử thang chậm hơn
+  const inf=chInfo(fr[refK],(SC.dtS||SIM.dt));if(!inf)break;
+  if(inf.flat){ // đường thẳng: có thể là DC hoặc sóng rất chậm → thử thang chậm hơn
    if(sameTries<2){sameTries++;continue}                       // đo lại vài khung ở cùng thang (mạch có thể đang khởi động)
    if(flatTries<1&&idx<TD.length-1){flatTries++;sameTries=0;idx=Math.min(TD.length-1,idx+3);continue}break}
   if(inf.cross>40){idx=Math.max(0,idx-3);continue}          // quá nhiều chu kỳ (có thể bị răng cưa mẫu) → nhanh hơn
@@ -1708,12 +1715,12 @@ async function autoScale(){
  if(fr&&found){$('#td').value=String(TD[idx]);fr=await grab()||fr;if(my!==ASID)return}
  const notes=fitV(fr);
  document.querySelectorAll('#bAuto,#bAutoTop').forEach(b=>b.classList.remove('busy'));ASBUSY=false;
- const fi=fr&&chInfo(fr[refK],SIM.dt);
+ const fi=fr&&chInfo(fr[refK],(SC.dtS||SIM.dt));
  if(found&&fi&&fi.T)msg(`⚡ Auto Scale: f ≈ ${fmtF(1/fi.T)}, ${$('#td').value} ms/div, CH1 ${$('#v1').value} V/div, CH2 ${$('#v2').value} V/div.`+(notes.length?' '+notes.join('; '):''));
  else if(notes.length)msg('⚡ Auto Scale: '+notes.join('; ')+'. Kiểm tra lại mạch nếu đáng lẽ phải có sóng.',1);
  else msg('⚡ Auto Scale: chưa bắt được sóng ổn định — thử lại sau vài giây.',1);
 }
-$('#bAuto').onclick=autoScale;$('#bAutoTop').onclick=()=>autoScale();
+$('#bAutoTop').onclick=()=>autoScale();
 $('#bAns').onclick=()=>{showAns=!showAns;$('#ans').style.display=showAns?'block':'none';$('#bAns').textContent=showAns?'🙈 Ẩn đáp số':'🔍 Hiện đáp số lý thuyết (theo linh kiện bạn cắm)'};
 function drawScope(){
  const cv=$('#scope'),g=cv.getContext('2d'),W=cv.width,H=cv.height,dx=W/10,dy=H/8;
@@ -1740,7 +1747,7 @@ function drawScope(){
  g.font='12px Consolas';g.fillStyle='#ffeb3b';g.fillText(`CH1 ${v1}V/div`,6,14);g.fillStyle='#00e5ff';g.fillText(`CH2 ${v2}V/div`,110,14);
  g.fillStyle='#9fd';g.fillText(xy?'X-Y: X=CH1, Y=CH2':`${$('#td').value} ms/div`,W-150,14);
  if(SIM.err){g.fillStyle='#ff5252';g.fillText('Mô phỏng dừng: '+SIM.err.slice(0,48),8,H-10)}
- const f=SC.fr,s1=f&&stats(f.a,SIM.dt),s2=f&&stats(f.b,SIM.dt),con=SIM.nets||{};
+ const f=SC.fr,s1=f&&stats(f.a,(SC.dtS||SIM.dt)),s2=f&&stats(f.b,(SC.dtS||SIM.dt)),con=SIM.nets||{};
  const st=s=>`Vmax=${s.mx.toFixed(2)} V  Vmin=${s.mn.toFixed(2)} V  Vpp=${(s.mx-s.mn).toFixed(2)} V`+(s.f?`  f≈${fmtF(s.f)}`:'');
  let t=`Thời gian mô phỏng: ${fmtT(SIM.t)} — tốc độ ≈ ${SIM.speed>=0.95?'thời gian thực':(SIM.speed*100).toFixed(SIM.speed<0.01?2:0)+'% thời gian thực'}`;
  $('#meas').textContent=t;scopeUI();updVtip();
@@ -1846,7 +1853,7 @@ function chipHTML(s,dt){
 var SCUI={};
 function scopeUI(){
  const f=SC.fr;const u={};
- for(const[ch,k,i]of[['CH1','a',1],['CH2','b',2]]){u['src'+i]=chSrc(ch);u['m'+i]=chipHTML(f&&stats(f[k],SIM.dt));u['x'+i]=PROBE[ch]&&!wiredCh(ch)?'':'none'}
+ for(const[ch,k,i]of[['CH1','a',1],['CH2','b',2]]){u['src'+i]=chSrc(ch);u['m'+i]=chipHTML(f&&stats(f[k],(SC.dtS||SIM.dt)));u['x'+i]=PROBE[ch]&&!wiredCh(ch)?'':'none'}
  for(const k in u){if(SCUI[k]===u[k])continue;SCUI[k]=u[k];if(k[0]==='x')$('#'+k).style.display=u[k];else $('#'+k).innerHTML=u[k]}
  $('#scLed').classList.toggle('on',SIM.run&&!SIM.err);
  const none=SIM.nets&&SIM.nets.CH1==null&&SIM.nets.CH2==null;$('#scHint').style.display=none&&$('#smode').value!=='bode'?'flex':'none';
@@ -1981,7 +1988,7 @@ function drawMeas(g,W,H){
  if(!MEAS.length||$('#smode').value==='bode')return;const f=SC.fr;const cache={};
  const cols=4,bw=(W-8)/cols,bh=30,rows=Math.ceil(MEAS.length/cols),y0=H-rows*(bh+3)-3;
  MEAS.forEach((m,i)=>{const r=Math.floor(i/cols),c=i%cols,x=4+c*bw,y=y0+r*(bh+3);
-  if(!(m.ch in cache))cache[m.ch]=f?measCalc(f[m.ch],SIM.dt):null;const res=cache[m.ch];const def=MEASDEF.find(d=>d[0]===m.k);
+  if(!(m.ch in cache))cache[m.ch]=f?measCalc(f[m.ch],(SC.dtS||SIM.dt)):null;const res=cache[m.ch];const def=MEASDEF.find(d=>d[0]===m.k);
   g.fillStyle='rgba(6,14,10,.82)';g.fillRect(x,y,bw-4,bh);g.strokeStyle=m.ch==='a'?'#ffeb3b':'#00e5ff';g.lineWidth=1;g.strokeRect(x+.5,y+.5,bw-5,bh-1);
   g.font='10px Consolas';g.fillStyle=m.ch==='a'?'#ffeb3b':'#00e5ff';g.fillText((m.ch==='a'?'CH1 ':'CH2 ')+(def?def[2]:m.k),x+5,y+11);
   g.font='bold 13px Consolas';g.fillStyle='#fff';g.fillText(measFmt(m.k,res?res[m.k]:null),x+5,y+25)});
@@ -2003,7 +2010,7 @@ $('#bH0').onclick=()=>setH(0);
 $('#bMeas').onclick=()=>{const el=$('#measPanel');const op=!el.classList.contains('open');el.classList.toggle('open',op);$('#bMeas').classList.toggle('on',op);if(op)measPanel()};
 
 /* ---------- function generator UI ---------- */
-function fgUI(){setTimeout(fKnobShow,0);FG.w=$('#fgW').value;FG.f=Math.max(0.01,+$('#fgF').value||1);FG.vpp=+$('#fgA').value;FG.off=+$('#fgO').value;$('#fgAv').textContent=FG.vpp;$('#fgOv').textContent=FG.off;
+function fgUI(){setTimeout(()=>{fKnobShow();if(SC.dtS)SIM.dt=Math.min(SC.dtS,dtCap())},0);FG.w=$('#fgW').value;FG.f=Math.max(0.01,+$('#fgF').value||1);FG.vpp=+$('#fgA').value;FG.off=+$('#fgO').value;$('#fgAv').textContent=FG.vpp;$('#fgOv').textContent=FG.off;
  const ttl=FG.w==='ttl';$('#fgAmpRow').style.display=ttl?'none':'';$('#fgTtlRow').style.display=ttl?'':'none';if(!ttl)FG.manual=false;$('#bAutoClk').disabled=!FG.manual}
 ['#fgW','#fgF','#fgA','#fgO'].forEach(i=>{$(i).oninput=fgUI;$(i).onchange=fgUI});
 /* ---------- núm xoay tần số máy phát (thang log 0.1 Hz – 100 kHz) ---------- */
