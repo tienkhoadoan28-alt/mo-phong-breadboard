@@ -352,6 +352,11 @@ body.side-closed #bSideOpen{display:block}
 #disc p{margin:6px 0;line-height:1.5;font-size:14px}
 #disc .acts{display:flex;justify-content:flex-end;margin-top:14px}
 #disc .acts button{padding:8px 18px;font-weight:600}
+
+/* ===== Net label ===== */
+#nlBox{display:none;align-items:center;gap:5px;font-size:12px;color:var(--mut);margin-left:4px;white-space:nowrap}
+#nlBox.show{display:flex}
+#nlName{width:76px;padding:4px 7px;border:1px solid var(--blue-m);border-radius:6px;font:600 13px Consolas,monospace;text-transform:uppercase}
 </style></head><body>
 
 <header id="topbar">
@@ -446,6 +451,8 @@ body.side-closed #bSideOpen{display:block}
 <div id="toolbar">
  <button class="ib tb" data-m="sel" data-tip="Chọn / sửa — bấm vào linh kiện để Xoay / Xóa (phím V)"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z"/></svg></button>
  <button class="ib tb" data-m="w" data-tip="Nối dây (phím W)"><svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M6.5 16.5C9 8 15 16 17.5 7.5"/></svg></button>
+ <button class="ib tb" data-m="nl" data-tip="Net label – nối không cần dây (phím T)"><svg viewBox="0 0 24 24"><path d="M3 12l5-6h13v12H8z"/><path d="M12 15l2.5-6 2.5 6M13 13h3"/></svg></button>
+ <label id="nlBox" title="Các lỗ gắn nhãn cùng tên thì nối với nhau">Tên nhãn <input id="nlName" list="nlList" maxlength="8" value="A" autocomplete="off" spellcheck="false"><datalist id="nlList"></datalist></label>
  <span class="sep"></span>
  <button id="bUndo" class="ib" data-tip="Hoàn tác (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
  <button id="bClear" class="ib" data-tip="Xóa hết mạch"><svg viewBox="0 0 24 24"><path d="M3 21h18M7 17l-3-3 9-9 6 6-6 6z"/><path d="M9 12l4 4"/></svg></button>
@@ -641,7 +648,12 @@ function pinsOf(o){
  if(o.t==='led'){const a=[];for(let k=0;k<5;k++){a.push({n:LEDTOP[k],h:(o.r?'f':'e')+(o.c+(o.r?4-k:k))});a.push({n:LEDBOT[k],h:(o.r?'e':'f')+(o.c+(o.r?4-k:k))})}return a}
  return[];
 }
+// Net label {t:'nl',a:lỗ/cọc,name}: các nhãn cùng tên là một nút
+function nlNorm(n){return String(n??'').toUpperCase().replace(/[^\p{L}\p{N}_+\-]/gu,'').slice(0,8)}
+function nlCount(n){return S.comps.filter(o=>o.t==='nl'&&nlNorm(o.name)===n).length}
+function nlColor(n){const u=[...new Set(S.comps.filter(o=>o.t==='nl').map(o=>nlNorm(o.name)))];return['#6a1b9a','#00695c','#b23c00','#283593','#ad1457','#2e7d32','#5d4037','#00608b'][Math.max(0,u.indexOf(n))%8]}
 function holesOf(o){
+ if(o.t==='nl')return[o.a].filter(h=>!h.startsWith('P:'));
  if(o.t==='w'||TWO.includes(o.t))return[o.a,o.b].filter(h=>!h.startsWith('P:'));
  const hs=pinsOf(o).map(p=>p.h);
  if(o.t==='led')for(let k=0;k<5;k++)hs.push('d'+(o.c+k),'g'+(o.c+k));
@@ -653,6 +665,7 @@ function fmtC(v){return v>=1e-6?+(v*1e6).toPrecision(3)+'µF':+(v*1e9).toPrecisi
 function fmtF(f){return f>=1e3?(f/1e3).toFixed(2)+' kHz':f.toFixed(f<10?2:1)+' Hz'}
 function fmtT(t){return t>=1?t.toFixed(2)+' s':t>=1e-3?(t*1e3).toFixed(2)+' ms':(t*1e6).toFixed(1)+' µs'}
 function pinLabel(o,p){
+ if(o.t==='nl')return'Nhãn '+nlNorm(o.name);
  if(o.t==='r')return(o.var?'Biến trở ':'R ')+fmtR(o.v)+'Ω';
  if(o.t==='sw')return'Công tắc ('+(o.on?'đóng':'mở')+')';
  if(o.t==='z')return'Zener '+o.v+' V ('+(p.n==='A'?'Anode':'Cathode')+')';
@@ -673,8 +686,9 @@ function build(){
  const par={};
  const f=x=>{if(par[x]===undefined)par[x]=x;while(par[x]!==x){par[x]=par[par[x]];x=par[x]}return x};
  const u=(a,b)=>{a=f(a);b=f(b);if(a!==b)par[a]=b};
- for(const o of S.comps)if(o.t==='w')u(nodeOf(o.a),nodeOf(o.b));
+ for(const o of S.comps){if(o.t==='w')u(nodeOf(o.a),nodeOf(o.b));else if(o.t==='nl'&&nlNorm(o.name))u(nodeOf(o.a),'NL:'+nlNorm(o.name))}
  const N={f};
+ N.names={};for(const o of S.comps)if(o.t==='nl'){const n=nlNorm(o.name),k=f(nodeOf(o.a));(N.names[k]=N.names[k]||new Set()).add(n)}
  N.node=h=>f(nodeOf(h));
  N.pin=(o,n)=>{const p=pinsOf(o).find(p=>p.n===String(n));return f(nodeOf(p.h))};
  N.post=n=>f('P:'+n);
@@ -725,6 +739,11 @@ function compSVG(o){
  const sel=o.id===selected?' sel':'';
  const G=inner=>`<g class="comp${sel}" data-comp="${o.id}">${inner}</g>`;
  if(o.t==='p')return potSVG(o);
+ if(o.t==='nl'){
+  const q=pos(o.a),n=nlNorm(o.name),w=Math.max(16,n.length*6.6+8),col=nlColor(n),lone=nlCount(n)<2,post=o.a.startsWith('P:');
+  const x=post?q.x+11:q.x-w/2,y=post?q.y-7:q.y-20;
+  return G(`<title>Nhãn ${n}${lone?' (chưa có nhãn thứ hai cùng tên)':''}</title><path d="M${q.x} ${q.y}L${post?x:q.x} ${post?q.y:y+13}" stroke="${col}" stroke-width="2"/><circle cx="${q.x}" cy="${q.y}" r="3.4" fill="${col}" stroke="#000" stroke-width=".7"/><rect x="${x}" y="${y}" width="${w}" height="14" rx="3" fill="${lone?'#fff':col}" stroke="${col}" stroke-width="1.4"${lone?' stroke-dasharray="3 2"':''}/><text x="${x+w/2}" y="${y+10.6}" font-size="10.5" font-weight="bold" font-family="Consolas,monospace" text-anchor="middle" fill="${lone?col:'#fff'}">${n}</text>`);
+ }
  if(o.t==='w'){
   const{p1,p2,dx,dy,len}=twoPt(o);let nx=-dy/len,ny=dx/len;if(ny>0||(ny===0&&nx>0)){nx=-nx;ny=-ny}
   const k=Math.min(34,len*.22)+4,cx=(p1.x+p2.x)/2+nx*k,cy=(p1.y+p2.y)/2+ny*k,d=`M${p1.x} ${p1.y}Q${cx} ${cy} ${p2.x} ${p2.y}`;
@@ -783,7 +802,7 @@ function segSVG(cx,cy,idp,k){
  return Object.entries(g).map(([s,[x,y,w,h]])=>`<rect id="${idp}${s}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${1.5*k}" fill="#3a1414"/>`).join('');
 }
 function render(){
- const order={w:3,r:2,c:2,d:2,l1:2};
+ const order={nl:4,w:3,r:2,c:2,d:2,l1:2};
  const cs=[...S.comps].sort((a,b)=>(order[a.t]||1)-(order[b.t]||1));
  $('#Lcomps').innerHTML=cs.map(compSVG).join('')+extSVG()+probeSVG();
  $('#bb').classList.toggle('placing',!!mode&&!['sel','del'].includes(mode));
@@ -794,7 +813,7 @@ function render(){
 
 /* ---------- editing ---------- */
 function snapshot(){undo.push(JSON.stringify(S.comps));if(undo.length>100)undo.shift()}
-function changed(){lsSet('bbsim-'+S.ex,JSON.stringify(S.comps));NET=build();simBuild();render();evaluate();if(typeof renderDS==='function')renderDS()}
+function changed(){nlList();lsSet('bbsim-'+S.ex,JSON.stringify(S.comps));NET=build();simBuild();render();evaluate();if(typeof renderDS==='function')renderDS()}
 function nextId(){return S.comps.reduce((m,o)=>Math.max(m,o.id),0)+1}
 function autoColor(a,b){
  for(const h of[a,b]){if(h.startsWith('P:'))return POSTS[h.slice(2)].col==='#222'?'#212121':POSTS[h.slice(2)].col}
@@ -802,8 +821,17 @@ function autoColor(a,b){
  return['#2e7d32','#ef6c00','#6a1b9a','#00838f','#1565c0'][Math.floor(Math.random()*5)];
 }
 function addComp(o){snapshot();o.id=nextId();S.comps.push(o);changed()}
-function removeComp(id){snapshot();const rm=S.comps.find(o=>o.id===id);const pre=rm&&rm.t==='p'&&rm.ext?'P:VR'+rm.ext+'_':null;S.comps=S.comps.filter(o=>o.id!==id&&!(pre&&o.t==='w'&&(o.a.startsWith(pre)||o.b.startsWith(pre))));if(selected===id)selected=null;changed();msg('Đã gỡ linh kiện/dây.')}
+function removeComp(id){snapshot();const rm=S.comps.find(o=>o.id===id);const pre=rm&&rm.t==='p'&&rm.ext?'P:VR'+rm.ext+'_':null;S.comps=S.comps.filter(o=>o.id!==id&&!(pre&&((o.t==='w'&&(o.a.startsWith(pre)||o.b.startsWith(pre)))||(o.t==='nl'&&o.a.startsWith(pre)))));if(selected===id)selected=null;changed();msg('Đã gỡ linh kiện/dây.')}
 let placeRot=false;
+function nlMsg(n,h){const k=nlCount(n);return`Đã gắn nhãn <b>${n}</b> vào ${holeName(h)}. `+(k<2?`Gắn thêm một nhãn <b>${n}</b> ở chỗ khác để hai chỗ nối với nhau.`:`${k} chỗ mang nhãn <b>${n}</b> đang nối với nhau.`)}
+function placeNL(h){
+ const n=nlNorm($('#nlName').value);if(!n){$('#nlName').focus();return msg('Nhập tên nhãn trước (chữ, số, _ + −).',1)}
+ let t=h;
+ if(h.startsWith('P:')){if(S.comps.some(o=>o.t==='nl'&&o.a===h))return msg('Cọc này đã có nhãn.',1)}
+ else{t=freeHoleInStrip(h);if(!t)return msg('Hàng này đã kín lỗ — không còn chỗ gắn nhãn.',1)}
+ $('#nlName').value=n;addComp({t:'nl',a:t,name:n});msg(nlMsg(n,t));
+}
+function nlList(){const l=$('#nlList');if(l)l.innerHTML=[...new Set(S.comps.filter(o=>o.t==='nl').map(o=>nlNorm(o.name)))].map(n=>`<option value="${n}">`).join('')}
 function placeIC(t,c,row){
  const o={t,c,id:0};if(placeRot)o.r=true;if(t==='p'){o.v=+$('#pval').value||10000;o.x=0.5}if(ROWP[t]){o.row=row;if(['tp','tn','bp','bn'].includes(row))return msg('Linh kiện 3 chân phải cắm vào hàng a–j.',1)}const m=occ();
  const w=t==='led'?5:ROWP[t]?3:ICDEF[t].n/2;
@@ -840,6 +868,7 @@ svg.addEventListener('click',e=>{
   else if(o)msg('Chuột phải (trên điện thoại: nhấn giữ) vào linh kiện để Xoay / Xóa; giữ và kéo để di chuyển.');return}
  const he=e.target.closest('[data-h]');if(!he)return;const h=he.dataset.h;
  if(mode==='ic'||mode==='led'||ROWP[mode]){if(h.startsWith('P:'))return;const q=ph(h);return placeIC(mode==='ic'?$('#icsel').value:mode,q.c,q.r)}
+ if(mode==='nl')return placeNL(h);
  const m=occ();
  if(!h.startsWith('P:')&&m[h])return msg('Lỗ '+h+' đã có chân linh kiện/dây khác. Mỗi lỗ chỉ cắm 1 chân!',1);
  if(mode!=='w'&&h.startsWith('P:'))return msg('Linh kiện phải cắm trên breadboard. Dùng dây jumper để nối ra cọc dụng cụ.',1);
@@ -868,7 +897,7 @@ svg.addEventListener('mouseover',e=>{
  for(const id in holeEls)holeEls[id].classList.toggle('hl',NET.node(id)===net);
  for(const id in postEls)postEls[id].classList.toggle('hl',NET.f(id)===net);
  const L=NET.labels[net]||[];
- if(!pending)msg(`<b>${h.startsWith('P:')?POSTS[h.slice(2)].name:'Lỗ '+h}</b> — các lỗ xanh là cùng một nút. Nút này nối: ${L.length?L.join(' · '):'<i>(chưa nối gì)</i>'}`);
+ if(!pending)msg(`<b>${h.startsWith('P:')?POSTS[h.slice(2)].name:'Lỗ '+h}</b> — các lỗ xanh là cùng một nút. ${NET.names&&NET.names[net]?'Nhãn: <b>'+[...NET.names[net]].join(', ')+'</b>. ':''}Nút này nối: ${L.length?L.join(' · '):'<i>(chưa nối gì)</i>'}`);
 });
 svg.addEventListener('mouseleave',()=>{for(const id in holeEls)holeEls[id].classList.remove('hl');for(const id in postEls)postEls[id].classList.remove('hl')});
 document.addEventListener('keydown',e=>{
@@ -880,19 +909,21 @@ document.addEventListener('keydown',e=>{
  if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.toLowerCase()==='n'){e.preventDefault();ctxHide();return addExtPot()}
  if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.length===1){const m=HOTKEY[e.key.toLowerCase()];if(m){e.preventDefault();ctxHide();toggleMode(m)}}
 });
-const HOTKEY={v:'sel',w:'w',r:'r',p:'p',c:'c',d:'d',z:'z',l:'l1',s:'sw',b:'q',f:'jf',i:'ic','7':'led'};
+const HOTKEY={v:'sel',w:'w',t:'nl',r:'r',p:'p',c:'c',d:'d',z:'z',l:'l1',s:'sw',b:'q',f:'jf',i:'ic','7':'led'};
 function ctxHide(){$('#ctx').style.display='none'}
 function ctxShow(e,id){
  const o=S.comps.find(x=>x.id===id);if(!o)return;
- const name=o.t==='p'?'Biến trở '+fmtR(o.v)+'Ω'+(o.ext?' (VR'+o.ext+' ngoài)':''):o.t==='w'?'Dây nối':ICDEF[o.t]?ICDEF[o.t].label:o.t==='led'?'LED 7 đoạn':ROWP[o.t]?ROWP[o.t].label:({r:o.var?'Biến trở':'Điện trở '+fmtR(o.v)+'Ω',c:'Tụ '+fmtC(o.v),d:'Diode',l1:'LED',z:'Zener',sw:'Công tắc'})[o.t]||'Linh kiện';
+ const name=o.t==='nl'?'Nhãn '+nlNorm(o.name):o.t==='p'?'Biến trở '+fmtR(o.v)+'Ω'+(o.ext?' (VR'+o.ext+' ngoài)':''):o.t==='w'?'Dây nối':ICDEF[o.t]?ICDEF[o.t].label:o.t==='led'?'LED 7 đoạn':ROWP[o.t]?ROWP[o.t].label:({r:o.var?'Biến trở':'Điện trở '+fmtR(o.v)+'Ω',c:'Tụ '+fmtC(o.v),d:'Diode',l1:'LED',z:'Zener',sw:'Công tắc'})[o.t]||'Linh kiện';
  let h=`<div class="t">${name}</div>`;
  if(o.t==='p')h+=`<div class="cap">Con chạy · <span id="cx${o.id}">${potText(o)}</span></div><div style="padding:4px 10px 6px"><input type="range" min="0" max="1000" value="${(o.x??.5)*1000}" data-cpx="${o.id}" style="width:100%"></div>`;
+ if(o.t==='nl')h+=`<div class="cap">Đổi tên (Enter để lưu)</div><div style="padding:4px 10px 6px"><input data-nlren maxlength="8" value="${nlNorm(o.name)}" style="width:100%;box-sizing:border-box"></div>`;
  if(o.t==='sw')h+=`<button data-a="sw">${o.on?'⭘ Mở công tắc':'⏻ Đóng công tắc'}</button>`;
  if(ROTABLE(o))h+=`<button data-a="rot">⟲ Xoay 180°<kbd>Space</kbd></button>`;
  const pin=nearPin(o,svgPt(e));
  if(pin)h+=`<div class="cap">Xem ${o.t==='w'?'đầu dây':pinLabel(o,pin)} · ${fmtV(holeV(pin.h))}</div><button data-a="pCH1"><i class="dot" style="background:${CHCOL.CH1}"></i>📈 Xem trên CH1</button><button data-a="pCH2"><i class="dot" style="background:${CHCOL.CH2}"></i>📈 Xem trên CH2</button>`;
  h+=`<button data-a="del" class="danger">🗑 Xóa<kbd>Del</kbd></button>`;
  const m=$('#ctx');m.innerHTML=h;m.style.display='block';
+ {const ri=m.querySelector('[data-nlren]');if(ri)ri.onkeydown=ev=>{if(ev.key!=='Enter')return;const n=nlNorm(ri.value);ctxHide();if(!n)return msg('Tên nhãn không hợp lệ.',1);if(n===nlNorm(o.name))return;snapshot();o.name=n;changed();msg('Đã đổi tên. '+nlMsg(n,o.a))}}
  {const rg=m.querySelector('[data-cpx]');if(rg){rg.oninput=()=>{setPotX(o,rg.value/1000,false);const c=document.getElementById('cx'+o.id);if(c)c.textContent=potText(o)};rg.onchange=()=>setPotX(o,rg.value/1000,true)}}
  const W=m.offsetWidth,H=m.offsetHeight;
  m.style.left=Math.min(e.clientX+4,innerWidth-W-6)+'px';m.style.top=Math.min(e.clientY+4,innerHeight-H-6)+'px';
@@ -939,6 +970,7 @@ function dragValid(c){
  if(!c)return false;if(c.t==='w'||TWO.includes(c.t)){if(c.a===c.b)return false;if(c.t!=='w'&&(c.a.startsWith('P:')||c.b.startsWith('P:')))return false}
  for(const k of['a','b']){const mm=c[k]&&/^P:VR(\d)_/.exec(c[k]);if(mm&&!S.comps.some(o=>o.t==='p'&&o.ext===+mm[1]))return false}
  const hs=holesOf(c);if(hs.some(h=>!holeEls[h]))return false;
+ if(c.t==='nl'&&c.a.startsWith('P:')&&S.comps.some(o=>o.t==='nl'&&o.id!==c.id&&o.a===c.a))return false;
  const m={};for(const o of S.comps)if(o.id!==c.id)for(const h of holesOf(o))m[h]=1;
  return!hs.some(h=>m[h]);
 }
@@ -948,6 +980,7 @@ function dragStart(cx,cy,target){
  for(const w of S.comps)if(w.t==='w')for(const k of['a','b']){const p=pos(w[k]),dd=Math.hypot(p.x-pt.x,p.y-pt.y);if(dd<=bd){bd=dd;o=w;end=k}}
  if(!o){const g=target&&target.closest&&target.closest('[data-comp]');if(!g)return false;o=S.comps.find(x=>x.id===+g.dataset.comp);if(!o)return false}
  if(o.ext)return false;
+ if(o.t==='nl')end='a';
  let anchor=null;
  if(!end){const hs=holesOf(o);if(hs.length){let bd=1e9;for(const h of hs){const p=pos(h),dd=Math.hypot(p.x-pt.x,p.y-pt.y);if(dd<bd){bd=dd;anchor=h}}}}
  if(!anchor&&!end)return false;
@@ -961,7 +994,7 @@ function dragMove(cx,cy,thr){
  const orig=JSON.parse(DRAG.orig),c=dragCand(orig,svgPt({clientX:cx,clientY:cy})),ok=dragValid(c);
  DRAG.cand=ok?c:null;S.comps[i]=ok?c:orig;render();
  const g=document.querySelector(`[data-comp="${DRAG.id}"]`);if(g)g.classList.add(ok?'drag-ok':'drag-bad');
- msg(ok?(DRAG.end?'Thả để nối đầu dây vào '+(c[DRAG.end].startsWith('P:')?POSTS[c[DRAG.end].slice(2)].name:'lỗ '+c[DRAG.end])+'.':'Thả ra để đặt linh kiện vào vị trí mới.'):'Không đặt được ở đây (lỗ đã bị chiếm hoặc ra ngoài breadboard).',!ok);
+ msg(ok?(DRAG.end?(c.t==='nl'?'Thả để gắn nhãn vào ':'Thả để nối đầu dây vào ')+(c[DRAG.end].startsWith('P:')?POSTS[c[DRAG.end].slice(2)].name:'lỗ '+c[DRAG.end])+'.':'Thả ra để đặt linh kiện vào vị trí mới.'):'Không đặt được ở đây (lỗ đã bị chiếm hoặc ra ngoài breadboard).',!ok);
 }
 function dragEnd(cancel){
  if(!DRAG)return;const d=DRAG;DRAG=null;
@@ -969,7 +1002,7 @@ function dragEnd(cancel){
  document.body.classList.remove('dragging');dragEat=true;setTimeout(()=>dragEat=false,0);
  const i=S.comps.findIndex(x=>x.id===d.id);if(i<0)return;
  const orig=JSON.parse(d.orig);S.comps[i]=orig;
- if(!cancel&&d.cand&&JSON.stringify(d.cand)!==d.orig){snapshot();S.comps[i]=d.cand;changed();msg(d.end?'Đã nối lại đầu dây. (Hoàn tác nếu muốn quay lại)':'Đã di chuyển linh kiện. (Hoàn tác nếu muốn quay lại)')}
+ if(!cancel&&d.cand&&JSON.stringify(d.cand)!==d.orig){snapshot();S.comps[i]=d.cand;changed();msg(d.cand.t==='nl'?'Đã dời nhãn. (Hoàn tác nếu muốn quay lại)':d.end?'Đã nối lại đầu dây. (Hoàn tác nếu muốn quay lại)':'Đã di chuyển linh kiện. (Hoàn tác nếu muốn quay lại)')}
  else{render();if(!cancel)msg('Không di chuyển — vị trí thả không hợp lệ, linh kiện giữ chỗ cũ.',!d.cand)}
 }
 /* chuột */
@@ -1006,8 +1039,8 @@ function rotateAction(){
 }
 
 function doUndo(){if(!undo.length)return msg('Không còn gì để hoàn tác.');S.comps=JSON.parse(undo.pop());selected=null;changed();msg('Đã hoàn tác.')}
-function setMode(m){if(m!==mode)placeRot=false;mode=m;pending=null;$('#Lrub').innerHTML='';document.querySelectorAll('.tb').forEach(b=>b.classList.toggle('on',b.dataset.m===m));render();
- const H={z:'Diode Zener: bấm lỗ ANODE trước, rồi CATHODE (đầu có vạch). Zener làm việc khi phân cực NGHỊCH (cathode nối phía điện áp cao).',q:'Transistor C828 (NPN): bấm một lỗ — chiếm 3 cột liền nhau, thứ tự chân trái→phải E – C – B (nhìn mặt có chữ). Space để xoay.',jf:'FET K30A (kênh N): bấm một lỗ — chiếm 3 cột, thứ tự chân trái→phải S – D – G (đọc phải qua trái G-D-S). Space để xoay.',sw:'Công tắc: bấm 2 lỗ. Muốn đóng/mở: bỏ chọn công cụ (bấm lại nút đang chọn hoặc Esc) rồi bấm vào công tắc.',w:'Dây jumper: bấm lỗ/cọc thứ nhất rồi lỗ/cọc thứ hai.',r:'Điện trở: chọn giá trị ở mục Thuộc tính bên phải, bấm 2 lỗ cho 2 chân.',p:'Biến trở 3 chân: bấm 1 lỗ — chiếm 3 cột liền nhau, chân trái→phải 1 – W (con chạy) – 3. Muốn đặt ngoài breadboard: bấm thẻ “Biến trở ngoài” hoặc ô + bên dưới breadboard. Lăn chuột trên biến trở để chỉnh.',c:'Tụ: chọn giá trị. Tụ hóa (≥ 1 µF) có cực tính: bấm chân DƯƠNG trước.',d:'Diode: bấm lỗ ANODE trước, rồi lỗ CATHODE (đầu có vạch).',l1:'LED: bấm lỗ ANODE (chân dài) trước, rồi CATHODE. Nhớ mắc nối tiếp điện trở hạn dòng!',sel:'Bấm vào linh kiện để mở menu Xoay / Xóa; đổi giá trị R/C ở mục Thuộc tính bên phải.',del:'Bấm vào linh kiện/dây để gỡ ra.',led:'Bấm một lỗ: LED 7 đoạn cắm vắt rãnh giữa, chiếm 5 cột từ cột đó.',ic:'Chọn IC ở ô bên trái, rồi bấm một lỗ ở cột muốn đặt chân 1. IC tự cắm vắt rãnh giữa. Bấm Space để đổi chiều cắm (xoay 180°).'};
+function setMode(m){$('#nlBox').classList.toggle('show',m==='nl');if(m!==mode)placeRot=false;mode=m;pending=null;$('#Lrub').innerHTML='';document.querySelectorAll('.tb').forEach(b=>b.classList.toggle('on',b.dataset.m===m));render();
+ const H={nl:'Net label: nhập tên nhãn trên thanh công cụ rồi bấm vào lỗ, chân IC hoặc cọc nguồn. Các chỗ có nhãn cùng tên thì nối với nhau, không cần dây.',z:'Diode Zener: bấm lỗ ANODE trước, rồi CATHODE (đầu có vạch). Zener làm việc khi phân cực NGHỊCH (cathode nối phía điện áp cao).',q:'Transistor C828 (NPN): bấm một lỗ — chiếm 3 cột liền nhau, thứ tự chân trái→phải E – C – B (nhìn mặt có chữ). Space để xoay.',jf:'FET K30A (kênh N): bấm một lỗ — chiếm 3 cột, thứ tự chân trái→phải S – D – G (đọc phải qua trái G-D-S). Space để xoay.',sw:'Công tắc: bấm 2 lỗ. Muốn đóng/mở: bỏ chọn công cụ (bấm lại nút đang chọn hoặc Esc) rồi bấm vào công tắc.',w:'Dây jumper: bấm lỗ/cọc thứ nhất rồi lỗ/cọc thứ hai.',r:'Điện trở: chọn giá trị ở mục Thuộc tính bên phải, bấm 2 lỗ cho 2 chân.',p:'Biến trở 3 chân: bấm 1 lỗ — chiếm 3 cột liền nhau, chân trái→phải 1 – W (con chạy) – 3. Muốn đặt ngoài breadboard: bấm thẻ “Biến trở ngoài” hoặc ô + bên dưới breadboard. Lăn chuột trên biến trở để chỉnh.',c:'Tụ: chọn giá trị. Tụ hóa (≥ 1 µF) có cực tính: bấm chân DƯƠNG trước.',d:'Diode: bấm lỗ ANODE trước, rồi lỗ CATHODE (đầu có vạch).',l1:'LED: bấm lỗ ANODE (chân dài) trước, rồi CATHODE. Nhớ mắc nối tiếp điện trở hạn dòng!',sel:'Bấm vào linh kiện để mở menu Xoay / Xóa; đổi giá trị R/C ở mục Thuộc tính bên phải.',del:'Bấm vào linh kiện/dây để gỡ ra.',led:'Bấm một lỗ: LED 7 đoạn cắm vắt rãnh giữa, chiếm 5 cột từ cột đó.',ic:'Chọn IC ở ô bên trái, rồi bấm một lỗ ở cột muốn đặt chân 1. IC tự cắm vắt rãnh giữa. Bấm Space để đổi chiều cắm (xoay 180°).'};
  msg(m?H[m]:'Trạng thái trống: không công cụ nào được chọn. Bấm vào công tắc để đóng/mở; giữ và kéo linh kiện để di chuyển; chuột phải (điện thoại: nhấn giữ) để Xoay / Xóa; chọn một công cụ (hoặc phím tắt) để lắp mạch.')}
 function toggleMode(m){setMode(mode===m?null:m)}
 document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>toggleMode(b.dataset.m));
@@ -1735,9 +1768,10 @@ async function autoScale(){
  else msg('⚡ Auto Scale: chưa bắt được sóng ổn định — thử lại sau vài giây.',1);
 }
 $('#bAutoTop').onclick=()=>autoScale();
-/* thông báo một lần trước khi dùng (nhớ trong trình duyệt) */
-try{if(localStorage.getItem('bbsim-disc')!=='1')$('#disc').classList.add('show')}catch(e){$('#disc').classList.add('show')}
-$('#discOk').onclick=()=>{$('#disc').classList.remove('show');try{localStorage.setItem('bbsim-disc','1')}catch(e){}};
+$('#nlName').onkeydown=e=>{if(e.key==='Enter'||e.key==='Escape')e.target.blur()};
+/* thông báo lưu ý: hiện mỗi lần mở trang */
+$('#disc').classList.add('show');
+$('#discOk').onclick=()=>$('#disc').classList.remove('show');
 
 $('#bAns').onclick=()=>{showAns=!showAns;$('#ans').style.display=showAns?'block':'none';$('#bAns').textContent=showAns?'🙈 Ẩn đáp số':'🔍 Hiện đáp số lý thuyết (theo linh kiện bạn cắm)'};
 function drawScope(){
@@ -1823,7 +1857,7 @@ function holeMenu(e,h,title){
   if(a==='CH1'||a==='CH2')return setProbe(a,h);
   if(a&&a.startsWith('un'))return setProbe(a.slice(2),null)});
 }
-function nearPin(o,pt){let best=null,bd=9;for(const p of pinsOf(o)){const q=pos(p.h),d=Math.hypot(q.x-pt.x,q.y-pt.y);if(d<bd){bd=d;best=p}}
+function nearPin(o,pt){if(o.t==='nl')return{n:'',h:o.a};let best=null,bd=9;for(const p of pinsOf(o)){const q=pos(p.h),d=Math.hypot(q.x-pt.x,q.y-pt.y);if(d<bd){bd=d;best=p}}
  if(!best&&o.t==='w')for(const k of['a','b']){const q=pos(o[k]),d=Math.hypot(q.x-pt.x,q.y-pt.y);if(d<bd){bd=d;best={n:k,h:o[k]}}}return best}
 /* chuột phải vào lỗ / cọc */
 svg.addEventListener('contextmenu',e=>{
