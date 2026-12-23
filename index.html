@@ -422,7 +422,9 @@ body.side-closed #bSideOpen{display:block}
    <option value="b5b">CB Đề 5 – Khuếch đại không đảo dấu</option>
   </optgroup>
   <optgroup label="ĐTCB – Đề 6: IC logic">
-   <option value="b6a">CB Đề 6 – Cổng NAND / NOR / EXOR</option>
+   <option value="b6a">CB Đề 6 – Cổng NAND (7400)</option>
+   <option value="b6d">CB Đề 6 – Cổng NOR ghép từ 7400</option>
+   <option value="b6e">CB Đề 6 – Cổng EXOR ghép từ 7400</option>
    <option value="b6b">CB Đề 6 – Mạch đa hợp 2→1 (7400)</option>
    <option value="b6c">CB Đề 6 – Mạch giải đa hợp 1→2 (7400)</option>
   </optgroup>
@@ -487,19 +489,19 @@ body.side-closed #bSideOpen{display:block}
     <label>Điện trở
      <select id="rval" title="Giá trị điện trở">
       <option value="100">100 Ω</option><option value="220">220 Ω</option><option value="330">330 Ω</option><option value="470">470 Ω</option><option value="560">560 Ω</option>
-      <option value="1000">1 kΩ</option><option value="1500">1.5 kΩ</option><option value="2200">2.2 kΩ</option><option value="4700">4.7 kΩ</option><option value="5600">5.6 kΩ</option><option value="10000">10 kΩ</option>
+      <option value="1000">1 kΩ</option><option value="1500">1.5 kΩ</option><option value="2200">2.2 kΩ</option><option value="3300">3.3 kΩ</option><option value="4700">4.7 kΩ</option><option value="5600">5.6 kΩ</option><option value="10000">10 kΩ</option>
       <option value="20000">20 kΩ</option><option value="22000">22 kΩ</option><option value="33000">33 kΩ</option><option value="47000">47 kΩ</option><option value="100000">100 kΩ</option><option value="1000000">1 MΩ</option>
      </select></label>
     <label>Tụ điện
      <select id="cval" title="Giá trị tụ (≥ 1µF là tụ hóa có cực tính)">
       <option value="1e-9">1 nF (102)</option><option value="1e-8">10 nF (103)</option><option value="2.2e-8">22 nF (223)</option><option value="4.7e-8">47 nF (473)</option>
       <option value="1e-7">100 nF (104)</option><option value="1e-6">1 µF (hóa)</option><option value="4.7e-6">4.7 µF (hóa)</option><option value="1e-5">10 µF (hóa)</option>
-      <option value="4.7e-5">47 µF (hóa)</option><option value="1e-4">100 µF (hóa)</option>
+      <option value="4.7e-5">47 µF (hóa)</option><option value="1e-4">100 µF (hóa)</option><option value="1e-3">1000 µF (hóa)</option>
      </select></label>
     <label>Biến trở
      <select id="pval" title="Giá trị toàn phần của biến trở"><option value="1000">1 kΩ</option><option value="5000">5 kΩ</option><option value="10000" selected>10 kΩ</option><option value="20000">20 kΩ</option><option value="50000">50 kΩ</option><option value="100000">100 kΩ</option><option value="1000000">1 MΩ</option></select></label>
     <label>Zener
-     <select id="zval" title="Điện áp Zener"><option value="3.3">3.3 V</option><option value="5.1" selected>5.1 V</option><option value="6.2">6.2 V</option><option value="9.1">9.1 V</option></select></label>
+     <select id="zval" title="Điện áp Zener"><option value="3.3">3.3 V</option><option value="4.3">4.3 V</option><option value="5.1" selected>5.1 V</option><option value="6.2">6.2 V</option><option value="9.1">9.1 V</option></select></label>
     <label>Loại IC
      <select id="icsel" title="Chọn IC rồi bấm Cắm IC">
       <option value="741">Op-amp 741 / TL081</option><option value="555">NE555</option><option value="7400">7400 (4 NAND)</option>
@@ -1202,8 +1204,8 @@ function REF(ex,oneR){
   W('P:ACA',hu(3),'#ff7043');W('P:ACB',hu(5),'#ff7043');W('P:AC0','tn3',BLK);
   D(hu(3),hu(12));D(hu(5),hu(12));
   if(ex==='b1'){R(hu(12),rail('tn',12),1000);Cp(hu(12),rail('tn',14),1e-4);W('P:CH1',hu(3),YEL);W('P:CH2',hu(12),CYN);W('P:VR',hu(12),RED);W('P:VB','tn20',BLK)}
-  else if(ex==='b2a'){Cp(hu(12),rail('tn',13),1e-4);R(hu(12),hu(18),100);Z(rail('tn',18),hu(18),5.1);R(hu(18),rail('tn',20),220);W('P:CH1',hu(12),YEL);W('P:CH2',hu(18),CYN);W('P:VR',hu(18),RED);W('P:VB','tn24',BLK)}
-  else{Cp(hu(12),rail('tn',13),1e-4);R(hu(12),hu(18),1000);Z(rail('tn',18),hu(18),5.1);RP('q','c',24);W(hu(18),hu(26),GRN);W(hu(12),hu(25),ORG);R(hu(24),rail('tn',24),220);W('P:CH1',hu(25),YEL);W('P:CH2',hu(24),CYN);W('P:VR',hu(24),RED);W('P:VB','tn28',BLK)}
+  else if(ex==='b2a'){Cp(hu(12),rail('tn',13),1e-3);R(hu(12),hu(18),330);Z(rail('tn',18),hu(18),4.3);R(hu(18),rail('tn',20),560);W('P:CH1',hu(12),YEL);W('P:CH2',hu(18),CYN);W('P:VR',hu(18),RED);W('P:VB','tn24',BLK)}
+  else{Cp(hu(12),rail('tn',13),1e-3);R(hu(12),hu(18),1000);Z(rail('tn',18),hu(18),4.3);RP('q','c',24);W(hu(18),hu(26),GRN);W(hu(12),hu(25),ORG);R(hu(24),rail('tn',24),560);W('P:CH1',hu(25),YEL);W('P:CH2',hu(24),CYN);W('P:VR',hu(24),RED);W('P:VB','tn28',BLK)}
  }else if(ex==='b3'||ex==='b4'){
   railsD();
   if(ex==='b3'){RP('q','c',20);R(rail('tp',23),hu(22),10000);W(hu(22),hl(22),GRN);R(hl(22),rail('bn',22),5600);R(rail('tp',21),hu(21),1500);W(hu(20),hl(20),GRN);R(hl(20),rail('bn',20),1000);Cp(hl(20),rail('bn',18),4.7e-5);W('P:SIG',hl(15),YEL);Cp(hl(22),hl(15),1e-5);W('P:CH1',hl(15),YEL);W('P:CH2',hu(21),CYN)}
@@ -1214,27 +1216,33 @@ function REF(ex,oneR){
   if(ex==='b5a'){W('P:SIG',hl(15),YEL);R(hl(15),hp(o,2),10000);W(hp(o,3),rail('bp',22),BLK);W('P:CH1',hl(15),YEL)}
   else{W('P:SIG',hp(o,3),YEL);R(hp(o,2),rail('bp',21),10000);W('P:CH1',hp(o,3),YEL)}
   W('P:CH2',hp(o,6),CYN);
- }else if(ex==='b6a'||ex==='b6b'||ex==='b6c'){
-  railsD();
-  const inp=(c,on)=>{SWc(rail('tp',c),hu(c),on);W(hu(c),hl(c),GRN);R(hl(c),rail('bn',c),100);return c};
-  if(ex==='b6a'){const A=inp(3,1),Bc=inp(5,0);const n0=IC('7400',8),n2=IC('7402',18),n6=IC('7486',28);[n0,n2,n6].forEach(pwr);
-   W(hl(A),hp(n0,1),BLU);W(hl(A),hp(n2,2),BLU);W(hl(A),hp(n6,1),BLU);W(hl(Bc),hp(n0,2),ORG);W(hl(Bc),hp(n2,3),ORG);W(hl(Bc),hp(n6,2),ORG);
-   ledHi(38,hp(n0,3),PUR);ledHi(42,hp(n2,1),PUR);ledHi(46,hp(n6,3),PUR)}
-  else{const u=IC('7400',14);pwr(u);
-   if(ex==='b6b'){const D0=inp(2,0),D1=inp(4,1),Sc=inp(6,0);
-    W(hl(Sc),hp(u,1),BLU);W(hp(u,1),hp(u,2),BLU);W(hl(Sc),hp(u,10),BLU);W(hl(D0),hp(u,4),ORG);W(hp(u,3),hp(u,5),GRN);W(hl(D1),hp(u,9),ORG);W(hp(u,6),hp(u,12),GRN);W(hp(u,8),hp(u,13),GRN);ledHi(30,hp(u,11),PUR)}
-   else{const Dd=inp(3,1),Sc=inp(6,0);
-    W(hl(Dd),hp(u,1),ORG);W(hp(u,1),hp(u,2),ORG);W(hl(Sc),hp(u,4),BLU);W(hp(u,4),hp(u,5),BLU);W(hp(u,3),hp(u,9),GRN);W(hp(u,6),hp(u,10),GRN);W(hp(u,3),hp(u,12),GRN);W(hl(Sc),hp(u,13),BLU);
-    ledHi(30,hp(u,8),PUR);ledHi(34,hp(u,11),PUR)}}
+ }else if(ex.startsWith('b6')){ // chỉ dùng 1 IC 7400; ngõ vào là dây cắm lên +5 V (1) hoặc GND (0) vì hộp không có công tắc
+  railsD();const u=IC('7400',14),P=i=>hp(u,i),J=(a,b,c)=>W(P(a),P(b),c);pwr(u);
+  if(ex==='b6a'){lv(u,1,1);lv(u,2,0);ledHi(26,P(3),PUR)}
+  else if(ex==='b6d'){lv(u,1,0);J(1,2,ORG);lv(u,4,0);J(4,5,ORG);J(3,9,GRN);J(6,10,GRN);J(8,12,BLU);J(12,13,BLU);ledHi(26,P(11),PUR)}
+  else if(ex==='b6e'){lv(u,1,1);J(1,4,ORG);lv(u,2,0);J(2,9,CYN);J(3,5,GRN);J(5,10,GRN);J(6,12,BLU);J(8,13,BLU);ledHi(26,P(11),PUR)}
+  else if(ex==='b6b'){lv(u,1,0);J(1,2,BLU);J(2,10,BLU);lv(u,4,1);J(3,5,GRN);lv(u,9,0);J(6,12,GRN);J(8,13,GRN);ledHi(26,P(11),PUR)}
+  else{lv(u,1,0);J(1,2,ORG);lv(u,4,0);J(4,5,BLU);J(3,9,GRN);J(6,10,GRN);J(9,12,GRN);J(5,13,BLU);ledHi(26,P(8),PUR);ledHi(30,P(11),PUR)}
  }
  return L;
 }
 
 /* ---------- evaluation common ---------- */
 let MODEL=null,LASTSIG='';
+const KIT={d:[2,'diode chỉnh lưu'],q:[1,'BJT C828'],jf:[1,'JFET K30A'],'741':[1,'op-amp TL081'],'7400':[1,'IC 7400'],l1:[2,'LED'],'z3.3':[1],'z4.3':[1]};
+for(const v of[1e-5,4.7e-5,1e-4,1e-3])KIT['c'+v]=[1];
+for(const v of[100,330,560,1000,1500,2200,3300])KIT['r'+v]=[2];
+for(const v of[4700,5600,10000,22000,47000,100000,1000000])KIT['r'+v]=[1];
+function kitNote(){ // đối chiếu với hộp 35 linh kiện môn TH Điện tử cơ bản
+ if(S.ex[0]!=='b'||!S.comps.length)return'';
+ const n={},bad=[];for(const o of S.comps){if(o.t==='w'||o.t==='nl')continue;const k=['r','c','z'].includes(o.t)?o.t+o.v:o.t;(n[k]=n[k]||{c:0,o}).c++}
+ for(const k in n){const{c,o}=n[k],e=KIT[k],nm=e&&e[1]||(o.t==='r'?'điện trở '+fmtR(o.v)+'Ω':o.t==='c'?'tụ '+fmtC(o.v):o.t==='z'?'Zener '+o.v+' V':o.t==='sw'?'công tắc (thay bằng dây cắm +5 V / GND)':o.t==='p'?'biến trở':ICDEF[o.t]?'IC '+ICDEF[o.t].label:o.t);
+  if(!e)bad.push(nm);else if(c>e[0])bad.push(`${nm}: cần ${c}, hộp có ${e[0]}`)}
+ return bad.length?`<div class="small" style="color:#b23c00">🧰 <b>Ngoài hộp linh kiện:</b> ${bad.join('; ')}.</div>`:'<div class="small" style="color:#2e7d32">🧰 Đủ linh kiện trong hộp (35 linh kiện).</div>';
+}
 function showChecks(ck,warn,extra){
  const hide=$('#hideHint').checked;
- $('#warns').innerHTML=warn.map(w=>`<div class="warn">⚠ ${w}</div>`).join('')+(extra||'');
+ $('#warns').innerHTML=warn.map(w=>`<div class="warn">⚠ ${w}</div>`).join('')+(extra||'')+kitNote();
  const req=ck.filter(c=>!c.opt),okn=req.filter(c=>c.ok).length;
  $('#score').innerHTML=`Đúng <b>${okn}/${req.length}</b> mục bắt buộc`+(hide?' — gợi ý đang ẩn':'');
  $('#cklist').innerHTML=hide?'':ck.map(c=>`<li class="${c.ok?'ok':'no'}${c.opt?' opt':''}">${c.txt}${c.opt?' <span style="color:#888">(đo)</span>':''}</li>`).join('');
@@ -1358,6 +1366,8 @@ function trFront(x){
  return{t,A,CT,Bn,out,full,ok:CT===G&&!!d1};
 }
 const netV=net=>{const i=SIM.idx.get(net);return i===undefined?0:SIM.V[i]};
+const parRes=(N,x,y)=>{let g=0;for(const r of N.R){if(r.n1===r.n2)continue;const m=r.n1===x?r.n2:r.n2===x?r.n1:null;if(m===null)continue;
+  if(m===y)g+=1/r.o.v;else if(NET.labels[m].length===2){const q=N.R.find(k=>k!==r&&((k.n1===m&&k.n2===y)||(k.n2===m&&k.n1===y)));if(q)g+=1/(r.o.v+q.o.v)}}return 1/g};
 Object.assign(AN,{
  b1:x=>{const{N,C,warn,G}=x;const f=trFront(x);if(!f)return null;
   const rl=f.out&&f.out!==G?N.res(f.out,G):null;C(rl,'R<sub>L</sub> nối từ ngõ ra (cathode diode) xuống GND');
@@ -1371,7 +1381,7 @@ Object.assign(AN,{
   const z=N.Z.find(z=>z.a===G);C(z,'Diode Zener: Anode xuống GND, Cathode lên nút ổn áp (phân cực ngược)');
   if(N.Z.find(z=>z.k===G))warn.push('Zener đang cắm NGƯỢC (cathode xuống GND) → chỉ như diode thường, không ổn áp.');
   const rs=z&&f.out?N.res(f.out,z.k):null;C(rs,'R<sub>S</sub> nối từ V<sub>iDC</sub> đến Cathode Zener');
-  const rl=z?N.res(z.k,G):null;C(rl,'R<sub>L</sub> song song Zener (từ Cathode Zener xuống GND)');
+  const rl=z&&z.k!==G&&parRes(N,z.k,G)<1e9?{o:{v:parRes(N,z.k,G)}}:null;C(rl,'R<sub>L</sub> song song Zener (từ Cathode Zener xuống GND)');
   if(f.ok&&z&&rs&&rl)return{kind:'zener',V:f.t.v,Vz:z.o.v,RS:rs.o.v,RL:rl.o.v,nIn:f.out,nL:z.k,map:{}};
  },
  b2b:x=>{const{N,C,warn,G}=x;const f=trFront(x);if(!f)return null;
@@ -1382,7 +1392,7 @@ Object.assign(AN,{
   C(q&&z&&z.k===B,'Cathode Zener nối chân B (nền) transistor');
   const rs=q&&f.out?N.res(f.out,B):null;C(rs,'R<sub>S</sub> nối từ V<sub>iDC</sub> đến chân B');
   C(q&&Cc===f.out,'Chân C (thu) nối V<sub>iDC</sub>');
-  const rl=q&&E!==G?N.res(E,G):null;C(rl,'R<sub>L</sub> nối từ chân E (phát) xuống GND');
+  const rl=q&&E!==G&&parRes(N,E,G)<1e9?{o:{v:parRes(N,E,G)}}:null;C(rl,'R<sub>L</sub> nối từ chân E (phát) xuống GND');
   if(f.ok&&q&&z&&z.k===B&&rs&&Cc===f.out&&rl)return{kind:'zreg',V:f.t.v,Vz:z.o.v,RS:rs.o.v,RL:rl.o.v,nIn:f.out,nL:E,nB:B,map:{}};
  },
  b3:x=>{const{N,C,warn,VP,G,SG}=x;const q=S.comps.find(o=>o.t==='q');C(q,'Cắm transistor C828 (chân trái→phải E – C – B)');if(!q)return null;
@@ -2205,13 +2215,36 @@ function evDigital(){
    }
    C([3,4,5,6].every(i=>disp(q(i))),'QA, QB, QC, QD (chân 3, 4, 5, 6) mỗi ngõ nối 1 LED (qua điện trở)');
   }
- }else if(ex==='b6a'||ex==='b6b'||ex==='b6c'){
-  const gates=S.comps.filter(o=>['7400','7402','7486','7408','7432','7404'].includes(o.t));
-  C(gates.length,ex==='b6a'?'Cắm IC cổng logic (7400 NAND / 7402 NOR / 7486 EXOR)':'Cắm IC 7400');gates.forEach(pw);
-  const outPins={'7400':[3,6,8,11],'7408':[3,6,8,11],'7432':[3,6,8,11],'7486':[3,6,8,11],'7402':[1,4,10,13],'7404':[2,4,6,8,10,12]};
-  const nOut=gates.reduce((k,u)=>k+outPins[u.t].filter(i=>disp(N.pin(u,i))).length,0);
-  C(nOut>=(ex==='b6c'?2:1),ex==='b6c'?'2 ngõ ra Y0, Y1 nối LED (qua điện trở)':'Ngõ ra cổng nối LED (qua điện trở xuống GND)');
-  const nsw=S.comps.filter(o=>o.t==='sw').length;C(nsw>=(ex==='b6b'?3:2),ex==='b6b'?'3 công tắc cho D0, D1, S (kèm điện trở kéo xuống ~100 Ω)':'Công tắc cho các ngõ vào (kèm điện trở kéo xuống ~100 Ω)',1);
+ }else if(ex.startsWith('b6')){
+  const us=S.comps.filter(o=>o.t==='7400');C(us.length,'Cắm IC 7400 (4 cổng NAND)');us.forEach(pw);
+  const g=us.flatMap(u=>[[1,2,3],[4,5,6],[9,10,8],[12,13,11]].map(([a,b,y])=>({a:N.pin(u,a),b:N.pin(u,b),y:N.pin(u,y)})));
+  const ys=new Set(g.map(k=>k.y)),sws=S.comps.filter(o=>o.t==='sw').flatMap(o=>[N.node(o.a),N.node(o.b)]);
+  const drv=n=>lvl(n)||n===SG||(!ys.has(n)&&sws.includes(n)),inp=k=>[[k.a,k.b],[k.b,k.a]];
+  const inv=k=>k.a===k.b&&drv(k.a),others=(...x)=>g.filter(k=>!x.includes(k)),is=(k,m,n)=>(k.a===m&&k.b===n)||(k.a===n&&k.b===m);
+  let f=null;
+  if(ex==='b6a'){f=g.find(k=>drv(k.a)&&drv(k.b)&&disp(k.y));
+   C(f,'2 ngõ vào A, B của một cổng nối +5 V (1) hoặc GND (0); ngõ ra cổng đó nối LED qua điện trở 100 / 330 Ω')}
+  else if(ex==='b6d'){let c=null;
+   for(const p of g.filter(inv))for(const q of others(p).filter(inv))for(const r of others(p,q))if(!c&&is(r,p.y,q.y))c=r;
+   C(g.filter(inv).length>=2,'Cổng 1, 2 làm cổng đảo: hai ngõ vào nối chung → A̅ và B̅ (A, B nối +5 V hoặc GND)');
+   C(c,'Cổng 3: NAND(A̅, B̅) = A + B');const o=c&&g.find(k=>k!==c&&k.a===c.y&&k.b===c.y);
+   C(o,'Cổng 4: đảo ngõ ra cổng 3 → NOR');C(o&&disp(o.y),'Ngõ ra cổng 4 nối LED qua điện trở 100 / 330 Ω')}
+  else if(ex==='b6e'){let m2=null,o=null;
+   for(const m of g)if(drv(m.a)&&drv(m.b))for(const p of others(m))for(const q of others(m,p))if(is(p,m.a,m.y)&&is(q,m.b,m.y)){m2=m2||m;const z=others(m,p,q).find(k=>is(k,p.y,q.y));if(z&&!o){o=z;m2=m}}
+   C(g.some(k=>drv(k.a)&&drv(k.b)),'Cổng 1: NAND(A, B), với A, B nối +5 V hoặc GND');
+   C(m2,'Cổng 2: NAND(A, ngõ ra cổng 1); cổng 3: NAND(B, ngõ ra cổng 1)');
+   C(o,'Cổng 4: NAND(ngõ ra cổng 2, ngõ ra cổng 3) = A ⊕ B');C(o&&disp(o.y),'Ngõ ra cổng 4 nối LED qua điện trở 100 / 330 Ω')}
+  else if(ex==='b6b'){let o=null,h=null;
+   for(const n of g.filter(inv))for(const p of others(n))for(const q of others(n,p)){
+    const d0=inp(p).some(([d,k])=>k===n.y&&drv(d)),d1=inp(q).some(([d,k])=>k===n.a&&drv(d));if(!d0||!d1)continue;h=h||n;
+    const z=others(n,p,q).find(k=>is(k,p.y,q.y));if(z&&!o){o=z;h=n}}
+   C(g.some(inv),'Cổng 1: hai ngõ vào nối chung vào S → S̅');C(h,'Cổng 2: NAND(D0, S̅); cổng 3: NAND(D1, S). D0, D1, S nối +5 V hoặc GND');
+   C(o,'Cổng 4: NAND(ngõ ra cổng 2, ngõ ra cổng 3) = Y');C(o&&disp(o.y),'Ngõ ra Y nối LED qua điện trở 100 / 330 Ω')}
+  else{let best=null,sc=-1;
+   for(const d of g.filter(inv))for(const n of others(d).filter(inv)){const y0=others(d,n).find(k=>is(k,d.y,n.y)),y1=others(d,n,y0).find(k=>is(k,d.y,n.a)),v=(y0?1:0)+(y1?1:0);if(v>sc){sc=v;best={y0,y1}}}
+   C(best,'Cổng 1: đảo D → D̅; cổng 2: đảo S → S̅ (D, S nối +5 V hoặc GND)');
+   C(best&&best.y0,'Cổng 3: Y0 = NAND(D̅, S̅) = D + S');C(best&&best.y1,'Cổng 4: Y1 = NAND(D̅, S) = D + S̅');
+   C(best&&best.y0&&best.y1&&disp(best.y0.y)&&disp(best.y1.y),'Y0 và Y1 mỗi ngõ nối 1 LED qua điện trở 100 / 330 Ω')}
  }else if(ex==='4a'){
   const u=find('74151');C(u,'Cắm IC 74151');
   if(u){const p=i=>N.pin(u,i);pw(u);C(p(7)===G,'E̅ (chân 7) nối GND để cho phép IC hoạt động');
@@ -2336,15 +2369,19 @@ const HELP={
  '8b':`<b>Đề 8 – Câu 2:</b> Chỉnh lưu chính xác. R1 từ máy phát vào chân 2; chân 3 xuống GND; D2: Anode chân 2 – Cathode chân 6; D1: Anode chân 6 – Cathode v<sub>O</sub>; R2 từ chân 2 đến v<sub>O</sub>.${PIN741}`};
 
 HELP.b1=`<b>ĐTCB Đề 1 – Chỉnh lưu và lọc:</b> Lấy nguồn từ khối <b>Nguồn AC</b> ở cột bên trái (chỉnh điện áp bằng nút −/+, mặc định 9V-0-9V, 50 Hz); nối cọc <b>0</b> xuống GND. D1 từ cọc A~, D2 từ cọc B~. D1 từ đầu A, D2 từ đầu B, hai cathode nối chung → V<sub>L</sub>; R<sub>L</sub> từ V<sub>L</sub> xuống GND. (1) Đo V<sub>iAC</sub>, V<sub>LDC</sub>, tính I<sub>LDC</sub>; (2) xem sóng V<sub>i</sub>, V<sub>L</sub>; (3) gắn tụ C ∥ R<sub>L</sub>, đo V<sub>rp</sub>, r%; (4) tháo 1 diode → bán kỳ; (5) gắn tụ lại.<br><b>Đồng hồ VOM</b> (cọc dưới cùng bên trái): que đỏ vào điểm đo, que đen vào GND → đọc DC và AC (hiệu dụng). Time/div nên ≥ 5 ms (50 Hz).`;
-HELP.b2a=`<b>ĐTCB Đề 2 – Ổn áp Zener:</b> Nguồn AC (cột trái) → chỉnh lưu toàn kỳ + tụ lọc → V<sub>iDC</sub> → R<sub>S</sub> → nút ổn áp; Zener 5.1 V phân cực NGHỊCH (cathode lên nút ổn áp, anode GND); R<sub>L</sub> song song Zener. Đo V<sub>iDC</sub>, V<sub>Z</sub>, V<sub>L</sub>; tính I<sub>1</sub> = (V<sub>iDC</sub>−V<sub>L</sub>)/R<sub>S</sub>, I<sub>L</sub> = V<sub>L</sub>/R<sub>L</sub>, I<sub>Z</sub> = I<sub>1</sub> − I<sub>L</sub>. Đổi R<sub>L</sub> = 100 / 220 / 560 Ω (ô chọn điện trở) và nhận xét trở nào làm Zener ngừng ổn áp.`;
-HELP.b2b=`<b>ĐTCB Đề 2 – Ổn áp Zener + transistor:</b> R<sub>S</sub> từ V<sub>iDC</sub> đến chân B của C828, Zener từ B xuống GND (cathode ở B); chân C nối V<sub>iDC</sub>; R<sub>L</sub> từ chân E xuống GND → V<sub>L</sub> ≈ V<sub>Z</sub> − 0.7 V. Tính I<sub>1</sub>, I<sub>B</sub>, I<sub>Z</sub>, I<sub>L</sub>.<br>C828 nhìn mặt có chữ, chân hướng xuống: <b>E – C – B</b> (trái → phải).`;
+HELP.b2a=`<b>ĐTCB Đề 2 – Ổn áp Zener:</b> Nguồn AC (cột trái) → chỉnh lưu toàn kỳ + tụ lọc → V<sub>iDC</sub> → R<sub>S</sub> → nút ổn áp; Zener 4.3 V phân cực NGHỊCH (cathode lên nút ổn áp, anode GND); R<sub>L</sub> song song Zener. Đo V<sub>iDC</sub>, V<sub>Z</sub>, V<sub>L</sub>; tính I<sub>1</sub> = (V<sub>iDC</sub>−V<sub>L</sub>)/R<sub>S</sub>, I<sub>L</sub> = V<sub>L</sub>/R<sub>L</sub>, I<sub>Z</sub> = I<sub>1</sub> − I<sub>L</sub>. Đổi R<sub>L</sub> = 100 / 220 / 560 Ω và nhận xét trở nào làm Zener ngừng ổn áp.<br><b>Theo hộp linh kiện:</b> C = 1000 µF, R<sub>S</sub> = 330 Ω, Zener 4.3 V. Hộp <b>không có 220 Ω</b> → ghép 330 Ω ∥ (560 Ω + 100 Ω) = 220 Ω. Với R<sub>L</sub> = 100 Ω, Zener không hoạt động; 220 Ω và 560 Ω thì ổn áp.`;
+HELP.b2b=`<b>ĐTCB Đề 2 – Ổn áp Zener + transistor:</b> R<sub>S</sub> từ V<sub>iDC</sub> đến chân B của C828, Zener từ B xuống GND (cathode ở B); chân C nối V<sub>iDC</sub>; R<sub>L</sub> từ chân E xuống GND → V<sub>L</sub> ≈ V<sub>Z</sub> − 0.7 V. Tính I<sub>1</sub>, I<sub>B</sub>, I<sub>Z</sub>, I<sub>L</sub>.<br><b>Theo hộp linh kiện:</b> C = 1000 µF, R<sub>S</sub> = 1 kΩ, Zener 4.3 V, R<sub>L</sub> = 100 / 220 / 560 Ω (220 Ω ghép từ 330 Ω ∥ (560 Ω + 100 Ω)).<br>C828 nhìn mặt có chữ, chân hướng xuống: <b>E – C – B</b> (trái → phải).`;
 HELP.b3=`<b>ĐTCB Đề 3 – Khuếch đại BJT (C828), nguồn 5 V:</b> R1 = 10 kΩ (+5 V→B), R2 = 5.6 kΩ (B→GND), R<sub>C</sub> = 1.5 kΩ (+5 V→C), R<sub>E</sub> = 1 kΩ (E→GND), C<sub>in</sub> = 10 µF (máy phát→B), C<sub>E</sub> = 47 µF ∥ R<sub>E</sub>. Máy phát sin 1 kHz, ~20 mV<sub>pp</sub>.<br>DC: đo V<sub>B</sub>, V<sub>C</sub>, V<sub>E</sub> (VOM) → V<sub>BE</sub>, V<sub>CE</sub>, I<sub>C</sub> = (V<sub>CC</sub>−V<sub>C</sub>)/R<sub>C</sub>, I<sub>E</sub> = V<sub>E</sub>/R<sub>E</sub>, β = I<sub>C</sub>/I<sub>B</sub>. AC: A<sub>V</sub> = −V<sub>out</sub>/V<sub>in</sub>, có và không có C<sub>E</sub> (gỡ C<sub>E</sub> để so sánh).<br>Chân C828 (trái→phải): <b>E – C – B</b>.`;
 HELP.b4=`<b>ĐTCB Đề 4 – Khuếch đại FET (K30A), nguồn 5 V:</b> R<sub>G</sub> = 1 MΩ (G→GND), R<sub>S</sub> = 1 kΩ (S→GND), R<sub>D</sub> = 2.2 kΩ (+5 V→D), C<sub>in</sub> = 10 µF, C<sub>S</sub> = 47 µF ∥ R<sub>S</sub>. Máy phát sin 1 kHz, ~20 mV<sub>pp</sub>.<br>DC: đo V<sub>G</sub>, V<sub>S</sub>, V<sub>D</sub> → V<sub>GS</sub>, V<sub>DS</sub>, I<sub>D</sub> = V<sub>S</sub>/R<sub>S</sub>. AC: A<sub>V</sub> có/không có C<sub>S</sub>.<br>Chân K30A đọc phải→trái G-D-S, tức trái→phải: <b>S – D – G</b>.`;
 HELP.b5a=`<b>ĐTCB Đề 5 – Khuếch đại đảo dấu (op-amp, ±5 V):</b> R1 từ máy phát vào chân 2, R<sub>f</sub> từ chân 6 về chân 2, chân 3 xuống GND. A<sub>V</sub> = −R<sub>f</sub>/R1. Đổi tần số máy phát, ghi A<sub>V</sub> và vẽ đồ thị A<sub>V</sub> theo f (mô phỏng có GBW 1 MHz nên A<sub>V</sub> giảm ở tần số cao).${PIN741}`;
 HELP.b5b=`<b>ĐTCB Đề 5 – Khuếch đại không đảo dấu:</b> tín hiệu vào chân 3, R1 từ chân 2 xuống GND, R<sub>f</sub> từ chân 6 về chân 2. A<sub>V</sub> = 1 + R<sub>f</sub>/R1. Vẽ A<sub>V</sub> theo f.${PIN741}`;
-HELP.b6a=`<b>ĐTCB Đề 6 – IC logic:</b> Cấp VCC (14) và GND (7). Ngõ vào lấy từ công tắc lên +5 V kèm điện trở ~100 Ω kéo xuống GND (công tắc ĐÓNG = 1, MỞ = 0). Ngõ ra nối LED qua R 330 Ω xuống GND. Bật/tắt công tắc (chế độ Chọn/Sửa) và đối chiếu bảng trạng thái:<br><table class="pin"><tr><td>A B</td><td>NAND</td><td>NOR</td><td>EXOR</td></tr><tr><td>0 0</td><td>1</td><td>1</td><td>0</td></tr><tr><td>0 1</td><td>1</td><td>0</td><td>1</td></tr><tr><td>1 0</td><td>1</td><td>0</td><td>1</td></tr><tr><td>1 1</td><td>0</td><td>0</td><td>0</td></tr></table><div style="display:flex;gap:6px">${pinTab('7400')}${pinTab('7402')}</div>${pinTab('7486')}`;
-HELP.b6b=`<b>ĐTCB Đề 6 – Mạch đa hợp 2→1 bằng 7400:</b> Y = D0·S̅ + D1·S. Cổng 1: S̅ = NAND(S,S); cổng 2: NAND(D0,S̅); cổng 3: NAND(D1,S); cổng 4: Y = NAND(hai ngõ trên). S = 0 → Y = D0; S = 1 → Y = D1.${pinTab('7400')}`;
-HELP.b6c=`<b>ĐTCB Đề 6 – Mạch giải đa hợp 1→2 bằng 7400:</b> Y0 = D + S, Y1 = D + S̅ (theo bảng trong tài liệu: S = 0 → Y0 = D, Y1 = 1; S = 1 → Y0 = 1, Y1 = D). Cổng 1: D̅ = NAND(D,D); cổng 2: S̅ = NAND(S,S); cổng 3: Y0 = NAND(D̅,S̅); cổng 4: Y1 = NAND(D̅,S).${pinTab('7400')}`;
+const B6IN='<br><b>Ngõ vào:</b> cắm dây lên hàng +5 V = 1, xuống hàng GND = 0 (hộp không có công tắc). Bấm Esc rồi kéo đầu dây sang hàng bên cạnh để đổi mức. LED nối tiếp 330 Ω xuống GND: sáng = 1.';
+const b6tt=(h,r)=>'<table class="pin"><tr><td>'+h.join('</td><td>')+'</td></tr>'+r.map(x=>'<tr><td>'+x.join('</td><td>')+'</td></tr>').join('')+'</table>';
+HELP.b6a=`<b>ĐTCB Đề 6 – Cổng NAND (7400):</b> VCC chân 14, GND chân 7. Dùng cổng 1: A = chân 1, B = chân 2, ngõ ra = chân 3.${B6IN}${b6tt(['A','B','NAND'],[[0,0,1],[0,1,1],[1,0,1],[1,1,0]])}${pinTab('7400')}`;
+HELP.b6d=`<b>ĐTCB Đề 6 – Cổng NOR ghép từ 4 cổng NAND (một IC 7400):</b> cổng 1 (1, 2 → 3): A̅; cổng 2 (4, 5 → 6): B̅; cổng 3 (9, 10 → 8): NAND(A̅, B̅) = A + B; cổng 4 (12, 13 → 11): đảo → NOR.${B6IN}${b6tt(['A','B','NOR'],[[0,0,1],[0,1,0],[1,0,0],[1,1,0]])}${pinTab('7400')}`;
+HELP.b6e=`<b>ĐTCB Đề 6 – Cổng EXOR ghép từ 4 cổng NAND (một IC 7400):</b> cổng 1 (1, 2 → 3): M = NAND(A, B); cổng 2 (4, 5 → 6): NAND(A, M); cổng 3 (9, 10 → 8): NAND(B, M); cổng 4 (12, 13 → 11): NAND(hai ngõ trên) = A ⊕ B.${B6IN}${b6tt(['A','B','EXOR'],[[0,0,0],[0,1,1],[1,0,1],[1,1,0]])}${pinTab('7400')}`;
+HELP.b6b=`<b>ĐTCB Đề 6 – Mạch đa hợp 2→1 bằng 7400:</b> Y = D0·S̅ + D1·S. Cổng 1: S̅ = NAND(S,S); cổng 2: NAND(D0,S̅); cổng 3: NAND(D1,S); cổng 4: Y = NAND(hai ngõ trên). S = 0 → Y = D0; S = 1 → Y = D1.${B6IN}${pinTab('7400')}`;
+HELP.b6c=`<b>ĐTCB Đề 6 – Mạch giải đa hợp 1→2 bằng 7400:</b> Y0 = D + S, Y1 = D + S̅ (theo bảng trong tài liệu: S = 0 → Y0 = D, Y1 = 1; S = 1 → Y0 = 1, Y1 = D). Cổng 1: D̅ = NAND(D,D); cổng 2: S̅ = NAND(S,S); cổng 3: Y0 = NAND(D̅,S̅); cổng 4: Y1 = NAND(D̅,S).${B6IN}${pinTab('7400')}`;
 HELP.free=`<b>🆓 Chế độ tự do:</b> lắp bất kỳ mạch nào, không chấm điểm. Mọi linh kiện hoạt động theo mạch thật: LED chỉ sáng khi có dòng đi từ Anode sang Cathode (nhớ điện trở hạn dòng!), tụ nạp/xả theo thời gian, op-amp bão hòa theo nguồn, IC số chỉ chạy khi cấp đúng nguồn.<br>Gợi ý thử: LED + điện trở 330 Ω nối +5 V → GND; mạch RC với máy phát sóng vuông; công tắc làm ngõ vào cho cổng NAND 7400.`;
 
 
@@ -2369,7 +2406,7 @@ const DS={
  'led7':{t:'LED 7 đoạn anode chung',pin:'led7',spec:['2 chân COM (giữa) nối +5 V','Đoạn sáng khi chân đoạn bị kéo xuống thấp qua điện trở ≈ 330 Ω','V<sub>F</sub> mỗi đoạn ≈ 1.8 – 2.2 V, dòng 5 – 20 mA']},
  'led':{t:'LED đơn (đỏ 5 mm)',pin:'two',a:'A (chân dài)',k:'K (chân ngắn, mép phẳng)',spec:['V<sub>F</sub> ≈ 1.8 – 2.2 V; I<sub>F</sub> nên 5 – 20 mA (tối đa ~30 mA)','Luôn mắc nối tiếp R = (V<sub>nguồn</sub> − V<sub>F</sub>)/I; với 5 V: 150 – 330 Ω','Phân cực ngược → tắt (không hỏng nếu < 5 V)']},
  'diode':{t:'Diode chỉnh lưu (1N4148 / 1N4007)',pin:'two',a:'A (Anode)',k:'K (vạch)',spec:['V<sub>F</sub> ≈ 0.6 – 0.7 V (silicon)','1N4148: 100 V, 200 mA, nhanh; 1N4007: 1000 V, 1 A','Đo bằng VOM thang diode: thuận 0.6 – 0.7 V, ngược OL']},
- 'zener':{t:'Diode Zener (vd. 5.1 V)',pin:'two',a:'A (Anode)',k:'K (vạch)',spec:['Làm việc ở <b>phân cực ngược</b>: cathode nối phía điện áp cao','V<sub>Z</sub> = 3.3 / 5.1 / 6.2 / 9.1 V …; luôn cần R<sub>S</sub> hạn dòng','Thuận như diode thường (≈ 0.7 V)']},
+ 'zener':{t:'Diode Zener (vd. 5.1 V)',pin:'two',a:'A (Anode)',k:'K (vạch)',spec:['Làm việc ở <b>phân cực ngược</b>: cathode nối phía điện áp cao','V<sub>Z</sub> = 3.3 / 4.3 / 5.1 / 6.2 / 9.1 V …; luôn cần R<sub>S</sub> hạn dòng','Thuận như diode thường (≈ 0.7 V)']},
  'c828':{t:'Transistor 2SC828 (NPN, TO-92)',pin:'to92',key:'q',spec:['Nhìn mặt phẳng có chữ, chân hướng xuống: <b>E – C – B</b> (trái → phải)','NPN tín hiệu nhỏ; h<sub>FE</sub> cỡ vài trăm (tùy nhóm)','Vùng tác động thuận: V<sub>BE</sub> ≈ 0.7 V, V<sub>BC</sub> &lt; 0','Mã NPN: Cxxxx, Dxxxx; PNP: Axxxx, Bxxxx']},
  'k30a':{t:'JFET 2SK30A (kênh N, TO-92)',pin:'to92',key:'jf',spec:['Đọc phải → trái G – D – S, tức trái → phải <b>S – D – G</b> (mặt có chữ, chân xuống)','I<sub>DSS</sub> theo nhóm: R 0.3–0.75, O 0.6–1.4, Y 1.2–3.0, GR 2.6–6.5 mA','V<sub>GS(off)</sub> ≈ −0.4 … −5 V; I<sub>D</sub> = I<sub>DSS</sub>(1 − V<sub>GS</sub>/V<sub>P</sub>)²','Mã kênh N: 2SKxxxx; kênh P: 2SJxxxx']},
  'res':{t:'Điện trở – đọc vạch màu',pin:'none',spec:['4 vạch: (vạch 1)(vạch 2) × 10<sup>vạch 3</sup>, vạch 4 = sai số','5 vạch: (1)(2)(3) × 10<sup>vạch 4</sup>, vạch 5 = sai số','Màu: đen 0, nâu 1, đỏ 2, cam 3, vàng 4, lục 5, lam 6, tím 7, xám 8, trắng 9; nhũ vàng ±5%, bạc ±10%','Ví dụ: nâu-đen-đỏ-nhũ vàng = 1 kΩ ±5%']},
