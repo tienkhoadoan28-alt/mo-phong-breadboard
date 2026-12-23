@@ -483,7 +483,6 @@ body.side-closed #bSideOpen{display:block}
     <linearGradient id="canG"><stop offset="0" stop-color="#0d0d0e"/><stop offset=".22" stop-color="#4b4d50"/><stop offset=".5" stop-color="#232425"/><stop offset="1" stop-color="#0a0a0a"/></linearGradient>
     <linearGradient id="canT" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f6f7"/><stop offset="1" stop-color="#8f979c"/></linearGradient>
     <linearGradient id="bjG"><stop offset="0" stop-color="#0c0c0d"/><stop offset=".16" stop-color="#54575b"/><stop offset=".34" stop-color="#1d1e20"/><stop offset=".72" stop-color="#1a1b1c"/><stop offset=".88" stop-color="#3f4246"/><stop offset="1" stop-color="#080808"/></linearGradient>
-    <linearGradient id="filmG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fc26b"/><stop offset=".45" stop-color="#2f9e4c"/><stop offset="1" stop-color="#1f7a38"/></linearGradient>
     <filter id="glow"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
    <g id="Lboard"></g><g id="Lcomps"></g><g id="Lrub"></g>
   </svg></div>
@@ -524,7 +523,7 @@ body.side-closed #bSideOpen{display:block}
     <button class="tb" data-m="r" data-k="điện trở resistor" title="Phím tắt: R"><kbd>R</kbd><svg viewBox="0 0 46 34"><path d="M2 17h9M35 17h9" stroke="#8a8f96" stroke-width="2"/><rect x="11" y="11" width="24" height="12" rx="6" fill="#e3c08b"/><path d="M16 11v12M21 11v12M26 11v12" stroke="#7b4a12" stroke-width="2"/><path d="M30 11v12" stroke="#c9a227" stroke-width="2"/></svg>Điện trở</button>
     <button class="tb" data-m="p" data-k="biến trở potentiometer chiết áp" title="Phím tắt: P"><kbd>P</kbd><svg viewBox="0 0 46 34"><rect x="9" y="6" width="28" height="22" rx="3" fill="#1f5fa8"/><circle cx="23" cy="17" r="7" fill="#fff"/><path d="M23 12v5" stroke="#1f5fa8" stroke-width="2.4"/><path d="M14 28v5M23 28v5M32 28v5" stroke="#8a8f96" stroke-width="2"/></svg>Biến trở 3 chân</button>
     <button class="ext" id="bExtPot" data-k="biến trở ngoài potentiometer núm vặn chiết áp vr" title="Đặt biến trở ngoài breadboard (nối dây vào 3 cọc) — Phím tắt: N"><kbd>N</kbd><svg viewBox="0 0 46 34"><circle cx="23" cy="15" r="11" fill="#37474f" stroke="#263238"/><line x1="23" y1="15" x2="29" y2="8" stroke="#ffca28" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="30" r="3" fill="#c9a227"/><circle cx="23" cy="30" r="3" fill="#ffca28"/><circle cx="34" cy="30" r="3" fill="#c9a227"/></svg>Biến trở ngoài</button>
-    <button class="tb" data-m="c" data-k="tụ điện capacitor" title="Phím tắt: C"><kbd>C</kbd><svg viewBox="0 0 46 34"><path d="M19 24v9M27 24v9" stroke="#8a8f96" stroke-width="2"/><path d="M36 22v11M42 22v11" stroke="#8a8f96" stroke-width="1.6"/><path d="M13 6v19a9 3 0 0 0 18 0V6z" fill="#222"/><path d="M25 8h4v18h-4z" fill="#c9ced1"/><ellipse cx="22" cy="6" rx="9" ry="3.4" fill="#1b1c1d"/><ellipse cx="22" cy="5.8" rx="7.2" ry="2.3" fill="#cfd5d8"/><rect x="32" y="11" width="13" height="13" rx="1.8" fill="#2f9e4c" stroke="#145a27" stroke-width=".8"/></svg>Tụ điện</button>
+    <button class="tb" data-m="c" data-k="tụ điện capacitor" title="Phím tắt: C"><kbd>C</kbd><svg viewBox="0 0 46 34"><path d="M19 24v9M27 24v9" stroke="#8a8f96" stroke-width="2"/><path d="M36 22v11M42 22v11" stroke="#8a8f96" stroke-width="1.6"/><path d="M13 6v19a9 3 0 0 0 18 0V6z" fill="#222"/><path d="M25 8h4v18h-4z" fill="#c9ced1"/><ellipse cx="22" cy="6" rx="9" ry="3.4" fill="#1b1c1d"/><ellipse cx="22" cy="5.8" rx="7.2" ry="2.3" fill="#cfd5d8"/><ellipse cx="39" cy="17.5" rx="6" ry="6.5" fill="#e3a43a" stroke="#a66f13"/></svg>Tụ điện</button>
     <button class="tb" data-m="d" data-k="diode 1n4007" title="Phím tắt: D"><kbd>D</kbd><svg viewBox="0 0 46 34"><path d="M2 17h9M35 17h9" stroke="#8a8f96" stroke-width="2"/><rect x="11" y="11" width="24" height="12" rx="2" fill="#2a2a2a"/><rect x="29" y="11" width="4" height="12" fill="#ddd"/></svg>Diode</button>
     <button class="tb" data-m="z" data-k="zener diode ổn áp" title="Phím tắt: Z"><kbd>Z</kbd><svg viewBox="0 0 46 34"><path d="M2 17h9M35 17h9" stroke="#8a8f96" stroke-width="2"/><rect x="11" y="11" width="24" height="12" rx="5" fill="#d98a5b"/><rect x="29" y="11" width="4" height="12" fill="#222"/></svg>Zener</button>
     <button class="tb" data-m="l1" data-k="led đèn" title="Phím tắt: L"><kbd>L</kbd><svg viewBox="0 0 46 34"><path d="M20 22v11M26 22v8" stroke="#8a8f96" stroke-width="2"/><path d="M15 22V12a8 8 0 0 1 16 0v10z" fill="#ff4d4d"/><rect x="13" y="21" width="20" height="3" rx="1" fill="#e03b3b"/><circle cx="20" cy="11" r="2.5" fill="#fff" opacity=".7"/></svg>LED</button>
@@ -745,19 +744,17 @@ function drawBoard(){
 /* ---------- component drawing ---------- */
 const BAND=['#000','#795548','#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#8e24aa','#9e9e9e','#fff'];
 function twoPt(o){const p1=pos(o.a),p2=pos(o.b),dx=p2.x-p1.x,dy=p2.y-p1.y;return{p1,p2,dx,dy,len:Math.hypot(dx,dy)||1,ang:Math.atan2(dy,dx)*180/Math.PI,mx:(p1.x+p2.x)/2,my:(p1.y+p2.y)/2}}
-function capCode(v){const p=Math.round(v*1e12),e=Math.floor(Math.log10(p)+1e-9)-1;return e<0?String(p):String(Math.round(p/10**e))+e} // 10 nF → 103
-function capSVG(o,G){ // tụ hóa: lon đen đứng, nắp bạc, sọc ở phía cực âm; tụ 102/103/104…: khối vuông xanh lục
- const{p1,p2,dx,dy,len,mx,my}=twoPt(o),vert=Math.abs(dy)>Math.abs(dx),pol=o.pol;
- const k=vert?Math.max(.62,Math.min(1,(len-6)/(pol?33:18))):1,w=pol?20:17,h=pol?32:17,cy=vert?my:my-h/2-3,L=-w/2,T=-h/2,neg=dx<0&&!vert?-1:1;
+function capSVG(o,G){ // tụ hóa: lon đen đứng, nắp bạc, sọc ở phía cực âm
+ const{p1,p2,dx,dy,len,mx,my}=twoPt(o),vert=Math.abs(dy)>Math.abs(dx);
+ const k=vert?Math.max(.62,Math.min(1,(len-6)/33)):1,w=20,h=32,cy=vert?my:my-h/2-3,L=-w/2,T=-h/2,neg=dx<0&&!vert?-1:1;
  let b;
- if(pol){const sx=neg>0?w/2-6:-w/2+1.5;
+ {const sx=neg>0?w/2-6:-w/2+1.5;
   b=`<path d="M${L} ${T+4}V${-T-3}A${w/2} 3.6 0 0 0 ${-L} ${-T-3}V${T+4}z" fill="url(#canG)" stroke="#000" stroke-width=".6"/><path d="M${sx} ${T+6}h4.5v${h-10}h-4.5z" fill="#c9ced1"/>`+
    [0,1,2].map(i=>`<rect x="${sx+1.1}" y="${T+11+i*6.5}" width="2.3" height="1.3" fill="#222"/>`).join('')+
    `<ellipse cx="0" cy="${T+4}" rx="${w/2}" ry="4" fill="#1b1c1d" stroke="#000" stroke-width=".5"/><ellipse cx="0" cy="${T+3.8}" rx="${w/2-1.8}" ry="2.8" fill="url(#canT)"/>`}
- else b=`<rect x="${L}" y="${T}" width="${w}" height="${h}" rx="2.4" fill="url(#filmG)" stroke="#145a27" stroke-width=".9"/><path d="M${L+2.5} ${T+2.2}h${w-5}" stroke="#a9e5b8" stroke-width="1.1" stroke-linecap="round" opacity=".8"/><text x="0" y="3.2" text-anchor="middle" style="font:bold 7.6px Arial;fill:#fff">${capCode(o.v)}</text>`;
  const s=dx<0?-1:1,q=w/2-5,lead=vert?`M${p1.x} ${p1.y}L${p2.x} ${p2.y}`:`M${p1.x} ${p1.y}L${mx-s*q} ${my-1}V${cy}M${p2.x} ${p2.y}L${mx+s*q} ${my-1}V${cy}`;
- const plus=pol?`<text x="${vert?p1.x-9:p1.x-s*2}" y="${vert?p1.y+(dy>0?9:-2):p1.y+11}" text-anchor="middle" class="rl" style="font-size:11px;fill:#d32f2f">+</text>`:'';
- return G(`<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="rgba(0,0,0,0)" stroke-width="10"/><path d="${lead}" stroke="#8d8d8d" stroke-width="1.8" fill="none" stroke-linejoin="round"/><circle cx="${p1.x}" cy="${p1.y}" r="2.3" fill="#777"/><circle cx="${p2.x}" cy="${p2.y}" r="2.3" fill="#777"/><g transform="translate(${mx},${cy}) scale(${k.toFixed(2)})">${b}</g><text x="${vert&&pol?mx-w*k/2-3:mx+w*k/2+3}" y="${cy+3}" class="rl"${vert&&pol?' text-anchor="end"':''}>${fmtC(o.v)}</text>${plus}`);
+ const plus=`<text x="${vert?p1.x-9:p1.x-s*2}" y="${vert?p1.y+(dy>0?9:-2):p1.y+11}" text-anchor="middle" class="rl" style="font-size:11px;fill:#d32f2f">+</text>`;
+ return G(`<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="rgba(0,0,0,0)" stroke-width="10"/><path d="${lead}" stroke="#8d8d8d" stroke-width="1.8" fill="none" stroke-linejoin="round"/><circle cx="${p1.x}" cy="${p1.y}" r="2.3" fill="#777"/><circle cx="${p2.x}" cy="${p2.y}" r="2.3" fill="#777"/><g transform="translate(${mx},${cy}) scale(${k.toFixed(2)})">${b}</g><text x="${vert?mx-w*k/2-3:mx+w*k/2+3}" y="${cy+3}" class="rl"${vert?' text-anchor="end"':''}>${fmtC(o.v)}</text>${plus}`);
 }
 const BJTBODY='<path d="M-19 -9V-27Q-19 -32 -13 -34Q0 -38 13 -34Q19 -32 19 -27V-9z" fill="url(#bjG)" stroke="#000" stroke-width=".7"/><path d="M-15 -31Q0 -37 15 -31" stroke="#8b8f94" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".75"/><circle cx="0" cy="-29.5" r="2.5" fill="#0b0b0c" stroke="#55585c" stroke-width=".6"/><path d="M-19 -6V-9Q-16 -14.5 0 -15Q16 -14.5 19 -9V-6Q19 -5 18 -5H-18Q-19 -5 -19 -6z" fill="#4a4d51" stroke="#0a0a0a" stroke-width=".7"/>';
 function bjtSVG(m,y,top,lab){ // thân TO-92 bo cong, thấy mặt đáy và 3 chân chụm lại như ảnh thật
@@ -779,10 +776,10 @@ function compSVG(o){
   return G(`<path d="${d}" stroke="rgba(0,0,0,0)" stroke-width="10" fill="none"/><path d="${d}" stroke="${o.color}" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".93"/>`+
    `<circle cx="${p1.x}" cy="${p1.y}" r="3.2" fill="${o.color}" stroke="#000" stroke-width=".7"/><circle cx="${p2.x}" cy="${p2.y}" r="3.2" fill="${o.color}" stroke="#000" stroke-width=".7"/>`);
  }
- if(o.t==='c')return capSVG(o,G);
+ if(o.t==='c'&&o.pol)return capSVG(o,G);
  if(TWO.includes(o.t)){
   const{p1,p2,dx,dy,len,ang,mx,my}=twoPt(o);const vert=Math.abs(dy)>Math.abs(dx);
-  const full={r:26,d:18,z:18,l1:12,sw:22}[o.t];const bl=Math.max(8,Math.min(full,len-6));
+  const full={r:26,d:18,z:18,c:12,l1:12,sw:22}[o.t];const bl=Math.max(8,Math.min(full,len-6));
   let body='',label='';
   if(o.t==='r'){
    const e=Math.floor(Math.log10(o.v))-1,dd=Math.round(o.v/10**e),b=[Math.floor(dd/10)%10,dd%10,Math.max(0,e)];
@@ -792,6 +789,7 @@ function compSVG(o){
    label=fmtR(o.v);
   }else if(o.t==='z'){body=`<rect x="${-bl/2}" y="-3.5" width="${bl}" height="7" rx="1.5" fill="#ffb74d"/><rect x="${bl/2-5}" y="-3.5" width="3" height="7" fill="#222"/>`;label='Z'+o.v;
   }else if(o.t==='d'){body=`<rect x="${-bl/2}" y="-3.5" width="${bl}" height="7" rx="1.5" fill="#222"/><rect x="${bl/2-5}" y="-3.5" width="3" height="7" fill="#ddd"/>`;label='D'}
+  else if(o.t==='c'){body=`<ellipse cx="0" cy="0" rx="${bl/2}" ry="6" fill="#e3a43a" stroke="#a66f13"/>`;label=fmtC(o.v)}
   else if(o.t==='sw'){
    body=`<rect x="${-bl/2}" y="-6" width="${bl}" height="12" rx="3" fill="#37474f"/><rect x="${o.on?bl/2-9:-bl/2+1}" y="-4.5" width="8" height="9" rx="2" fill="${o.on?'#00e676':'#eceff1'}"/>`;label=o.on?'ĐÓNG':'MỞ';
   }else if(o.t==='l1'){
